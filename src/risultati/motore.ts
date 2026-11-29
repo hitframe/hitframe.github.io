@@ -187,7 +187,14 @@ const valoriColpo = (major: boolean) => ({ A: 5, C: major ? 4 : 3, D: major ? 2 
 export const colpiStage = (s: StageConc) => (s.A ?? 0) + (s.C ?? 0) + (s.D ?? 0) + (s.MI ?? 0)
 
 /** Punti stage senza mancati, no-shoot e procedure (i mancati diventano A). */
-const ptsSenzaErrori = (s: StageConc) => (s.lordi ?? s.pts) + 5 * (s.MI ?? 0)
+const ptsSenzaErrori = (s: StageConc, major: boolean) => {
+  // Il PTS del Verify è già al netto delle penalità: si ricostruisce dai colpi.
+  if (s.A != null) {
+    const v = valoriColpo(major)
+    return s.A * 5 + (s.C ?? 0) * v.C + (s.D ?? 0) * v.D + (s.MI ?? 0) * 5
+  }
+  return s.pts + 15 * (s.MI ?? 0) + 10 * ((s.NS ?? 0) + (s.PE ?? 0))
+}
 /** Punti stage con tutte A. */
 const ptsTutteA = (s: StageConc) => 5 * colpiStage(s)
 
@@ -229,7 +236,7 @@ export function analizza(r: RisultatoGara, tipi?: Record<number, 'Short' | 'Medi
       corso: tipi?.[n] ?? (colpi <= 12 ? 'Short' : colpi <= 24 ? 'Medium' : 'Long'),
       persiPrecisione: (s.C ?? 0) * (5 - v.C) + (s.D ?? 0) * (5 - v.D),
       persiErrori: (s.MI ?? 0) * 15 + (s.NS ?? 0) * 10 + (s.PE ?? 0) * 10,
-      guadagnoErrori: r.conVerify ? gain({ [n]: { pts: ptsSenzaErrori(s) } }) : 0,
+      guadagnoErrori: r.conVerify ? gain({ [n]: { pts: ptsSenzaErrori(s, me.major) } }) : 0,
       guadagnoPrecisione: r.conVerify ? gain({ [n]: { pts: ptsTutteA(s) } }) : 0,
       guadagnoTempo5: gain({ [n]: { tempo: s.tempo * 0.95 } }),
     }
@@ -250,7 +257,7 @@ export function analizza(r: RisultatoGara, tipi?: Record<number, 'Short' | 'Medi
     precisioneTop10: r.conVerify && precTop10 > profiloMio
       ? ricalcola(r, me.num, tutti((s) => ({ pts: Math.min(ptsTutteA(s), Math.max(0, s.pts) * (precTop10 / profiloMio)) })))
       : null,
-    senzaErrori: r.conVerify ? ricalcola(r, me.num, tutti((s) => ({ pts: ptsSenzaErrori(s) }))) : null,
+    senzaErrori: r.conVerify ? ricalcola(r, me.num, tutti((s) => ({ pts: ptsSenzaErrori(s, me.major) }))) : null,
     tutteA: r.conVerify ? ricalcola(r, me.num, tutti((s) => ({ pts: ptsTutteA(s) }))) : null,
     veloce5: ricalcola(r, me.num, tutti((s) => ({ tempo: s.tempo * 0.95 }))),
   }
