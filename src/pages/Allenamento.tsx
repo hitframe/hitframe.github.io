@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { Plus, Sparkles, Star, Timer as TimerIcon, Trophy } from 'lucide-react'
+import { CalendarRange, Plus, Sparkles, Star, Timer as TimerIcon, Trophy } from 'lucide-react'
 import { usePreferiti } from '../lib/preferiti'
 import { migraStageDesigner } from '../stage/migrazione'
 import { useEffect } from 'react'
@@ -7,6 +7,8 @@ import { useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import DrillForm from '../components/DrillForm'
 import ProvaForm from '../components/ProvaForm'
+import ProgrammaForm from '../components/ProgrammaForm'
+import { PROGRAMMI, type Programma } from '../allenamento/programmi'
 import { Empty, PageHeader, Segmented } from '../components/ui'
 import { CATEGORIE_DRILL, drillPerFocus, obiettivoPer, type Drill } from '../allenamento/drills'
 import { fmt2, statistiche, tuttiDrill } from '../allenamento/servizi'
@@ -23,6 +25,7 @@ export default function Allenamento() {
   const [nuovoDrill, setNuovoDrill] = useState(false)
   const [nuovaProva, setNuovaProva] = useState(false)
   const [soloPreferiti, setSoloPreferiti] = useState(false)
+  const [programma, setProgramma] = useState<Programma | null>(null)
   const { preferiti, isPreferito, commuta } = usePreferiti()
   useEffect(() => { void migraStageDesigner() }, [])
 
@@ -46,6 +49,17 @@ export default function Allenamento() {
     }
     return null
   }, [oggi])
+
+  // Sessioni dei programmi in calendario: quante fatte su quante
+  const statoProgrammi = useLiveQuery(async () => {
+    const m: Record<string, { tot: number; fatte: number }> = {}
+    for (const e of await db.eventi.filter((e) => !!e.programma).toArray()) {
+      const x = (m[e.programma!] ??= { tot: 0, fatte: 0 })
+      x.tot++
+      if (e.completato) x.fatte++
+    }
+    return m
+  }) ?? {}
 
   const elenco = useMemo(() => tuttiDrill(personali), [personali])
   const perDrill = useMemo(() => {
@@ -98,6 +112,23 @@ export default function Allenamento() {
             </section>
           )}
 
+          <section className="card">
+            <div className="card-title"><span><CalendarRange size={18} style={{ verticalAlign: -3 }} /> Programmi</span></div>
+            <div className="list">
+              {PROGRAMMI.map((p) => {
+                const st = statoProgrammi[p.id]
+                return (
+                  <button key={p.id} className="item" style={{ textAlign: 'left' }} onClick={() => setProgramma(p)}>
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <div className="title">{p.nome}</div>
+                      <div className="meta">{p.sottotitolo}{st ? ` · in calendario, ${st.fatte} di ${st.tot} fatte` : ''}</div>
+                    </div>
+                  </button>
+                )
+              })}
+            </div>
+          </section>
+
           <div className="row">
             <Segmented label="Modalità" value={modo} onChange={setModo}
               options={[{ value: 'tutti', label: 'Tutti' }, { value: 'fuoco', label: 'A fuoco' }, { value: 'bianco', label: 'In bianco' }]} />
@@ -149,6 +180,7 @@ export default function Allenamento() {
 
       {nuovoDrill && <DrillForm onClose={() => setNuovoDrill(false)} />}
       {nuovaProva && <ProvaForm onClose={() => setNuovaProva(false)} />}
+      {programma && <ProgrammaForm programma={programma} onClose={() => setProgramma(null)} />}
     </div>
   )
 }

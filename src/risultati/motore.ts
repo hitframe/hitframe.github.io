@@ -381,7 +381,7 @@ export function indicazioni(a: Analisi): Indicazione[] {
       out.push({
         titolo: 'Precisione sulle zone A',
         perche: `A al ${Math.round(mio.aPct * 100)}% contro il ${Math.round(top10.aPct * 100)}% dei primi 10: tra C e D hai lasciato ${persiCD} punti.`,
-        drill: ['doppiette', 'parziali', 'accelerator', 'b-transizioni'], peso: gapA * 100 + persiCD / 10,
+        drill: ['chiamata', 'bill-10', 'tre-marce', 'parziali', 'b-scatto'], peso: gapA * 100 + persiCD / 10,
       })
     }
   }
@@ -390,7 +390,7 @@ export function indicazioni(a: Analisi): Indicazione[] {
     out.push({
       titolo: 'Zero miss e no-shoot',
       perche: `${tot.MI} miss${tot.NS ? ` e ${tot.NS} no-shoot` : ''}: senza, avresti preso ${g.toFixed(1).replace('.', ',')} punti gara in più.`,
-      drill: ['parziali', 'carta-metallo', 'piastre'], peso: g,
+      drill: ['salve', 'uscita-pulita', 'carta-ferro-carta', 'parziali'], peso: g,
     })
   }
   if (tot.PE > 0) {
@@ -405,7 +405,7 @@ export function indicazioni(a: Analisi): Indicazione[] {
     out.push({
       titolo: 'Velocità e movimento',
       perche: `Il ${Math.round(distacco.quotaVelocita * 100)}% del distacco da ${distacco.rif?.nome ?? 'chi ti precede'} viene dal tempo. Stage dove la velocità rende di più: ${lenti.map((s) => s.n).join(', ')}.`,
-      drill: ['movimento', 'box-box', 'blake', 'accelerator', 'b-ingressi'], peso: distacco.quotaVelocita * 30,
+      drill: ['movimento', 'uscita-pulita', 'frenata', 'box-box', 'b-ingressi'], peso: distacco.quotaVelocita * 30,
     })
   }
   // Tipi di stage peggiori

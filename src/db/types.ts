@@ -172,6 +172,7 @@ export interface Evento {
   gara?: DettagliGara
   creato: string
   piano?: number // id dell'analisi gara che ha generato la sessione
+  programma?: string // id del programma di allenamento che ha generato la sessione
   drill?: string[] // drill della sessione
   armaId?: number | null // arma usata (se vuoto: la principale)
   lottoId?: number | null

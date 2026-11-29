@@ -172,4 +172,105 @@ export const ISTRUZIONI: Record<string, Istruzioni> = {
     attenzione: ['Polso bloccato: il punto non deve muoversi allo scatto.', 'Spalla rilassata, braccio teso.'],
     schema: { elementi: [tiratore(), { t: 'mini', x: -0.8, y: 3, id: 'T1', nota: '×1' }, { t: 'mini', x: 0.8, y: 3, id: 'T2', nota: '×1' }] },
   },
+  'tre-marce': {
+    allestimento: 'T1 a 6 m a sinistra, T2 a 12 m al centro con un no-shoot che copre metà del corpo, T3 a 18 m a destra. Toppe e timer a portata.',
+    passi: [
+      'Prova 1 – a fondo: più veloce che puoi. Registra tempo e zone.',
+      'Prova 2 – ritmo gara: quello che useresti in uno stage importante.',
+      'Prova 3 – controllata: tutte A, il più veloce possibile senza uscire dalla A.',
+      'Confronta l’HF delle tre prove. Ripeti il giro 3 volte nella sessione.',
+    ],
+    attenzione: [
+      'Se vince la prova controllata, in gara stai sparando oltre quello che vedi.',
+      'L’obiettivo è alzare l’HF della prova a fondo, non abbassarne il tempo.',
+      'Il tempo si toglie da estrazione e transizioni, non dagli split sul lontano.',
+    ],
+    schema: { elementi: [tiratore(), T(-2, 6, 'T1'), T(0, 12, 'T2'), { t: 'noshoot', x: 0.35, y: 11.8 }, T(2, 18, 'T3')] },
+  },
+  chiamata: {
+    allestimento: 'Un bersaglio IPSC a 10 m. Un foglio o l’app per segnare le chiamate.',
+    passi: [
+      'Mani in resa, arma in fondina.',
+      'Al beep estrazione e 4 colpi.',
+      'Prima di guardare il bersaglio dici ad alta voce le 4 zone (es. “A, A, C, A”).',
+      'Controlli: la chiamata è giusta solo se tutte e 4 corrispondono. Fai 10 serie.',
+    ],
+    attenzione: [
+      'Obiettivo 9 chiamate giuste su 10. Se scendi sotto 7, il ritmo è più alto di quello che vedi.',
+      'Chiamare il colpo vuol dire vedere dove era il punto quando è partito, non dove è finito.',
+      'Quando chiami sempre giusto, alza il ritmo e ricomincia.',
+    ],
+    schema: { elementi: [tiratore(), T(0, 10, 'T1', '×4')] },
+  },
+  salve: {
+    allestimento: 'Un bersaglio IPSC a 7–10 m. Salve inerti certificate (snap cap o dummy): un compagno le mette a caso nei caricatori, senza dirti dove.',
+    passi: [
+      'Al beep estrazione e doppiette continue fino a fine caricatore.',
+      'Quando arriva la salva la pistola fa “clic”: blocca tutto e guarda il mirino.',
+      'Se il mirino è sceso o è andato a sinistra/basso, stai anticipando il colpo.',
+      'Risolvi con colpo e cameratura (tap-rack) e continua: allena anche l’inceppamento.',
+    ],
+    attenzione: [
+      'Solo salve inerti certificate: mai munizioni modificate in casa.',
+      'Non contare i colpi: devi essere sorpreso dalla salva, altrimenti il test non vale.',
+      'Due o tre anticipazioni su dieci bastano a spiegare C, D e miss in gara.',
+    ],
+    schema: { elementi: [tiratore(), T(0, 8, 'T1', 'salve')] },
+  },
+  'bill-10': {
+    allestimento: 'Un bersaglio IPSC a 10 m.',
+    passi: ['Mani in resa, arma in fondina.', 'Al beep estrazione e 6 colpi.', 'Valida solo con tutte A o una C. Se la prova non è valida, quella dopo va 0,3 s più lenta.'],
+    attenzione: [
+      'A 10 m l’immagine delle mire deve tornare in A prima di ogni colpo: guarda il punto, non il bersaglio.',
+      'Confronta lo split con il Bill a 7 m: se è quasi uguale, a 10 m stai sparando “alla cieca”.',
+    ],
+    schema: { elementi: [tiratore(), T(0, 10, 'T1', '×6')] },
+  },
+  frenata: {
+    allestimento: 'Tre bersagli IPSC a 8 m, a 4 m l’uno dall’altro (circa 50° tra i due esterni).',
+    passi: ['Mani in resa, arma in fondina.', 'Al beep due colpi su T1, T2 e T3.', 'Ripeti da T3 a T1 e poi partendo dal centro.'],
+    attenzione: [
+      'Gli occhi saltano sul bersaglio successivo appena parte il secondo colpo.',
+      'L’arma si muove veloce, ma la frenata la fa il bacino: il punto arriva fermo sulla A.',
+      'Il primo colpo dopo la transizione è il più a rischio: deve partire solo con il punto fermo.',
+    ],
+    schema: { elementi: [tiratore(), T(-4, 8, 'T1'), T(0, 8, 'T2'), T(4, 8, 'T3')] },
+  },
+  'carta-ferro-carta': {
+    allestimento: 'T1 a 6 m a sinistra, una piastra a 15 m, T2 a 6 m a destra, un mini popper a 12 m al centro.',
+    passi: ['Mani in resa, arma in fondina.', 'Al beep: T1 ×2, piastra ×1, T2 ×2, mini popper ×1.', 'Cambia l’ordine a ogni serie, mettendo sempre un metallo dopo una carta.'],
+    attenzione: [
+      'Sul metallo “aggancia” il punto e solo dopo premi: è il colpo che decide lo stage.',
+      'Non portare il ritmo della doppietta sul ferro: due tempi diversi, deciso prima.',
+      'Se manchi un metallo, la ripetizione si rifà da capo.',
+    ],
+    schema: { elementi: [tiratore(), T(-2.5, 6, 'T1'), { t: 'piastra', x: -1, y: 15, id: 'P1', variante: 'asta' }, T(2.5, 6, 'T2'), { t: 'miniPopper', x: 0.8, y: 12, id: 'MP1', nota: '×1' }] },
+  },
+  'uscita-pulita': {
+    allestimento: 'Box A e box B a 5 m l’uno dall’altro, una parete in mezzo. Dal box A si vedono T1 e T2 a 7 m; dal box B T3 e T4 a 10 m, T4 coperto per metà da un no-shoot.',
+    passi: [
+      'Nel box A, mani in resa.',
+      'Al beep due colpi su T1 e T2. Lasci il box solo dopo aver chiamato l’ultimo colpo.',
+      'Spostamento veloce verso B, arma alta e pronta.',
+      'Appena dentro, due colpi su T3 e T4.',
+    ],
+    attenzione: [
+      'Il miss più frequente nasce dall’ultimo colpo prima di muoversi: prima la chiamata, poi le gambe.',
+      'Corri forte tra le posizioni: è lì che si recupera il tempo, non sul grilletto.',
+      'Entrando in B il punto deve essere già sul bersaglio quando i piedi si fermano.',
+    ],
+    schema: { elementi: [{ t: 'box', x: -2.5, y: 0, id: 'A' }, { t: 'box', x: 2.5, y: 0, id: 'B' }, tiratore(-2.5, 0), { t: 'freccia', x: -1.6, y: 0, x2: 1.6, y2: 0 }, { t: 'muro', x: 0, y: 1.5, x2: 0, y2: 6.5 }, T(-3.5, 7, 'T1'), T(-1.5, 7, 'T2'), T(1.8, 10, 'T3'), T(3.6, 10, 'T4'), { t: 'noshoot', x: 3.25, y: 9.8 }] },
+  },
+  'b-scatto': {
+    allestimento: 'Un bersaglio molto piccolo sulla parete (un bollino da 2–3 cm a 3 m). Arma scarica, nessuna munizione nella stanza.',
+    passi: ['Arma puntata in basso, dito fuori dal grilletto.', 'Al beep mire sul bollino e scatto prima del par.', 'Guarda il mirino allo scatto: se si muove, la ripetizione non conta. 10 su 10: abbassa il par di 0,05 s.'],
+    attenzione: ['Pressione continua e dritta sul grilletto, senza “strappo” finale.', 'Controlla sempre che arma e caricatori siano scarichi.'],
+    schema: { elementi: [tiratore(), { t: 'mini', x: 0, y: 3, id: 'T1', nota: 'bollino' }] },
+  },
+  'b-lontano': {
+    allestimento: 'Un bersaglio in scala per 25 m sulla parete (a 3 m è alto circa 7 cm). Arma scarica, nessuna munizione nella stanza.',
+    passi: ['Mani in resa.', 'Al beep estrazione veloce come sempre.', 'Mire strette e scatto pulito in A prima del par.', 'Alterna 5 ripetizioni sul lontano e 5 su un bersaglio vicino: cambia marcia ogni volta.'],
+    attenzione: ['La velocità dell’estrazione non cambia: rallenta solo l’ultimo tratto, la rifinitura delle mire.', 'Controlla sempre che arma e caricatori siano scarichi.'],
+    schema: { elementi: [tiratore(), { t: 'mini', x: 0, y: 3, id: 'T1', nota: 'scala 25 m' }] },
+  },
 }

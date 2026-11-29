@@ -155,6 +155,54 @@ export const DRILLS: Drill[] = [
     distanza: '7 m', bersagli: '1 IPSC', colpi: 2, partenza: 'Spalle ai bersagli, mani in resa',
     obiettivi: o(1.5, 1.7, 2.0, 2.3, 2.7), focus: ['partenze'],
   },
+  // ---------- Precisione in velocità ----------
+  {
+    id: 'tre-marce', nome: 'Tre marce', categoria: 'Precisione', modalita: 'fuoco',
+    descrizione: 'Lo stesso mini-stage sparato a tre velocità: a fondo, a ritmo gara, controllato. Vince la marcia con l’HF più alto, non quella più veloce.',
+    distanza: '6 / 12 / 18 m', bersagli: '3 IPSC, uno con no-shoot', colpi: 6, partenza: 'Mani in resa, arma in fondina',
+    obiettivi: o(2.9, 3.3, 3.9, 4.6, 5.5), focus: ['short', 'noshoot'],
+    misure: [{ tempo: 'estrazione', calcolo: 'primo' }],
+  },
+  {
+    id: 'chiamata', nome: 'Chiama il colpo', categoria: 'Precisione', modalita: 'fuoco',
+    descrizione: 'Estrazione e 4 colpi a 10 m. Prima di guardare il bersaglio dici dove è andato ogni colpo (A, C, D). Conta quante volte la chiamata è giusta.',
+    distanza: '10 m', bersagli: '1 IPSC', colpi: 4, partenza: 'Mani in resa, arma in fondina',
+    obiettivi: o(1.75, 2.0, 2.3, 2.7, 3.2), focus: ['short', 'noshoot'],
+    misure: [{ tempo: 'estrazione', calcolo: 'primo' }, { tempo: 'split', calcolo: 'intervalli' }],
+  },
+  {
+    id: 'salve', nome: 'Salva nascosta', categoria: 'Precisione', modalita: 'fuoco',
+    descrizione: 'Un compagno mette 1–2 salve inerti a caso nei caricatori. Quando la pistola fa “clic” guardi il mirino: se scende, stai anticipando il rinculo.',
+    distanza: '7–10 m', bersagli: '1 IPSC', colpi: 6, partenza: 'Mani in resa, arma in fondina',
+    obiettivi: o(2.1, 2.4, 2.8, 3.3, 3.9), focus: ['short', 'metallo'],
+  },
+  {
+    id: 'bill-10', nome: 'Bill a 10 m', categoria: 'Split', modalita: 'fuoco',
+    descrizione: 'Bill Drill a 10 m: 6 colpi, tutte A o al massimo una C. Lo split si adatta a quello che vedi, non a quello che vorresti.',
+    distanza: '10 m', bersagli: '1 IPSC', colpi: 6, partenza: 'Mani in resa, arma in fondina',
+    obiettivi: o(2.2, 2.5, 2.9, 3.4, 4.0), focus: ['short'],
+    misure: [{ tempo: 'estrazione', calcolo: 'primo' }, { tempo: 'split', calcolo: 'intervalli' }],
+  },
+  {
+    id: 'frenata', nome: 'Transizioni larghe con frenata', categoria: 'Transizioni', modalita: 'fuoco',
+    descrizione: 'Tre bersagli molto distanziati a 8 m. L’arma arriva veloce e si ferma di colpo sulla A: niente colpi “in scivolata”.',
+    distanza: '8 m', bersagli: '3 IPSC a 4 m l’uno dall’altro', colpi: 6, partenza: 'Mani in resa, arma in fondina',
+    obiettivi: o(2.4, 2.7, 3.2, 3.8, 4.5), focus: ['short', 'movimento'],
+    misure: [{ tempo: 'estrazione', calcolo: 'primo' }, { tempo: 'split', calcolo: 'intervalli', indici: [1, 3, 5] }],
+  },
+  {
+    id: 'carta-ferro-carta', nome: 'Carta–ferro–carta', categoria: 'Metallo', modalita: 'fuoco',
+    descrizione: 'Si alternano carte vicine e metalli lontani. A ogni bersaglio cambi marcia: doppietta veloce sulla carta, colpo singolo con il punto fermo sul ferro.',
+    distanza: '6 m carta · 12–15 m metallo', bersagli: '2 IPSC + 1 piastra + 1 mini popper', colpi: 6, partenza: 'Mani in resa, arma in fondina',
+    obiettivi: o(2.6, 3.0, 3.6, 4.3, 5.1), focus: ['metallo'],
+    misure: [{ tempo: 'colpoPiastra', calcolo: 'intervalli', indici: [2, 5] }],
+  },
+  {
+    id: 'uscita-pulita', nome: 'Uscita pulita', categoria: 'Movimento', modalita: 'fuoco',
+    descrizione: 'Due posizioni a 5 m. Lasci la prima solo dopo aver chiamato l’ultimo colpo, poi entri e spari subito. Il tempo si recupera con le gambe, non con il grilletto.',
+    distanza: '7 m e 10 m', bersagli: '4 IPSC, uno con no-shoot', colpi: 8, partenza: 'Nel primo box, mani in resa',
+    obiettivi: o(4.6, 5.2, 6.0, 7.0, 8.4), focus: ['movimento', 'noshoot'],
+  },
   // ---------- In bianco (par time) ----------
   {
     id: 'b-estrazione', nome: 'Estrazione in bianco', categoria: 'Estrazione', modalita: 'bianco',
@@ -185,6 +233,18 @@ export const DRILLS: Drill[] = [
     descrizione: 'Impugnatura a una mano, scatto pulito su due bersagli. Alterna mano forte e debole.',
     distanza: 'Parete di casa', bersagli: '2 bersagli ridotti', colpi: 2, partenza: 'Arma puntata in basso',
     obiettivi: o(1.4, 1.6, 1.9, 2.3, 2.7), focus: ['mano'],
+  },
+  {
+    id: 'b-scatto', nome: 'Scatto preciso dal pronto', categoria: 'Precisione', modalita: 'bianco',
+    descrizione: 'Dal pronto, mire su un bersaglio molto piccolo e scatto entro il par. Allo scatto il mirino non deve muoversi: se si muove, la ripetizione non conta.',
+    distanza: 'Parete di casa', bersagli: '1 bersaglio piccolo (zona A ridotta)', colpi: 1, partenza: 'Arma puntata in basso',
+    obiettivi: o(0.45, 0.5, 0.6, 0.7, 0.85), focus: ['short', 'noshoot'],
+  },
+  {
+    id: 'b-lontano', nome: 'Estrazione sul lontano', categoria: 'Precisione', modalita: 'bianco',
+    descrizione: 'Bersaglio in scala per 25 m. Estrazione e scatto con le mire strette: allena la “marcia lenta” senza perdere velocità nell’estrazione.',
+    distanza: 'Parete di casa (scala 25 m)', bersagli: '1 bersaglio in scala molto piccolo', colpi: 1, partenza: 'Mani in resa',
+    obiettivi: o(0.95, 1.05, 1.2, 1.4, 1.6), focus: ['metallo', 'noshoot'],
   },
 ]
 
