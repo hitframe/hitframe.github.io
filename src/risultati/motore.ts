@@ -390,7 +390,7 @@ export function indicazioni(a: Analisi): Indicazione[] {
     out.push({
       titolo: 'Zero miss e no-shoot',
       perche: `${tot.MI} miss${tot.NS ? ` e ${tot.NS} no-shoot` : ''}: senza, avresti preso ${g.toFixed(1).replace('.', ',')} punti gara in più.`,
-      drill: ['salve', 'uscita-pulita', 'carta-ferro-carta', 'parziali'], peso: g,
+      drill: ['spari-frenata', 'uscita-laterale', 'salve', 'carta-ferro-carta'], peso: g,
     })
   }
   if (tot.PE > 0) {

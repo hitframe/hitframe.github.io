@@ -273,4 +273,46 @@ export const ISTRUZIONI: Record<string, Istruzioni> = {
     attenzione: ['La velocità dell’estrazione non cambia: rallenta solo l’ultimo tratto, la rifinitura delle mire.', 'Controlla sempre che arma e caricatori siano scarichi.'],
     schema: { elementi: [tiratore(), { t: 'mini', x: 0, y: 3, id: 'T1', nota: 'scala 25 m' }] },
   },
+  'spari-frenata': {
+    allestimento: 'Una posizione (box o fault line) e due bersagli IPSC aperti a 5–7 m, visibili già durante l’arrivo. Partenza 5 m a lato della posizione.',
+    passi: [
+      'Mani in resa, fuori dalla posizione.',
+      'Al beep corri verso la posizione estraendo durante la corsa.',
+      'Inizia a sparare negli ultimi due passi, mentre freni: due colpi su T1 e due su T2.',
+      'Ripeti arrivando dall’altro lato.',
+    ],
+    attenzione: [
+      'Ultimi passi corti, ginocchia piegate, baricentro basso: la frenata la fanno le gambe.',
+      'Busto e braccia non seguono la frenata: l’arma resta ferma come una torretta.',
+      'Anche a 5 m il colpo parte solo con il punto in A: conferma breve, ma c’è sempre.',
+      'Se non hai chiamato una A, spara un colpo in più: costa 0,25 s, un miss 15 punti.',
+    ],
+    schema: { elementi: [{ t: 'box', x: 0, y: 0, id: 'P' }, tiratore(-5, 0), { t: 'freccia', x: -4.3, y: 0, x2: -0.9, y2: 0 }, T(-1, 6, 'T1'), T(1, 5, 'T2')] },
+  },
+  'uscita-laterale': {
+    allestimento: 'Box A e box B a 5 m sulla stessa linea. T1 e T2 a 5–6 m davanti al box A, T3 a 6 m a metà strada, T4 a 8 m davanti al box B.',
+    passi: [
+      'Nel box A, mani in resa.',
+      'Al beep due colpi su T1 e T2 da fermo.',
+      'Esci di lato verso B e spari due colpi su T3 camminando.',
+      'Arrivi in B e spari due colpi su T4.',
+    ],
+    attenzione: [
+      'Il primo passo parte solo dopo aver chiamato l’ultimo colpo su T2.',
+      'Gli occhi non vanno avanti verso B prima del colpo: è l’errore che fa i miss in uscita.',
+      'Camminata “da anatra”: ginocchia piegate, passi corti, spalle verso i bersagli.',
+      'Su T3 rallenta il passo quanto serve per vedere la A: le gambe decidono la velocità.',
+    ],
+    schema: { elementi: [{ t: 'box', x: -2.5, y: 0, id: 'A' }, { t: 'box', x: 2.5, y: 0, id: 'B' }, tiratore(-2.5, 0), { t: 'freccia', x: -1.6, y: 0, x2: 1.6, y2: 0 }, T(-3.5, 5.5, 'T1'), T(-1.8, 6, 'T2'), T(0.3, 6, 'T3'), T(3, 8, 'T4')] },
+  },
+  'b-uscita': {
+    allestimento: 'Due bersagli in scala sulla parete a 1,5 m l’uno dall’altro. Spazio per due passi laterali. Arma scarica, nessuna munizione nella stanza.',
+    passi: [
+      'Arma puntata su T1.',
+      'Al beep scatto su T1, poi due passi laterali e scatto su T2 mentre ti muovi.',
+      'Filma con il telefono da dietro: il mirino deve restare in A durante i passi.',
+    ],
+    attenzione: ['Ginocchia piegate e passi corti: la testa non deve salire e scendere.', 'Controlla sempre che arma e caricatori siano scarichi.'],
+    schema: { elementi: [tiratore(-0.8, 0), { t: 'freccia', x: -0.5, y: 0, x2: 0.7, y2: 0 }, { t: 'mini', x: -0.8, y: 3, id: 'T1', nota: '×1' }, { t: 'mini', x: 0.8, y: 3, id: 'T2', nota: '×1' }] },
+  },
 }

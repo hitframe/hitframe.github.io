@@ -203,6 +203,18 @@ export const DRILLS: Drill[] = [
     distanza: '7 m e 10 m', bersagli: '4 IPSC, uno con no-shoot', colpi: 8, partenza: 'Nel primo box, mani in resa',
     obiettivi: o(4.6, 5.2, 6.0, 7.0, 8.4), focus: ['movimento', 'noshoot'],
   },
+  {
+    id: 'spari-frenata', nome: 'Spari in frenata', categoria: 'Movimento', modalita: 'fuoco',
+    descrizione: 'Arrivi di corsa in posizione e spari sulle carte vicine mentre stai ancora frenando. Le gambe assorbono la frenata, le braccia restano una torretta ferma.',
+    distanza: '5–7 m', bersagli: '2 IPSC aperti', colpi: 4, partenza: '5 m a lato della posizione, mani in resa',
+    obiettivi: o(2.6, 3.0, 3.5, 4.1, 4.9), focus: ['movimento'],
+  },
+  {
+    id: 'uscita-laterale', nome: 'Spari in uscita laterale', categoria: 'Movimento', modalita: 'fuoco',
+    descrizione: 'Dopo due bersagli da fermo esci di lato e spari il terzo camminando, poi l’ultimo dalla nuova posizione. Gli occhi lasciano il bersaglio solo dopo il colpo.',
+    distanza: '5–8 m', bersagli: '4 IPSC aperti', colpi: 8, partenza: 'Nel box A, mani in resa',
+    obiettivi: o(4.3, 4.9, 5.7, 6.7, 8.0), focus: ['movimento'],
+  },
   // ---------- In bianco (par time) ----------
   {
     id: 'b-estrazione', nome: 'Estrazione in bianco', categoria: 'Estrazione', modalita: 'bianco',
@@ -245,6 +257,12 @@ export const DRILLS: Drill[] = [
     descrizione: 'Bersaglio in scala per 25 m. Estrazione e scatto con le mire strette: allena la “marcia lenta” senza perdere velocità nell’estrazione.',
     distanza: 'Parete di casa (scala 25 m)', bersagli: '1 bersaglio in scala molto piccolo', colpi: 1, partenza: 'Mani in resa',
     obiettivi: o(0.95, 1.05, 1.2, 1.4, 1.6), focus: ['metallo', 'noshoot'],
+  },
+  {
+    id: 'b-uscita', nome: 'Uscita laterale in bianco', categoria: 'Movimento', modalita: 'bianco',
+    descrizione: 'Scatto su T1 da fermo, poi due passi laterali e scatto su T2 mentre cammini. Il mirino deve restare nella A: filmati con il telefono e guarda se “balla”.',
+    distanza: 'Stanza', bersagli: '2 bersagli in scala', colpi: 2, partenza: 'Arma puntata su T1',
+    obiettivi: o(1.3, 1.5, 1.7, 2.0, 2.4), focus: ['movimento'],
   },
 ]
 
