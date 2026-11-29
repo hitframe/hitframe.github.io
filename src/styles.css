@@ -860,3 +860,6 @@ button.abilita-riga { width: 100%; border: 0; color: inherit; font: inherit; tex
 .confronto-video td i.meglio { color: var(--ok); }
 .confronto-video .stat .v { font-size: 26px; }
 .confronto-video td { vertical-align: top; }
+/* copia della scheda usata per il PDF: fuori schermo, larghezza da foglio */
+.scheda-export.per-pdf { position: fixed; left: -10000px; top: 0; width: 760px; border-radius: 0; padding: 28px; font-size: 15px; }
+.scheda-export.per-pdf .se-disegno { width: 64%; margin: 12px auto; }

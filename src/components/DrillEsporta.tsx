@@ -45,12 +45,63 @@ export default function DrillEsporta({ d, personale, onClose }: { d: Drill; pers
     } finally { setLavoro(false) }
   }
 
-  function pdf() {
-    document.body.classList.add('stampa-scheda')
-    const fine = () => { document.body.classList.remove('stampa-scheda'); window.removeEventListener('afterprint', fine) }
-    window.addEventListener('afterprint', fine)
-    window.print()
-    setTimeout(fine, 1500)
+  // window.print() non funziona nell'app installata su iPhone: il PDF si costruisce qui.
+  async function pdf() {
+    if (!nodo.current) return
+    setLavoro(true)
+    try {
+      const [{ toCanvas }, { jsPDF }] = await Promise.all([import('html-to-image'), import('jspdf')])
+      // copia fuori schermo a larghezza "da foglio", col disegno più contenuto
+      const radice = nodo.current.cloneNode(true) as HTMLDivElement
+      radice.classList.add('per-pdf')
+      document.body.appendChild(radice)
+      let tela: HTMLCanvasElement, tagli: number[] = []
+      try {
+        tela = await toCanvas(radice, { pixelRatio: 2, backgroundColor: '#ffffff', style: { position: 'static', left: '0' } })
+        // punti dove si può andare a pagina senza tagliare un blocco
+        const top0 = radice.getBoundingClientRect().top, scala = tela.height / radice.offsetHeight
+        tagli = [...radice.children].map((c) => Math.round((c.getBoundingClientRect().top - top0) * scala)).filter((t) => t > 0)
+      } finally { radice.remove() }
+      const doc = new jsPDF({ unit: 'mm', format: 'a4' })
+      const M = 10, W = 210 - 2 * M, H = 297 - 2 * M
+      const pxPerMm = tela.width / W
+      const altPag = Math.floor(H * pxPerMm)
+      if (tela.height > altPag && tela.height <= altPag * 1.3) {
+        // poco più di una pagina: si rimpicciolisce e sta tutto in un foglio
+        const w = W * altPag / tela.height
+        doc.addImage(tela.toDataURL('image/jpeg', 0.92), 'JPEG', M + (W - w) / 2, M, w, H)
+      } else for (let y = 0, i = 0; y < tela.height; i++) {
+        let h = Math.min(altPag, tela.height - y)
+        if (y + h < tela.height) {
+          const t = tagli.filter((t) => t > y + altPag * 0.3 && t <= y + altPag).pop()
+          if (t) h = t - y
+        }
+        const pezzo = document.createElement('canvas')
+        pezzo.width = tela.width; pezzo.height = h
+        const ctx = pezzo.getContext('2d')!
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, pezzo.width, h)
+        ctx.drawImage(tela, 0, y, tela.width, h, 0, 0, tela.width, h)
+        if (i) doc.addPage()
+        doc.addImage(pezzo.toDataURL('image/jpeg', 0.92), 'JPEG', M, M, W, h / pxPerMm)
+        y += h
+      }
+      const blob = doc.output('blob')
+      const file = new File([blob], `${nomeFile}.pdf`, { type: 'application/pdf' })
+      if (navigator.canShare?.({ files: [file] })) {
+        try { await navigator.share({ files: [file], title: d.nome }); return } catch (e) {
+          // se è passato troppo tempo dal tocco, iOS rifiuta la condivisione: si scarica il file
+          if ((e as Error).name === 'AbortError') return
+        }
+      }
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url; a.download = file.name
+      document.body.appendChild(a); a.click(); a.remove()
+      setTimeout(() => URL.revokeObjectURL(url), 10_000)
+      toast('PDF salvato')
+    } catch (e) {
+      if ((e as Error).name !== 'AbortError') toast('Non riesco a creare il PDF')
+    } finally { setLavoro(false) }
   }
 
   return (
@@ -58,7 +109,7 @@ export default function DrillEsporta({ d, personale, onClose }: { d: Drill; pers
       <div className="row" style={{ marginBottom: 12 }}>
         <button className="btn primary" onClick={() => immagine(true)} disabled={lavoro}><Share2 size={18} /> Condividi immagine</button>
         <button className="btn" onClick={() => immagine(false)} disabled={lavoro}><Download size={18} /> JPEG</button>
-        <button className="btn" onClick={pdf}><FileText size={18} /> PDF</button>
+        <button className="btn" onClick={pdf} disabled={lavoro}><FileText size={18} /> PDF</button>
       </div>
       <div className="scheda-export" ref={nodo}>
         <div className="se-testa">
