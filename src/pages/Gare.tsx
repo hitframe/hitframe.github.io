@@ -1,3 +1,4 @@
+import { titoloPulito } from '../lib/testo'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Check, FileSearch, Medal, Plus, Trophy } from 'lucide-react'
 import { useState } from 'react'
@@ -37,7 +38,7 @@ export default function Gare() {
           <div className="row">
             <Trophy size={18} color="var(--gara)" />
             <div style={{ flex: 1, minWidth: 0 }}>
-              <div className="title" style={{ fontWeight: 700 }}>{g.titolo}</div>
+              <div className="title" style={{ fontWeight: 700 }}>{titoloPulito(g.titolo)}</div>
               <div className="meta" style={{ color: 'var(--muted)', fontSize: 13 }}>{capitalize(fmtLungo(g.data))}{g.luogo ? ` · ${g.luogo}` : ''}</div>
             </div>
             {futura && <span className="badge" style={{ color: gg <= 7 ? 'var(--accent)' : undefined }}>{gg === 0 ? 'oggi' : `tra ${gg} g`}</span>}

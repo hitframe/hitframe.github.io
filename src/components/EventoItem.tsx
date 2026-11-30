@@ -1,3 +1,4 @@
+import { titoloPulito } from '../lib/testo'
 import { CheckCircle2, Crosshair } from 'lucide-react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Link } from 'react-router-dom'
@@ -51,7 +52,7 @@ export default function EventoItem({ e, onClick, conData = true }: { e: Evento; 
       )}
       <span className={`bar ${e.tipo}`} aria-hidden="true" />
       <div style={{ flex: 1, minWidth: 0 }}>
-        <div className="title">{e.titolo}</div>
+        <div className="title">{titoloPulito(e.titolo)}</div>
         <div className="meta">{conData ? `${quando(e.data)} · ` : ''}{eventoMeta(e)}</div>
       </div>
       {e.completato && <CheckCircle2 size={20} color="var(--ok)" aria-label="Completato" />}

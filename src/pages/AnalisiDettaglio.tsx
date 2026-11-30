@@ -1,3 +1,4 @@
+import { titoloPulito } from '../lib/testo'
 import type React from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { AlertTriangle, ArrowLeft, CalendarCheck, CalendarPlus, CalendarRange, ChevronDown, Hand, MapPinned, Target, Timer, Trash2, Zap } from 'lucide-react'
@@ -72,7 +73,7 @@ export default function AnalisiDettaglio() {
     const oggi = new Date().toISOString().slice(0, 10)
     setNuovoEvento({
       tipo: 'gara',
-      titolo: info.nome || a!.nomeFile.replace(/\.pdf$/i, ''),
+      titolo: titoloPulito(info.nome || a!.nomeFile),
       data: date?.inizio ?? oggi,
       dataFine: date?.fine ?? date?.inizio ?? oggi,
       ora: '',

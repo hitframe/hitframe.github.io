@@ -864,3 +864,6 @@ button.abilita-riga { width: 100%; border: 0; color: inherit; font: inherit; tex
 .scheda-export.per-pdf { position: fixed; left: -10000px; top: 0; width: 760px; border-radius: 0; padding: 28px; font-size: 15px; }
 .scheda-export.per-pdf .se-disegno { width: 64%; margin: 12px auto; }
 .ordine-gara { display: flex; flex-wrap: wrap; gap: 6px; }
+/* titoli lunghi senza spazi (es. nomi di file): vanno a capo invece di uscire dalla card */
+.title, .item .meta, h1, h2 { overflow-wrap: anywhere; }
+.item > .badge { flex-shrink: 0; }

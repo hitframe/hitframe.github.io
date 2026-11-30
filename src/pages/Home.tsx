@@ -1,3 +1,4 @@
+import { titoloPulito } from '../lib/testo'
 import { addDays } from 'date-fns'
 import { collegaAnalisiPerGara } from '../analisi/collega'
 import { useLiveQuery } from 'dexie-react-hooks'
@@ -91,7 +92,7 @@ export default function Home() {
         {prossimaGara ? (
           <button onClick={() => setEventoAperto(prossimaGara)} style={{ all: 'unset', cursor: 'pointer', display: 'block', width: '100%' }}>
             <div className="kicker"><Trophy size={14} style={{ verticalAlign: -2 }} /> Prossima gara</div>
-            <h2>{prossimaGara.titolo}</h2>
+            <h2>{titoloPulito(prossimaGara.titolo)}</h2>
             <div className="meta" style={{ color: 'var(--muted)', marginTop: 4 }}>
               {capitalize(fmtLungo(prossimaGara.data))}{prossimaGara.luogo ? ` · ${prossimaGara.luogo}` : ''}
             </div>
@@ -155,7 +156,7 @@ export default function Home() {
               <button key={`${x.e.id}-${x.tipo}`} className="item" onClick={() => setEventoAperto(x.e)} style={x.tipo === 'scadenza' && x.giorni <= 3 ? { borderColor: 'var(--accent)' } : undefined}>
                 <span className="dot gara" aria-hidden="true" />
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <div className="title">{x.tipo === 'apertura' ? 'Aprono le iscrizioni' : 'Scade l’iscrizione'}: {x.e.titolo}</div>
+                  <div className="title">{x.tipo === 'apertura' ? 'Aprono le iscrizioni' : 'Scade l’iscrizione'}: {titoloPulito(x.e.titolo)}</div>
                   <div className="meta">{quando(x.data)}{x.e.gara?.iscrizioneUrl ? ' · link iscrizione nell’evento' : ''}</div>
                 </div>
                 {x.tipo === 'scadenza' && x.giorni <= 3 && <span className="badge" style={{ color: 'var(--accent)' }}>Urgente</span>}
