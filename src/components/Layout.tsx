@@ -6,6 +6,7 @@ import { aggiornaColoriSeServe, sincronizzaTutto } from '../google/calendar'
 import { getAccount } from '../google/auth'
 import { avviaSincronizzazione } from '../sync/stato'
 import NuvolaSync from './NuvolaSync'
+import RetePerErrori from './RetePerErrori'
 import CalcoloHF from './CalcoloHF'
 import ChatAI from './ChatAI'
 import { BannerLicenza, GestoreLicenza } from '../licenza/ui'
@@ -115,7 +116,7 @@ export default function Layout() {
           <div className="sottomenu"><Link to="/io" className="btn ghost" style={{ marginLeft: -8 }}><ArrowLeft size={18} /> Io</Link></div>
         )}
         <BannerLicenza />
-        <Outlet />
+        <RetePerErrori key={pathname}><Outlet /></RetePerErrori>
       </main>
 
       <nav className="tabbar" aria-label="Navigazione">

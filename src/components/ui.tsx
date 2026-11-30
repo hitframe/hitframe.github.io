@@ -49,9 +49,30 @@ export function Sheet({ title, onClose, children }: { title: string; onClose: ()
     ref.current?.addEventListener('keydown', onKey)
     const node = ref.current
     node?.querySelector<HTMLElement>('input, textarea, select')?.focus({ preventScroll: true })
+    // iPhone: la tastiera non ridimensiona la pagina. La scheda si adatta all'area visibile
+    // e il campo in cui scrivi resta sopra la tastiera.
+    const vv = window.visualViewport
+    const overlay = node?.parentElement
+    const adatta = () => {
+      if (!vv || !overlay) return
+      overlay.style.top = `${vv.offsetTop}px`
+      overlay.style.height = `${vv.height}px`
+      overlay.style.bottom = 'auto'
+    }
+    const mostraCampo = (e: FocusEvent) => {
+      const t = e.target as HTMLElement | null
+      if (!t?.matches?.('input, textarea, select')) return
+      setTimeout(() => t.scrollIntoView({ block: 'center', behavior: 'smooth' }), 350)
+    }
+    vv?.addEventListener('resize', adatta)
+    vv?.addEventListener('scroll', adatta)
+    node?.addEventListener('focusin', mostraCampo)
     return () => {
       document.body.style.overflow = prev
       node?.removeEventListener('keydown', onKey)
+      vv?.removeEventListener('resize', adatta)
+      vv?.removeEventListener('scroll', adatta)
+      node?.removeEventListener('focusin', mostraCampo)
     }
   }, [onClose])
   // nel body: aperta dal menu laterale (che ha un suo livello) finiva sotto la scheda della prossima gara

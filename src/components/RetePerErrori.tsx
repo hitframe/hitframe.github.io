@@ -1,0 +1,29 @@
+import { Component, type ReactNode } from 'react'
+
+/**
+ * Se una schermata va in errore non resta tutto nero: si mostra un messaggio con "Ricarica".
+ * Dopo un aggiornamento dell'app un pezzo vecchio può non esserci più: si ricarica da sola una volta.
+ */
+export default class RetePerErrori extends Component<{ children: ReactNode }, { errore: Error | null }> {
+  state = { errore: null as Error | null }
+  static getDerivedStateFromError(errore: Error) { return { errore } }
+  componentDidCatch(e: Error) {
+    if (/dynamically imported module|Importing a module script failed|Loading chunk|error loading dynamically/i.test(e.message) && !sessionStorage.getItem('hf-ricaricata')) {
+      sessionStorage.setItem('hf-ricaricata', '1')
+      location.reload()
+    }
+  }
+  render() {
+    if (!this.state.errore) return this.props.children
+    return (
+      <div className="page" style={{ padding: 24 }}>
+        <div className="card form">
+          <div className="card-title">Qualcosa non è andato</div>
+          <p className="prose" style={{ margin: 0 }}>Questa schermata ha avuto un problema. I tuoi dati sono al sicuro.</p>
+          <button className="btn primary" style={{ alignSelf: 'flex-start' }} onClick={() => { location.hash = '#/'; location.reload() }}>Ricarica l’app</button>
+          <p className="prose" style={{ margin: 0, fontSize: 12, color: 'var(--muted)' }}>{this.state.errore.message}</p>
+        </div>
+      </div>
+    )
+  }
+}

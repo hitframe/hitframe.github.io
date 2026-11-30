@@ -20,6 +20,8 @@ export interface PuntoGara {
   tot: number
   posClasse: number
   totClasse: number
+  /** la gara ha il Verify: A, C, D e miss sono noti */
+  verify: boolean
   aPct: number
   aPctTop10: number
   precisione: number
@@ -67,7 +69,7 @@ export function puntiGara(risultati: RisultatoGara[], analisi: AnalisiGara[]): P
     for (const k of Object.keys(perCorso) as Corso[]) perCorso[k]!.pct /= perCorso[k]!.n
     return {
       id: r.id!, gara: r.gara, breve: abbrevia(r.gara), data: r.data,
-      pct: a.base.pct, pos: a.base.pos,
+      pct: a.base.pct, pos: a.base.pos, verify: r.conVerify,
       reale: re?.indice ?? a.base.pct, realePrecisione: re?.precisione ?? null, realeVelocita: re?.velocita ?? null,
       forzaCampo: re?.forza ?? 100, livelloCampo: re?.livello ?? 'medio', tot: a.totale, posClasse: a.posClasse, totClasse: a.totClasse,
       aPct: a.mio.aPct, aPctTop10: a.top10.aPct, precisione: a.mio.precisione, precisioneTop10: a.top10.precisione,
@@ -103,21 +105,27 @@ export function puntiForzaDebolezza(p: PuntoGara[]): Giudizio[] {
   const tr = m((x) => x.tempoRel)
   if (veloce >= Math.ceil(n / 2)) out.push({ tipo: 'forte', titolo: 'Velocità', testo: `Più veloce della media dei primi 10 in ${veloce} gare su ${n} (in media ${Math.round((1 - tr) * 100)}% di tempo in meno).` })
   else if (tr > 1.08) out.push({ tipo: 'debole', titolo: 'Velocità', testo: `In media il ${Math.round((tr - 1) * 100)}% più lento dei primi 10: movimento e transizioni sono il margine da recuperare.` })
-  const gapA = m((x) => x.aPctTop10 - x.aPct)
-  if (gapA > 0.03) out.push({ tipo: 'debole', titolo: 'Zone A', testo: `Colpi in A al ${Math.round(m((x) => x.aPct) * 100)}% contro il ${Math.round(m((x) => x.aPctTop10) * 100)}% dei primi 10: è il distacco più costante.` })
-  else if (gapA < 0) out.push({ tipo: 'forte', titolo: 'Zone A', testo: `Precisione in A pari o migliore dei primi 10 (${Math.round(m((x) => x.aPct) * 100)}%).` })
-  const mi = m((x) => x.mancati100), mi10 = m((x) => x.mancati100Top10)
-  const costo = p.reduce((a, x) => a + x.costoErrori, 0)
-  if (mi > mi10 * 1.2 && mi > 0.8) out.push({ tipo: 'debole', titolo: 'Miss', testo: `${mi.toFixed(1).replace('.', ',')} miss ogni 100 colpi contro ${mi10.toFixed(1).replace('.', ',')} dei primi 10. In ${n} gare ti sono costati ${costo.toFixed(0)} punti gara.` })
-  else if (mi <= mi10) out.push({ tipo: 'forte', titolo: 'Miss', testo: `Miss sotto la media dei primi 10 (${mi.toFixed(1).replace('.', ',')} ogni 100 colpi).` })
+  // A e miss solo dalle gare con il Verify: senza, i colpi non si conoscono
+  const pv = p.filter((x) => x.verify), nv = pv.length
+  const mv = (f: (x: PuntoGara) => number) => pv.reduce((a, x) => a + f(x), 0) / Math.max(1, nv)
+  if (nv) {
+    const gapA = mv((x) => x.aPctTop10 - x.aPct)
+    if (gapA > 0.03) out.push({ tipo: 'debole', titolo: 'Zone A', testo: `Colpi in A al ${Math.round(mv((x) => x.aPct) * 100)}% contro il ${Math.round(mv((x) => x.aPctTop10) * 100)}% dei primi 10: è il distacco più costante.` })
+    else if (gapA < 0) out.push({ tipo: 'forte', titolo: 'Zone A', testo: `Precisione in A pari o migliore dei primi 10 (${Math.round(mv((x) => x.aPct) * 100)}%).` })
+    const mi = mv((x) => x.mancati100), mi10 = mv((x) => x.mancati100Top10)
+    const costo = pv.reduce((a, x) => a + x.costoErrori, 0)
+    if (mi > mi10 * 1.2 && mi > 0.8) out.push({ tipo: 'debole', titolo: 'Miss', testo: `${mi.toFixed(1).replace('.', ',')} miss ogni 100 colpi contro ${mi10.toFixed(1).replace('.', ',')} dei primi 10. In ${nv} gare ti sono costati ${costo.toFixed(0)} punti gara.` })
+    else if (mi <= mi10) out.push({ tipo: 'forte', titolo: 'Miss', testo: `Miss sotto la media dei primi 10 (${mi.toFixed(1).replace('.', ',')} ogni 100 colpi).` })
+  }
   // Tendenze nel tempo
   if (n >= 3) {
     const pr = pendenza(p.map((x) => x.reale))
     if (pr > 0.5) out.push({ tipo: 'forte', titolo: 'Livello in crescita', testo: `Il punteggio reale sale di circa ${pr.toFixed(1).replace('.', ',')} a gara: dal ${p[0].reale.toFixed(1).replace('.', ',')} al ${p[n - 1].reale.toFixed(1).replace('.', ',')}, al netto di chi c'era in gara.` })
     else if (pr < -0.5) out.push({ tipo: 'debole', titolo: 'Livello in calo', testo: `Il punteggio reale scende di circa ${(-pr).toFixed(1).replace('.', ',')} a gara, al netto della forza del campo.` })
-    const pa = pendenza(p.map((x) => x.aPct)), pt = pendenza(p.map((x) => x.tempoRel)), pm = pendenza(p.map((x) => x.mancati100))
-    if (pa > 0.01) out.push({ tipo: 'forte', titolo: 'Precisione in crescita', testo: `Le A salgono di circa ${Math.round(pa * 100)} punti a gara: dal ${Math.round(p[0].aPct * 100)}% al ${Math.round(p[n - 1].aPct * 100)}%.` })
-    if (pm < -0.15) out.push({ tipo: 'forte', titolo: 'Meno miss', testo: `Da ${p[0].mancati100.toFixed(1).replace('.', ',')} a ${p[n - 1].mancati100.toFixed(1).replace('.', ',')} miss ogni 100 colpi.` })
+    const pt = pendenza(p.map((x) => x.tempoRel))
+    const pa = nv >= 3 ? pendenza(pv.map((x) => x.aPct)) : 0, pm = nv >= 3 ? pendenza(pv.map((x) => x.mancati100)) : 0
+    if (pa > 0.01) out.push({ tipo: 'forte', titolo: 'Precisione in crescita', testo: `Le A salgono di circa ${Math.round(pa * 100)} punti a gara: dal ${Math.round(pv[0].aPct * 100)}% al ${Math.round(pv[nv - 1].aPct * 100)}%.` })
+    if (pm < -0.15) out.push({ tipo: 'forte', titolo: 'Meno miss', testo: `Da ${pv[0].mancati100.toFixed(1).replace('.', ',')} a ${pv[nv - 1].mancati100.toFixed(1).replace('.', ',')} miss ogni 100 colpi.` })
     if (pt > 0.02 && pa > 0) out.push({ tipo: 'debole', titolo: 'Velocità in calo', testo: `Stai guadagnando precisione ma perdi tempo: dal ${Math.round(p[0].tempoRel * 100)} al ${Math.round(p[n - 1].tempoRel * 100)} rispetto ai primi 10 (100 = loro media). Ora che le A tengono, rialza il ritmo.` })
     else if (pt > 0.02) out.push({ tipo: 'debole', titolo: 'Velocità in calo', testo: `Tempo relativo ai primi 10 in aumento gara dopo gara.` })
   }

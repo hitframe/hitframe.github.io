@@ -13,6 +13,7 @@ import Home from './pages/Home'
 import Impostazioni from './pages/Impostazioni'
 import Profilo from './pages/Profilo'
 import Allenamento from './pages/Allenamento'
+import SceltaBrowser from './components/SceltaBrowser'
 import DrillDettaglio from './pages/DrillDettaglio'
 import Timer from './pages/Timer'
 import Sessioni from './pages/Sessioni'
@@ -89,6 +90,7 @@ export default function App({ esito }: { esito: EsitoRitorno | null }) {
 function Applicazione() {
   return (
     <ToastProvider>
+      <SceltaBrowser />
       <HashRouter>
         <Routes>
           <Route element={<Layout />}>

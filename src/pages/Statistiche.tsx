@@ -194,14 +194,23 @@ export default function Statistiche() {
             </section>
           )}
 
-          <section className="card">
-            <div className="card-title">Colpi in A</div>
-            <GraficoLinee titolo="Percentuale di colpi in A rispetto ai primi 10" etichette={et} formato={(n) => `${Math.round(n)}%`}
-              serie={[
-                { nome: 'Tu', valori: pG.map((p) => p.aPct * 100), colore: 'var(--accent)' },
-                { nome: 'Primi 10', valori: pG.map((p) => p.aPctTop10 * 100), colore: 'var(--muted)', tratteggio: true },
-              ]} />
-          </section>
+          {!pG.some((p) => p.verify) && (
+            <section className="card avviso">
+              Colpi in A e miss compaiono quando carichi anche il <b>Verify</b> (Score Verification) delle gare, insieme alla classifica generale.
+              Senza il Verify si conoscono solo punti e tempi.
+            </section>
+          )}
+
+          {pG.some((p) => p.verify) && (
+            <section className="card">
+              <div className="card-title">Colpi in A</div>
+              <GraficoLinee titolo="Percentuale di colpi in A rispetto ai primi 10" etichette={et} formato={(n) => `${Math.round(n)}%`}
+                serie={[
+                  { nome: 'Tu', valori: pG.map((p) => (p.verify ? p.aPct * 100 : null)), colore: 'var(--accent)' },
+                  { nome: 'Primi 10', valori: pG.map((p) => (p.verify ? p.aPctTop10 * 100 : null)), colore: 'var(--muted)', tratteggio: true },
+                ]} />
+            </section>
+          )}
 
           <section className="card">
             <div className="card-title">Tempo rispetto ai primi 10</div>
@@ -213,17 +222,19 @@ export default function Statistiche() {
             <p className="prose" style={{ fontSize: 12, margin: '6px 0 0' }}>100 = tempo medio dei primi 10. Sotto 100 sei più veloce.</p>
           </section>
 
+          {pG.some((p) => p.verify) && (
           <section className="card">
-            <div className="card-title">Miss ogni 100 colpi</div>
-            <GraficoLinee titolo="Miss ogni 100 colpi rispetto ai primi 10" etichette={et} formato={(n) => f1(n)} minimo={0}
-              serie={[
-                { nome: 'Tu', valori: pG.map((p) => p.mancati100), colore: 'var(--accent)' },
-                { nome: 'Primi 10', valori: pG.map((p) => p.mancati100Top10), colore: 'var(--muted)', tratteggio: true },
-              ]} />
-            <p className="prose" style={{ fontSize: 12, margin: '6px 0 0' }}>
-              Miss, no-shoot e procedure ti sono costati {f1(punti.reduce((a, p) => a + p.costoErrori, 0))} punti gara in totale.
-            </p>
-          </section>
+              <div className="card-title">Miss ogni 100 colpi</div>
+              <GraficoLinee titolo="Miss ogni 100 colpi rispetto ai primi 10" etichette={et} formato={(n) => f1(n)} minimo={0}
+                serie={[
+                  { nome: 'Tu', valori: pG.map((p) => (p.verify ? p.mancati100 : null)), colore: 'var(--accent)' },
+                  { nome: 'Primi 10', valori: pG.map((p) => (p.verify ? p.mancati100Top10 : null)), colore: 'var(--muted)', tratteggio: true },
+                ]} />
+              <p className="prose" style={{ fontSize: 12, margin: '6px 0 0' }}>
+                Miss, no-shoot e procedure ti sono costati {f1(punti.reduce((a, p) => a + p.costoErrori, 0))} punti gara in totale{pG.some((p) => !p.verify) ? ' (nelle gare con il Verify)' : ''}.
+              </p>
+            </section>
+          )}
 
           {perCorso.length > 0 && (
             <section className="card">
