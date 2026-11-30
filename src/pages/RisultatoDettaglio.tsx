@@ -7,6 +7,7 @@ import { DRILLS } from '../allenamento/drills'
 import { Segmented, Sheet, useToast } from '../components/ui'
 import StageDisegno from '../components/StageDisegno'
 import { abbinaStage } from '../risultati/abbinamento'
+import { daAbbinamento } from '../analisi/ordine'
 import { db } from '../db/db'
 import { fmtMedio, oggiKey } from '../lib/date'
 import { leggiDateGara } from '../analisi/date'
@@ -49,9 +50,29 @@ export default function RisultatoDettaglio() {
   }, [r?.id, r?.eventoId, r?.data])
   // abbinamento automatico degli stage (la numerazione dei risultati non segue il libretto)
   useEffect(() => {
-    if (!r || !libretto || (r.abbinamento && r.abbinamento.analisiId === libretto.id)) return
-    const ab = abbinaStage(r, libretto.stages)
-    if (ab) void db.risultati.update(r.id!, { abbinamento: { analisiId: libretto.id, ...ab, manuale: false } })
+    if (!r || !libretto) return
+    void (async () => {
+      const an = await db.analisi.get(libretto.id)
+      if (!r.abbinamento || r.abbinamento.analisiId !== libretto.id) {
+        // se l'ordine in gara l'hai già scritto tu nella locandina, vale quello
+        if (an?.ordineGara?.fonte === 'manuale') {
+          const mappa: Record<number, number> = {}
+          for (const [l, g] of Object.entries(an.ordineGara.mappa)) mappa[g] = Number(l)
+          if (Object.keys(mappa).length === Object.keys(r.valoreStage).length) {
+            await db.risultati.update(r.id!, { abbinamento: { analisiId: libretto.id, mappa, incerti: [], manuale: true } })
+            return
+          }
+        }
+        const ab = abbinaStage(r, libretto.stages)
+        if (ab) await db.risultati.update(r.id!, { abbinamento: { analisiId: libretto.id, ...ab, manuale: false } })
+        return
+      }
+      // l'abbinamento dei risultati passa alla locandina, se lì non l'hai scritto tu
+      if (an && an.ordineGara?.fonte !== 'manuale') {
+        const mappa = daAbbinamento(r.abbinamento.mappa)
+        if (JSON.stringify(mappa) !== JSON.stringify(an.ordineGara?.mappa)) await db.analisi.update(an.id!, { ordineGara: { mappa, fonte: 'risultati' } })
+      }
+    })()
   }, [r, libretto])
   const tipi = useMemo(() => {
     if (!r?.abbinamento || !libretto || r.abbinamento.analisiId !== libretto.id) return undefined
@@ -393,6 +414,7 @@ function VerificaAbbinamento({ r, libretto, onClose }: { r: RisultatoGara; libre
   }
   async function salva() {
     await db.risultati.update(r.id!, { abbinamento: { ...ab, mappa, manuale: true, incerti: [] } })
+    await db.analisi.update(ab.analisiId, { ordineGara: { mappa: daAbbinamento(mappa), fonte: 'manuale' } })
     onClose()
   }
   return (

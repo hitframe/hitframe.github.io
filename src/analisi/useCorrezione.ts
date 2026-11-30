@@ -2,14 +2,16 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { db, normalizzaProfilo } from '../db/db'
 import type { AnalisiGara, Corsa, Profilo } from '../db/types'
 import { chiaveMappa } from './mappa'
+import { sullaLocandina } from './ordine'
 import { correzioneDaVideo, strategie } from './schema'
 
 /** Lo stage della locandina collegato a una run (se c'è e se è stato segnato). */
 export function stageDellaRun(c: Pick<Corsa, 'analisiId' | 'stage'>, a: AnalisiGara | undefined) {
   if (!a || c.stage == null) return null
   const sez = a.lettura.sezioni[a.sezione] ?? a.lettura.sezioni[0]
-  const s = sez?.stages.find((x) => x.numero === c.stage)
-  const schema = a.schemi?.[chiaveMappa(a.sezione, c.stage)]
+  const nL = sullaLocandina(a, c.stage) // la run ha il numero in gara
+  const s = sez?.stages.find((x) => x.numero === nL)
+  const schema = a.schemi?.[chiaveMappa(a.sezione, nL)]
   return s ? { s, schema: schema?.segni?.length ? schema : null, nomeGara: sez.info.nome || a.nomeFile } : null
 }
 

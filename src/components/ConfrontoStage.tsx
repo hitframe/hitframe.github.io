@@ -4,6 +4,7 @@ import { Clapperboard, MapPin } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { confrontaRun, NOMI_STILE, strategie } from '../analisi/schema'
 import { stageDellaRun } from '../analisi/useCorrezione'
+import { etichettaStage } from '../analisi/ordine'
 import { db, normalizzaProfilo } from '../db/db'
 import type { Corsa } from '../db/types'
 import { fmt } from '../lib/date'
@@ -24,11 +25,12 @@ export default function ConfrontoStage({ c, mostraRun = false }: { c: Corsa; mos
   if (!dati?.a) return null
   const x = stageDellaRun(c, dati.a)
   if (!x) return null
-  const link = `/analisi-gara/${c.analisiId}/stage/${c.stage}`
+  const link = `/analisi-gara/${c.analisiId}/stage/${x.s.numero}`
+  const nome = etichettaStage(dati.a, c.stage!)
   if (!x.schema) {
     return (
       <section className="card">
-        <div className="card-title"><span><MapPin size={18} style={{ verticalAlign: -3 }} /> Studio dello stage {c.stage}</span></div>
+        <div className="card-title"><span><MapPin size={18} style={{ verticalAlign: -3 }} /> Studio · {nome}</span></div>
         <p className="prose" style={{ margin: 0 }}>Questo stage non è ancora segnato sul disegno: segnalo (P, posizioni, bersagli) e qui vedrai il confronto tra la strategia e quello che hai fatto davvero.</p>
         <Link to={link} className="btn" style={{ marginTop: 10 }}>Apri lo studio dello stage</Link>
       </section>
@@ -42,7 +44,7 @@ export default function ConfrontoStage({ c, mostraRun = false }: { c: Corsa; mos
   return (
     <section className="card confronto-video">
       <div className="card-title">
-        <span>{mostraRun ? <><Clapperboard size={18} style={{ verticalAlign: -3 }} /> {c.titolo}</> : <>Video e studio · stage {c.stage}</>}</span>
+        <span>{mostraRun ? <><Clapperboard size={18} style={{ verticalAlign: -3 }} /> {c.titolo}</> : <>Video e studio · {nome}</>}</span>
         {mostraRun ? <Link to={`/video/run/${c.id}`}>Apri la run</Link> : <Link to={link}>Studio</Link>}
       </div>
       {mostraRun && <p className="meta" style={{ margin: '-4px 0 8px' }}>{fmt(c.data, 'd MMM yyyy')} · {c.file}</p>}

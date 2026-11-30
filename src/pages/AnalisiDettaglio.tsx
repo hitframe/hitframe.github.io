@@ -5,6 +5,8 @@ import { useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import EventoForm from '../components/EventoForm'
 import PianoForm from '../components/PianoForm'
+import OrdineGara from '../components/OrdineGara'
+import { inGara } from '../analisi/ordine'
 import StageDisegno from '../components/StageDisegno'
 import { usePdfAnalisi } from '../sync/pdf'
 import AvvisoPdf from '../components/AvvisoPdf'
@@ -220,12 +222,14 @@ export default function AnalisiDettaglio() {
         </div>
       </section>
 
+      <OrdineGara a={a} stages={stages} />
+
       <section className="form" style={{ gap: 8 }}>
         <div className="nav-section" style={{ padding: '4px 2px' }}>Stage</div>
         {stages.map((s, i) => (
           <StageCard key={`${a.sezione}-${s.numero}`} s={s} stima={stime[i]} aperto={aperto === s.numero}
             onToggle={() => setAperto(aperto === s.numero ? null : s.numero)} analisiId={analisiId} pdf={a.pdf} msgPdf={statoPdf === 'pronto' ? undefined : <AvvisoPdf stato={statoPdf} a={a} />}
-            haMappa={!!a.mappe?.[`${a.sezione}-${s.numero}`]} />
+            haMappa={!!a.mappe?.[`${a.sezione}-${s.numero}`]} numeroGara={inGara(a, s.numero)} />
         ))}
       </section>
 
@@ -255,8 +259,8 @@ export default function AnalisiDettaglio() {
   )
 }
 
-function StageCard({ s, stima, aperto, onToggle, analisiId, pdf, haMappa, msgPdf }: {
-  s: StageLetto; stima?: StimaStage; aperto: boolean; onToggle: () => void; analisiId: number; pdf: Blob | null; haMappa: boolean; msgPdf?: React.ReactNode
+function StageCard({ s, stima, aperto, onToggle, analisiId, pdf, haMappa, msgPdf, numeroGara }: {
+  s: StageLetto; stima?: StimaStage; aperto: boolean; onToggle: () => void; analisiId: number; pdf: Blob | null; haMappa: boolean; msgPdf?: React.ReactNode; numeroGara: number
 }) {
   const nMet = metalli(s)
   const speciali = partenzaSpeciale(s)
@@ -273,6 +277,7 @@ function StageCard({ s, stima, aperto, onToggle, analisiId, pdf, haMappa, msgPdf
             {s.flag.mobili && <span className="badge gara"><Zap size={12} /> attivazioni</span>}
             {(s.flag.manoForte || s.flag.manoDebole) && <span className="badge fuoco"><Hand size={12} /> {s.flag.manoDebole ? 'mano debole' : 'mano forte'}</span>}
             {speciali.map((x) => <span key={x} className="badge bianco">{x}</span>)}
+            {numeroGara !== s.numero && <span className="badge gara">in gara: stage {numeroGara}</span>}
             {haMappa && <span className="badge" style={{ color: 'var(--accent)' }}><MapPinned size={12} /> piano</span>}
           </div>
         </div>

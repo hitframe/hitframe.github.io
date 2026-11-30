@@ -1,3 +1,4 @@
+import { inGara, sullaLocandina } from '../analisi/ordine'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { MSG_PDF, usePdfAnalisi } from '../sync/pdf'
 import AvvisoPdf from '../components/AvvisoPdf'
@@ -30,7 +31,8 @@ export default function StudioStage() {
   const [erroreImg, setErroreImg] = useState(false)
   const [scorta, setScorta] = useState(leggiScorta)
   const correzione = useCorrezioneVideo()
-  const video = useLiveQuery(async () => (await db.corse.where('data').above('').toArray()).filter((c) => c.analisiId === analisiId && c.stage === numero), [analisiId, numero]) ?? []
+  const aOrd = a?.ordineGara
+  const video = useLiveQuery(async () => (await db.corse.where('data').above('').toArray()).filter((c) => c.analisiId === analisiId && c.stage != null && sullaLocandina({ ordineGara: aOrd }, c.stage) === numero), [analisiId, numero, aOrd]) ?? []
   const [aiInCorso, setAiInCorso] = useState<string | null>(null)
   const [erroreAi, setErroreAi] = useState('')
   const [stile, setStile] = useState<Stile | null>(null)
@@ -184,6 +186,7 @@ export default function StudioStage() {
       <header className="page-header">
         <div>
           <h1>Stage {s.numero}</h1>
+          {inGara(a, s.numero) !== s.numero && <div className="sub" style={{ color: 'var(--accent)', fontWeight: 600 }}>In gara è lo stage {inGara(a, s.numero)}</div>}
           <div className="sub">{s.tipo} course · {s.colpi} colpi · {s.puntiMax} punti · stima {fmtS(stima.obiettivo)} ({fmtS(stima.min)}–{fmtS(stima.max)})</div>
         </div>
       </header>
@@ -330,7 +333,7 @@ export default function StudioStage() {
           <div className="card-title"><span>Dopo la gara</span></div>
           <p className="prose" style={{ margin: 0 }}>
             Analizza il video di questo stage con GDA Split e salvalo in Hitframe: se la data è quella della gara la run si collega da sola,
-            tu scegli lo stage {s.numero}. Qui vedrai tempo stimato e reale, posizione per posizione, e le stime dei prossimi stage si correggeranno sui tuoi tempi veri.
+            tu scegli lo stage {inGara(a, s.numero)}. Qui vedrai tempo stimato e reale, posizione per posizione, e le stime dei prossimi stage si correggeranno sui tuoi tempi veri.
           </p>
           <Link to="/video" className="btn" style={{ marginTop: 10 }}>Vai ai video</Link>
         </section>

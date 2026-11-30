@@ -1,4 +1,5 @@
 /** Una run di GDA Split in Hitframe: la colleghi all'allenamento, a un drill o allo stage di una gara, e i tempi entrano nelle tue abilità. */
+import { inGara, ordineNoto, sullaLocandina } from '../analisi/ordine'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { AlertTriangle, ArrowLeft, Check, Clapperboard, Link2, Trash2 } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
@@ -71,8 +72,10 @@ function VideoRun({ id }: { id?: string }) {
   const drill = c?.drillId ? trovaDrill(c.drillId, personali) : undefined
   const drillFuoco = useMemo(() => tuttiDrill(personali).filter((d) => d.modalita === 'fuoco'), [personali])
   const drillSessione = evento?.drill?.map((x) => trovaDrill(x, personali)).filter((d): d is NonNullable<typeof d> => !!d && d.modalita === 'fuoco') ?? []
+  // le run usano il numero dello stage IN GARA (quello del cartello e dei risultati), che può non seguire la locandina
+  const ordine = ordineNoto(analisi, risultato)
   const numeriStage = risultato ? Object.keys(risultato.valoreStage).map(Number).sort((a, b) => a - b)
-    : analisi ? analisi.lettura.sezioni[analisi.sezione]?.stages.map((s) => s.numero) ?? [] : []
+    : analisi ? (analisi.lettura.sezioni[analisi.sezione]?.stages.map((s) => inGara(ordine, s.numero)) ?? []).sort((a, b) => a - b) : []
   const mioStage = risultato && c?.stage ? risultato.concorrenti.find((x) => x.num === risultato.mioNum)?.stages[c.stage] : undefined
 
   if (!c) {
@@ -116,6 +119,8 @@ function VideoRun({ id }: { id?: string }) {
     if (!c) return
     try {
       let dati: Omit<Corsa, 'id'> = { ...c, risultatoId: risultato?.id ?? null, analisiId: analisi?.id ?? null }
+      // l'ordine degli stage ricavato dai risultati passa all'analisi: serve allo studio dello stage
+      if (analisi?.id && !analisi.ordineGara && ordine?.ordineGara) await db.analisi.update(analisi.id, { ordineGara: ordine.ordineGara })
       if (c.contesto !== 'gara') dati = { ...dati, stage: null, risultatoId: null, analisiId: null }
       if (c.contesto !== 'allenamento') dati = { ...dati, drillId: null }
       if (c.contesto === 'libero') dati = { ...dati, eventoId: null }
@@ -209,8 +214,9 @@ function VideoRun({ id }: { id?: string }) {
                 <select className="select" value={c.stage ?? ''} onChange={(e) => set('stage', e.target.value ? Number(e.target.value) : null)}>
                   <option value="">Quale stage?</option>
                   {numeriStage.map((n) => {
-                    const st = analisi?.lettura.sezioni[analisi.sezione]?.stages.find((x) => x.numero === n)
-                    return <option key={n} value={n}>Stage {n}{st ? ` · ${st.tipo} ${st.colpi} colpi` : ''}</option>
+                    const nL = sullaLocandina(ordine, n)
+                    const st = analisi?.lettura.sezioni[analisi.sezione]?.stages.find((x) => x.numero === nL)
+                    return <option key={n} value={n}>Stage {n}{nL !== n ? ` (n.${nL} locandina)` : ''}{st ? ` · ${st.tipo} ${st.colpi} colpi` : ''}</option>
                   })}
                 </select>
               ) : (

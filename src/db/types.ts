@@ -218,6 +218,8 @@ export interface AnalisiGara {
   mappe?: Record<string, import('../analisi/mappa').MappaStage>
   /** schema a posizioni e ingaggi di ogni stage (studio dello stage) */
   schemi?: Record<string, import('../analisi/schema').SchemaStage>
+  /** Ordine degli stage in gara: numero sulla locandina → numero in gara (FITDS spesso li rimescola) */
+  ordineGara?: { mappa: Record<number, number>; fonte: 'manuale' | 'risultati' }
 }
 
 /** Una prova di un drill (a fuoco o in bianco). */
