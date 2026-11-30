@@ -1965,7 +1965,7 @@ segBind('segMask','mask',()=>{
 try{$('nomeTxt').value=localStorage.getItem('gda-split-nome')||'';}catch(e){}
 $('nomeTxt').addEventListener('input',()=>{try{localStorage.setItem('gda-split-nome',$('nomeTxt').value);}catch(e){}clearResult();drawAll();});
 syncMask();
-if(navigator.webdriver)window.__split={X,drawOverlay,resetBrand:()=>{brandK='';}};
+if(navigator.webdriver)window.__split={X,S,drawOverlay,resetBrand:()=>{brandK='';}};
 segBind('segLogo','logo',()=>{clearResult();drawAll();});
 $('sponsor').addEventListener('input',()=>{clearResult();drawAll();});segBind('segDur','dur',clearResult);segBind('segRes','res',clearResult);segBind('segGfx','gfx',()=>{clearResult();syncExportUI();});
 syncExportUI();

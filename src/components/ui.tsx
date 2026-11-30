@@ -49,6 +49,8 @@ export function Sheet({ title, onClose, children }: { title: string; onClose: ()
     ref.current?.addEventListener('keydown', onKey)
     const node = ref.current
     node?.querySelector<HTMLElement>('input, textarea, select')?.focus({ preventScroll: true })
+    // la scheda si apre sempre dall'inizio, anche se il primo campo è più in basso
+    requestAnimationFrame(() => { if (node) node.scrollTop = 0 })
     // iPhone: la tastiera non ridimensiona la pagina. La scheda si adatta all'area visibile
     // e il campo in cui scrivi resta sopra la tastiera.
     const vv = window.visualViewport

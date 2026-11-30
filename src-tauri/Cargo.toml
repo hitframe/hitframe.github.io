@@ -1,6 +1,6 @@
 [package]
 name = "hitframe"
-version = "0.38.3"
+version = "0.38.4"
 description = "Hitframe: allenamento, gare e preparazione per il tiro dinamico IPSC"
 authors = ["Giuseppe De Angelis"]
 edition = "2021"
