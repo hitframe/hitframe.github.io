@@ -60,6 +60,8 @@ function Elenco() {
       <PageHeader title="Fisico" sub={fatti.length ? `Questa settimana: ${fatti.length} ${fatti.length === 1 ? 'allenamento' : 'allenamenti'}, ${minuti} minuti` : 'Allenamento fisico per il tiro dinamico, a casa o al poligono'}
         actions={<Link to="/fisico/esercizi" className="btn ghost"><Dumbbell size={18} /> Esercizi</Link>} />
 
+      <SpazioPartner posto="fisico" zona="alto" />
+
       {vicinaGara && gara && (
         <div className="card avviso">
           <div><b>{giorniGara === 0 ? 'Oggi c’è' : giorniGara === 1 ? 'Domani c’è' : `Tra ${giorniGara} giorni c’è`} {gara.titolo}.</b> Solo allenamenti leggeri: gambe fresche e spalle sciolte. Te li metto in cima.</div>

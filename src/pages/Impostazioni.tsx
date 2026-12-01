@@ -1,3 +1,4 @@
+import { VERSIONE } from '../lib/versione'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Download, Trash2, Upload } from 'lucide-react'
 import { useRef, useState } from 'react'
@@ -96,7 +97,7 @@ export default function Impostazioni() {
         )}
       </section>
 
-      <p className="prose" style={{ fontSize: 12, textAlign: 'center' }}>Hitframe · versione 0.40.1 · © {new Date().getFullYear()} Giuseppe De Angelis</p>
+      <p className="prose" style={{ fontSize: 12, textAlign: 'center' }}>Hitframe · versione {VERSIONE} · © {new Date().getFullYear()} Giuseppe De Angelis</p>
     </div>
   )
 }

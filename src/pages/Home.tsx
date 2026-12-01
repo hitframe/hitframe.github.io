@@ -88,6 +88,8 @@ export default function Home() {
         </Link>
       )}
 
+      <SpazioPartner posto="oggi" zona="alto" />
+
       <section className="hero">
         {prossimaGara ? (
           <button onClick={() => setEventoAperto(prossimaGara)} style={{ all: 'unset', cursor: 'pointer', display: 'block', width: '100%' }}>
@@ -205,6 +207,8 @@ export default function Home() {
           )}
         </section>
       </div>
+
+      <SpazioPartner posto="oggi" zona="basso" />
 
       {eventoAperto && <EventoForm key={eventoAperto.id} evento={eventoAperto} onClose={() => setEventoAperto(null)} />}
       {diario && <DiarioForm voce={diario.voce} onClose={() => setDiario(null)} />}

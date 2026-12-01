@@ -14,11 +14,25 @@ export const POSTI: { id: PostoAnnuncio; nome: string }[] = [
   { id: 'risultati', nome: 'Risultati' },
 ]
 
+/** Dove, dentro la schermata. */
+export type Posizione = 'alto' | 'centro' | 'basso'
+export const POSIZIONI: Record<PostoAnnuncio, { id: Posizione; nome: string }[]> = {
+  oggi: [{ id: 'alto', nome: 'In cima' }, { id: 'centro', nome: 'Dopo le scorciatoie' }, { id: 'basso', nome: 'In fondo' }],
+  fisico: [{ id: 'alto', nome: 'In cima' }, { id: 'basso', nome: 'In fondo' }],
+  risultati: [{ id: 'alto', nome: 'In cima' }, { id: 'basso', nome: 'In fondo' }],
+  'fine-allenamento': [{ id: 'basso', nome: 'Sotto il riepilogo' }],
+}
+/** Posizione predefinita: dove stavano gli spazi prima della scelta. */
+export const POSIZIONE_BASE: Record<PostoAnnuncio, Posizione> = { oggi: 'centro', fisico: 'basso', risultati: 'basso', 'fine-allenamento': 'basso' }
+export const posizioneDi = (a: Pick<Annuncio, 'posizioni'>, posto: PostoAnnuncio): Posizione => a.posizioni?.[posto] ?? POSIZIONE_BASE[posto]
+
 export interface Annuncio {
   id: string
   tipo: 'partner' | 'pubblicita'
   attivo: boolean
   posti: PostoAnnuncio[]
+  /** per ogni schermata, in che punto (se manca: POSIZIONE_BASE) */
+  posizioni?: Partial<Record<PostoAnnuncio, Posizione>>
   etichetta: string
   nome: string
   messaggio: string

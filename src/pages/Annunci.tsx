@@ -6,7 +6,7 @@
  */
 import { ArrowDown, ArrowUp, ExternalLink, ImagePlus, Plus, Trash2, UploadCloud } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { aggiornaAnnunci, BASE_REMOTA, imposta, POSTI, REPO_ANNUNCI, useAdminAnnunci, useAnnunci, type Annunci, type Annuncio } from '../annunci/annunci'
+import { aggiornaAnnunci, BASE_REMOTA, imposta, POSIZIONI, posizioneDi, POSTI, REPO_ANNUNCI, useAdminAnnunci, useAnnunci, type Annunci, type Annuncio } from '../annunci/annunci'
 import { SchedaAnnuncio } from '../components/Partner'
 import { PageHeader, Segmented, useToast } from '../components/ui'
 
@@ -137,6 +137,14 @@ export default function GestioneAnnunci() {
                   ))}
                 </div>
               </div>
+              {POSTI.filter((p) => a.posti.includes(p.id) && POSIZIONI[p.id].length > 1).map((p) => (
+                <div key={p.id} className="field">
+                  <span className="label">Dove, in {p.nome}</span>
+                  <Segmented label={`Dove, in ${p.nome}`} value={posizioneDi(a, p.id)}
+                    onChange={(v) => cambia(a.id, { posizioni: { ...a.posizioni, [p.id]: v } })}
+                    options={POSIZIONI[p.id].map((x) => ({ value: x.id, label: x.nome }))} />
+                </div>
+              ))}
               <div className="field"><label htmlFor={`et-${a.id}`}>Etichetta</label><input id={`et-${a.id}`} className="input" value={a.etichetta} onChange={(e) => cambia(a.id, { etichetta: e.target.value })} /></div>
               <div className="field"><label htmlFor={`no-${a.id}`}>Nome</label><input id={`no-${a.id}`} className="input" value={a.nome} onChange={(e) => cambia(a.id, { nome: e.target.value })} /></div>
               <div className="field"><label htmlFor={`me-${a.id}`}>Riga sotto</label><input id={`me-${a.id}`} className="input" value={a.messaggio} onChange={(e) => cambia(a.id, { messaggio: e.target.value })} /></div>

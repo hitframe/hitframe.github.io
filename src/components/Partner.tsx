@@ -2,7 +2,7 @@
  * Spazi per partner e pubblicità. Il contenuto arriva da annunci.json (vedi src/annunci/annunci.ts):
  * si cambia dall'app, senza una nuova versione.
  */
-import { useAnnunci, type Annuncio, type PostoAnnuncio } from '../annunci/annunci'
+import { POSIZIONE_BASE, posizioneDi, useAnnunci, type Annuncio, type Posizione, type PostoAnnuncio } from '../annunci/annunci'
 
 export type PostoPartner = PostoAnnuncio
 
@@ -30,11 +30,11 @@ export function SchedaAnnuncio({ p }: { p: Annuncio }) {
     : <div className={cls}>{corpo}</div>
 }
 
-export default function SpazioPartner({ posto }: { posto: PostoPartner }) {
+export default function SpazioPartner({ posto, zona }: { posto: PostoPartner; zona?: Posizione }) {
   const { spazi } = useAnnunci()
-  const qui = spazi.filter((x) => x.attivo && x.posti.includes(posto))
+  const z = zona ?? POSIZIONE_BASE[posto]
+  // nell'ordine scelto dall'amministratore
+  const qui = spazi.filter((x) => x.attivo && x.posti.includes(posto) && posizioneDi(x, posto) === z)
   if (!qui.length) return null
-  // prima i partner, poi la pubblicità
-  const ordinati = [...qui.filter((x) => x.tipo === 'partner'), ...qui.filter((x) => x.tipo === 'pubblicita')]
-  return <div className="spazio-annunci">{ordinati.map((p) => <SchedaAnnuncio key={p.id} p={p} />)}</div>
+  return <div className="spazio-annunci">{qui.map((p) => <SchedaAnnuncio key={p.id} p={p} />)}</div>
 }

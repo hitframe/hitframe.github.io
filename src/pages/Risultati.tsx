@@ -127,6 +127,7 @@ export default function Risultati() {
   return (
     <div className="page">
       <PageHeader title="Risultati" sub="Classifiche, errori, avversari e cosa allenare" />
+      <SpazioPartner posto="risultati" zona="alto" />
       <section className="card form">
         <p className="prose" style={{ margin: 0 }}>
           Carica insieme i PDF dei risultati, anche di più gare in una volta: <b>classifica generale</b> (Overall), <b>classifiche degli stage</b> (Stage Results) e <b>Verify</b> (Score Verification).

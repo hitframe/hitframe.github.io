@@ -1,4 +1,5 @@
 import { Component, type ReactNode } from 'react'
+import { infoTecniche, linkEmail } from '../pages/Feedback'
 
 /**
  * Se una schermata va in errore non resta tutto nero: si mostra un messaggio con "Ricarica".
@@ -20,7 +21,10 @@ export default class RetePerErrori extends Component<{ children: ReactNode }, { 
         <div className="card form">
           <div className="card-title">Qualcosa non è andato</div>
           <p className="prose" style={{ margin: 0 }}>Questa schermata ha avuto un problema. I tuoi dati sono al sicuro.</p>
-          <button className="btn primary" style={{ alignSelf: 'flex-start' }} onClick={() => { location.hash = '#/'; location.reload() }}>Ricarica l’app</button>
+          <div className="row">
+            <button className="btn primary" onClick={() => { location.hash = '#/'; location.reload() }}>Ricarica l’app</button>
+            <a className="btn" href={linkEmail('Hitframe · Errore', `Stavo facendo: \n\n— — —\nErrore: ${this.state.errore.message}\nSchermata: ${location.hash}\n${infoTecniche()}`)}>Segnala il problema</a>
+          </div>
           <p className="prose" style={{ margin: 0, fontSize: 12, color: 'var(--muted)' }}>{this.state.errore.message}</p>
         </div>
       </div>

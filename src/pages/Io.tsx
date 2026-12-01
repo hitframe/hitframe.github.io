@@ -61,6 +61,7 @@ export default function Io() {
 
       <Gruppo titolo="App" righe={[
         { to: '/impostazioni', titolo: 'Impostazioni', sotto: 'Account e sincronizzazione, intelligenza artificiale, licenza, backup' },
+        { to: '/feedback', titolo: 'Invia un feedback', sotto: 'Un problema o un’idea: scrivi a chi sviluppa Hitframe' },
       ]} />
     </div>
   )
