@@ -226,7 +226,10 @@ export function analizza(r: RisultatoGara, tipi?: Record<number, 'Short' | 'Medi
     const righe = r.concorrenti.map((c) => c.stages[n]).filter(Boolean)
     const vincitore = r.concorrenti.find((c) => c.stages[n]?.pos === 1)?.stages[n]
     const colpi = colpiStage(s) || Math.round(r.valoreStage[n] / 5)
-    const gain = (o: Override) => ricalcola(r, me.num, o).punti - me.punti
+    // confronto con la stessa gara ricalcolata senza modifiche: se i dati del PDF non tornano al centesimo
+    // (es. classifica parziale) il guadagno resta corretto e non diventa negativo
+    const puntiRicalcolati = ricalcola(r, me.num, {}).punti
+    const gain = (o: Override) => Math.max(0, ricalcola(r, me.num, o).punti - puntiRicalcolati)
     return {
       n, s,
       totale: righe.length,
