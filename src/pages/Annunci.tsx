@@ -6,12 +6,11 @@
  */
 import { ArrowDown, ArrowUp, ExternalLink, ImagePlus, Plus, Trash2, UploadCloud } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { aggiornaAnnunci, imposta, POSTI, useAdminAnnunci, useAnnunci, type Annunci, type Annuncio } from '../annunci/annunci'
+import { aggiornaAnnunci, BASE_REMOTA, imposta, POSTI, REPO_ANNUNCI, useAdminAnnunci, useAnnunci, type Annunci, type Annuncio } from '../annunci/annunci'
 import { SchedaAnnuncio } from '../components/Partner'
 import { PageHeader, Segmented, useToast } from '../components/ui'
 
-const REPO = 'hitframe/hitframe.github.io'
-const CARTELLA = 'public/annunci'
+const REPO = REPO_ANNUNCI
 const K_TOKEN = 'hf-gh-token' // solo su questo dispositivo, mai sincronizzato
 
 type Bozza = Annuncio & { nuovoLogo?: string } // dataURL di un logo appena scelto
@@ -31,7 +30,7 @@ async function scriviFile(token: string, path: string, base64: string, messaggio
   const r = await gh(token, path, { method: 'PUT', body: JSON.stringify({ message: messaggio, content: base64, branch: 'main', ...(sha ? { sha } : {}) }) })
   if (!r.ok) {
     const t = await r.text()
-    throw new Error(r.status === 401 ? 'Chiave GitHub non valida o scaduta.' : r.status === 403 || r.status === 404 ? 'La chiave GitHub non ha il permesso di scrivere nel repository.' : `GitHub ${r.status}: ${t.slice(0, 160)}`)
+    throw new Error(r.status === 401 ? 'Chiave GitHub non valida o scaduta.' : r.status === 404 ? `Il repository ${REPO} non esiste o la chiave non lo vede.` : r.status === 403 ? 'La chiave GitHub non ha il permesso di scrivere nel repository.' : `GitHub ${r.status}: ${t.slice(0, 160)}`)
   }
 }
 
@@ -92,17 +91,17 @@ export default function GestioneAnnunci() {
         if (nuovoLogo) {
           const nome = `${a.id}-${Date.now().toString(36)}.png`
           setStato(`Carico il logo di ${a.nome || a.id}…`)
-          await scriviFile(token.trim(), `${CARTELLA}/${nome}`, nuovoLogo.split(',')[1], `Annunci: logo ${a.nome || a.id}`)
-          resto.logo = `annunci/${nome}`
+          await scriviFile(token.trim(), `loghi/${nome}`, nuovoLogo.split(',')[1], `Logo ${a.nome || a.id}`)
+          resto.logo = `${BASE_REMOTA}loghi/${nome}`
         }
         spazi.push(resto)
       }
       const dati: Annunci = { ...pubblicati, aggiornato: new Date().toISOString(), spazi }
       setStato('Pubblico gli annunci…')
-      await scriviFile(token.trim(), `${CARTELLA}/annunci.json`, b64(JSON.stringify(dati, null, 2) + '\n'), 'Annunci: aggiornamento dall’app')
+      await scriviFile(token.trim(), 'annunci.json', b64(JSON.stringify(dati, null, 2) + '\n'), 'Aggiornamento dall’app')
       imposta(dati)
       setModificato(false)
-      setStato('Pubblicato. Il sito si aggiorna in 1–2 minuti: gli utenti lo vedono alla prossima apertura dell’app.')
+      setStato('Pubblicato. Gli utenti lo vedono entro qualche minuto, alla prossima apertura dell’app.')
       toast('Annunci pubblicati')
     } catch (e) {
       setStato((e as Error).message)

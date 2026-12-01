@@ -65,7 +65,11 @@ export default defineConfig(({ mode }) => ({
         navigateFallbackDenylist: [/\/split\//],
         // il motore OCR è grande: si scarica al primo uso e poi resta in cache (anche offline)
         globIgnores: ['ocr/**'],
-        runtimeCaching: [{ urlPattern: /\/ocr\//, handler: 'CacheFirst', options: { cacheName: 'hitframe-ocr', expiration: { maxEntries: 12 } } }],
+        runtimeCaching: [
+          { urlPattern: /\/ocr\//, handler: 'CacheFirst', options: { cacheName: 'hitframe-ocr', expiration: { maxEntries: 12 } } },
+          // loghi di partner e pubblicità (repository hitframe/annunci): restano visibili anche offline
+          { urlPattern: /^https:\/\/raw\.githubusercontent\.com\/hitframe\/annunci\/.*\.(png|jpe?g|webp|svg)$/, handler: 'StaleWhileRevalidate', options: { cacheName: 'hitframe-annunci', expiration: { maxEntries: 30 } } },
+        ],
       },
     }),
   ],

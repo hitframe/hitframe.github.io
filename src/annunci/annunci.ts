@@ -40,7 +40,11 @@ export interface Annunci {
 export const ADMIN_BASE = '41dd97c1ec2da2f7199529fdc27819edf587edd1188313d2b20dd45118e402e3'
 
 const CHIAVE = 'hf-annunci'
-const URL_ANNUNCI = 'annunci/annunci.json'
+/** Repository separato, solo per gli annunci: la chiave dell'amministratore può scrivere solo lì. */
+export const REPO_ANNUNCI = 'hitframe/annunci'
+export const BASE_REMOTA = `https://raw.githubusercontent.com/${REPO_ANNUNCI}/main/`
+/** Copia inclusa nel sito, usata finché il repository degli annunci non risponde. */
+const URL_LOCALE = 'annunci/annunci.json'
 
 const PREDEFINITI: Annunci = {
   aggiornato: '',
@@ -70,13 +74,16 @@ let ultimoControllo = 0
 export async function aggiornaAnnunci(forza = false): Promise<Annunci> {
   if (!forza && Date.now() - ultimoControllo < 120_000) return corrente
   ultimoControllo = Date.now()
-  try {
-    const r = await fetch(`${URL_ANNUNCI}?t=${Date.now()}`, { cache: 'no-store' })
-    if (!r.ok) return corrente
-    const x = (await r.json()) as Annunci
-    if (!x?.spazi) return corrente
-    imposta(x)
-  } catch { /* offline: resta l'ultima copia */ }
+  for (const url of [`${BASE_REMOTA}annunci.json`, URL_LOCALE]) {
+    try {
+      const r = await fetch(`${url}?t=${Date.now()}`, { cache: 'no-store' })
+      if (!r.ok) continue
+      const x = (await r.json()) as Annunci
+      if (!x?.spazi) continue
+      imposta(x)
+      break
+    } catch { /* offline: resta l'ultima copia */ }
+  }
   return corrente
 }
 
