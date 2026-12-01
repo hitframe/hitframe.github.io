@@ -11,6 +11,7 @@ import { AppComputer } from '../components/AppComputer'
 import { PageHeader, useToast } from '../components/ui'
 import SceltaTema from '../components/SceltaTema'
 import { ImpostazioneBrowser } from '../components/SceltaBrowser'
+import { VoceAnnunci } from '../components/VoceAnnunci'
 import { cancellaTutto, ripristinaBackup, scaricaBackup } from '../db/backup'
 import { db } from '../db/db'
 
@@ -48,6 +49,8 @@ export default function Impostazioni() {
       <SceltaTema />
 
       <ImpostazioneBrowser />
+
+      <VoceAnnunci />
 
       <ImpostazioniAccount />
 
@@ -93,7 +96,7 @@ export default function Impostazioni() {
         )}
       </section>
 
-      <p className="prose" style={{ fontSize: 12, textAlign: 'center' }}>Hitframe · versione 0.39.1 · © {new Date().getFullYear()} Giuseppe De Angelis</p>
+      <p className="prose" style={{ fontSize: 12, textAlign: 'center' }}>Hitframe · versione 0.40.0 · © {new Date().getFullYear()} Giuseppe De Angelis</p>
     </div>
   )
 }

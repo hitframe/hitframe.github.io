@@ -720,7 +720,6 @@ button.abilita-riga { width: 100%; border: 0; color: inherit; font: inherit; tex
 .io-segnale { font-size: 11px; font-weight: 700; color: var(--accent-ink); background: var(--accent-fill); border-radius: 6px; padding: 3px 7px; }
 
 /* ---------- Partner ---------- */
-.partner { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px dashed var(--border); border-radius: 12px; background: rgba(20,20,22,0.6); color: var(--text); text-decoration: none; }
 .partner-logo { width: 40px; height: 40px; border-radius: 8px; background: var(--surface-2); object-fit: contain; flex-shrink: 0; }
 .partner-et { font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
 .partner-msg { font-size: 13.5px; }
@@ -767,9 +766,6 @@ button.abilita-riga { width: 100%; border: 0; color: inherit; font: inherit; tex
 .lettore-centro { flex: 1; min-height: 56px; font-size: 17px; justify-content: center; border-radius: 999px; }
 .lettore-fine { display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; padding-top: 30px; }
 .lettore-fine .chips { justify-content: center; }
-.partner-msg { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.partner-sub { font-size: 12.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.partner-logo { border-radius: 50%; background: #fff; padding: 1px; width: 44px; height: 44px; }
 
 /* ---------- Storico misure ---------- */
 .tabella-storico { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
@@ -867,3 +863,18 @@ button.abilita-riga { width: 100%; border: 0; color: inherit; font: inherit; tex
 /* titoli lunghi senza spazi (es. nomi di file): vanno a capo invece di uscire dalla card */
 .title, .item .meta, h1, h2 { overflow-wrap: anywhere; }
 .item > .badge { flex-shrink: 0; }
+
+/* partner e pubblicità (contenuto da annunci.json) */
+.spazio-annunci { display: flex; flex-direction: column; gap: 10px; }
+.partner { display: flex; align-items: center; justify-content: center; gap: 14px; padding: 12px 14px; border: 1px dashed var(--border); border-radius: 12px; background: rgba(20,20,22,0.6); color: var(--text); text-decoration: none; }
+.partner-testo { min-width: 0; text-align: left; }
+.partner-logo { width: 44px; height: 44px; object-fit: contain; flex-shrink: 0; }
+.partner-logo.tondo { border-radius: 50%; background: #fff; padding: 1px; }
+.partner-msg { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.partner-sub { font-size: 12.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.annuncio { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 14px 12px; border: 1px solid var(--border); border-radius: 12px;
+  background: radial-gradient(120% 140% at 50% 0%, rgba(255,255,255,0.04), rgba(20,20,22,0.6) 60%); color: var(--text); text-decoration: none; text-align: center; }
+.annuncio-et { align-self: stretch; text-align: right; font-size: 9.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--faint); margin-bottom: -4px; }
+.annuncio-logo { max-width: 50%; max-height: 46px; object-fit: contain; display: block; }
+.annuncio-logo.tondo { width: 56px; height: 56px; border-radius: 50%; background: #fff; padding: 2px; }
+.annuncio .partner-sub { font-size: 12px; }

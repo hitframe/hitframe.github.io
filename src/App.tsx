@@ -14,6 +14,7 @@ import Impostazioni from './pages/Impostazioni'
 import Profilo from './pages/Profilo'
 import Allenamento from './pages/Allenamento'
 import SceltaBrowser from './components/SceltaBrowser'
+import GestioneAnnunci from './pages/Annunci'
 import DrillDettaglio from './pages/DrillDettaglio'
 import Timer from './pages/Timer'
 import Sessioni from './pages/Sessioni'
@@ -102,6 +103,7 @@ function Applicazione() {
             <Route path="io/:parte" element={<Profilo />} />
             <Route path="fisico/*" element={<Suspense fallback={<div className="page" />}><Fisico /></Suspense>} />
             <Route path="impostazioni" element={<Impostazioni />} />
+            <Route path="annunci" element={<GestioneAnnunci />} />
             <Route path="allenamento" element={<Allenamento />} />
             <Route path="allenamento/:id" element={<DrillDettaglio />} />
             <Route path="timer" element={<Timer />} />

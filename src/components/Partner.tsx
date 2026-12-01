@@ -1,35 +1,40 @@
 /**
- * Spazi per gli sponsor. Restano invisibili finché non c'è un partner per quel posto:
- * per attivarne uno basta aggiungerlo a PARTNER (logo in public/partner/).
+ * Spazi per partner e pubblicità. Il contenuto arriva da annunci.json (vedi src/annunci/annunci.ts):
+ * si cambia dall'app, senza una nuova versione.
  */
-export type PostoPartner = 'oggi' | 'fisico' | 'fine-allenamento' | 'risultati'
+import { useAnnunci, type Annuncio, type PostoAnnuncio } from '../annunci/annunci'
 
-interface Partner { posto: PostoPartner[]; nome: string; messaggio: string; link?: string; logo?: string }
+export type PostoPartner = PostoAnnuncio
 
-export const PARTNER: Partner[] = [
-  {
-    posto: ['oggi', 'fisico', 'fine-allenamento', 'risultati'],
-    nome: 'Vado La Mola Shooting Range',
-    messaggio: 'A.T.D.S. Vado La Mola · Bassiano (LT)',
-    link: 'https://www.instagram.com/vadolamolashootingrange/',
-    logo: 'partner/vadolamola.png',
-  },
-]
-
-export default function SpazioPartner({ posto }: { posto: PostoPartner }) {
-  const p = PARTNER.find((x) => x.posto.includes(posto))
-  if (!p) return null
-  const corpo = (
+export function SchedaAnnuncio({ p }: { p: Annuncio }) {
+  const pubblicita = p.tipo === 'pubblicita'
+  const corpo = pubblicita ? (
     <>
-      {p.logo ? <img src={p.logo} alt={p.nome} className="partner-logo" /> : <div className="partner-logo" aria-hidden="true" />}
-      <div style={{ minWidth: 0 }}>
-        <div className="partner-et">Partner di Hitframe</div>
+      <div className="annuncio-et">{p.etichetta || 'Pubblicità'}</div>
+      {p.logo ? <img src={p.logo} alt={p.nome} className={`annuncio-logo${p.sfondoLogo === 'tondo' ? ' tondo' : ''}`} /> : <div className="partner-msg">{p.nome}</div>}
+      {p.messaggio && <div className="partner-sub">{p.messaggio}</div>}
+    </>
+  ) : (
+    <>
+      {p.logo ? <img src={p.logo} alt={p.nome} className={`partner-logo${p.sfondoLogo === 'tondo' ? ' tondo' : ''}`} /> : null}
+      <div className="partner-testo">
+        <div className="partner-et">{p.etichetta || 'Partner di Hitframe'}</div>
         <div className="partner-msg">{p.nome}</div>
-        <div className="partner-sub">{p.messaggio}</div>
+        {p.messaggio && <div className="partner-sub">{p.messaggio}</div>}
       </div>
     </>
   )
+  const cls = pubblicita ? 'annuncio' : 'partner'
   return p.link
-    ? <a className="partner" href={p.link} target="_blank" rel="noopener sponsored">{corpo}</a>
-    : <div className="partner">{corpo}</div>
+    ? <a className={cls} href={p.link} target="_blank" rel="noopener sponsored">{corpo}</a>
+    : <div className={cls}>{corpo}</div>
+}
+
+export default function SpazioPartner({ posto }: { posto: PostoPartner }) {
+  const { spazi } = useAnnunci()
+  const qui = spazi.filter((x) => x.attivo && x.posti.includes(posto))
+  if (!qui.length) return null
+  // prima i partner, poi la pubblicità
+  const ordinati = [...qui.filter((x) => x.tipo === 'partner'), ...qui.filter((x) => x.tipo === 'pubblicita')]
+  return <div className="spazio-annunci">{ordinati.map((p) => <SchedaAnnuncio key={p.id} p={p} />)}</div>
 }

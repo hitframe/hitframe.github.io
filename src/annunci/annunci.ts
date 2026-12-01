@@ -1,0 +1,116 @@
+/**
+ * Partner e pubblicità. Non stanno nel codice: arrivano da public/annunci/annunci.json, che l'amministratore
+ * (Giuseppe) modifica dall'app senza una nuova versione. Gli utenti li ricevono all'apertura dell'app
+ * e quando torna in primo piano; offline resta l'ultima copia.
+ */
+import { useEffect, useState } from 'react'
+import { getAccount } from '../google/auth'
+
+export type PostoAnnuncio = 'oggi' | 'fisico' | 'fine-allenamento' | 'risultati'
+export const POSTI: { id: PostoAnnuncio; nome: string }[] = [
+  { id: 'oggi', nome: 'Oggi' },
+  { id: 'fisico', nome: 'Fisico' },
+  { id: 'fine-allenamento', nome: 'Fine allenamento fisico' },
+  { id: 'risultati', nome: 'Risultati' },
+]
+
+export interface Annuncio {
+  id: string
+  tipo: 'partner' | 'pubblicita'
+  attivo: boolean
+  posti: PostoAnnuncio[]
+  etichetta: string
+  nome: string
+  messaggio: string
+  link?: string
+  /** percorso nel sito (annunci/x.png) */
+  logo?: string
+  /** tondo = logo in un cerchio bianco; nessuno = logo trasparente su sfondo scuro */
+  sfondoLogo: 'tondo' | 'nessuno'
+}
+
+export interface Annunci {
+  aggiornato: string
+  /** sha256 delle email che possono modificare gli annunci */
+  admin: string[]
+  spazi: Annuncio[]
+}
+
+/** L'amministratore di partenza (l'email di contatto di Hitframe), come impronta sha256. */
+export const ADMIN_BASE = '41dd97c1ec2da2f7199529fdc27819edf587edd1188313d2b20dd45118e402e3'
+
+const CHIAVE = 'hf-annunci'
+const URL_ANNUNCI = 'annunci/annunci.json'
+
+const PREDEFINITI: Annunci = {
+  aggiornato: '',
+  admin: [ADMIN_BASE],
+  spazi: [
+    {
+      id: 'vadolamola', tipo: 'partner', attivo: true, posti: ['oggi', 'fisico', 'fine-allenamento', 'risultati'],
+      etichetta: 'Partner di Hitframe', nome: 'Vado La Mola Shooting Range', messaggio: 'A.T.D.S. Vado La Mola · Bassiano (LT)',
+      link: 'https://www.instagram.com/vadolamolashootingrange/', logo: 'annunci/vadolamola.png', sfondoLogo: 'tondo',
+    },
+  ],
+}
+
+function inCache(): Annunci {
+  try {
+    const x = JSON.parse(localStorage.getItem(CHIAVE) || 'null') as Annunci | null
+    if (x?.spazi) return x
+  } catch { /* niente */ }
+  return PREDEFINITI
+}
+
+let corrente: Annunci = inCache()
+const ascoltatori = new Set<(a: Annunci) => void>()
+let ultimoControllo = 0
+
+/** Scarica gli annunci pubblicati (al massimo ogni 2 minuti, salvo forza). */
+export async function aggiornaAnnunci(forza = false): Promise<Annunci> {
+  if (!forza && Date.now() - ultimoControllo < 120_000) return corrente
+  ultimoControllo = Date.now()
+  try {
+    const r = await fetch(`${URL_ANNUNCI}?t=${Date.now()}`, { cache: 'no-store' })
+    if (!r.ok) return corrente
+    const x = (await r.json()) as Annunci
+    if (!x?.spazi) return corrente
+    imposta(x)
+  } catch { /* offline: resta l'ultima copia */ }
+  return corrente
+}
+
+export function imposta(x: Annunci) {
+  corrente = x
+  try { localStorage.setItem(CHIAVE, JSON.stringify(x)) } catch { /* niente */ }
+  ascoltatori.forEach((f) => f(x))
+}
+
+export function useAnnunci(): Annunci {
+  const [a, setA] = useState(corrente)
+  useEffect(() => {
+    ascoltatori.add(setA)
+    void aggiornaAnnunci()
+    const vis = () => { if (document.visibilityState === 'visible') void aggiornaAnnunci() }
+    document.addEventListener('visibilitychange', vis)
+    return () => { ascoltatori.delete(setA); document.removeEventListener('visibilitychange', vis) }
+  }, [])
+  return a
+}
+
+export async function sha256(s: string): Promise<string> {
+  const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s.trim().toLowerCase()))
+  return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('')
+}
+
+/** L'account collegato può modificare gli annunci? (confronto sull'impronta dell'email, l'email non è nel codice) */
+export function useAdminAnnunci(): boolean {
+  const a = useAnnunci()
+  const [ok, setOk] = useState(false)
+  useEffect(() => {
+    const email = getAccount()?.email
+    if (!email) { setOk(false); return }
+    void sha256(email).then((h) => setOk(h === ADMIN_BASE || a.admin.includes(h)))
+  }, [a])
+  return ok
+}
