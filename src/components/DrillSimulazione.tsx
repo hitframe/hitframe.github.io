@@ -8,6 +8,7 @@ import { db, normalizzaProfilo } from '../db/db'
 import type { Profilo } from '../db/types'
 import { versoMappa } from '../stage/geometria'
 import { Segmented } from './ui'
+import { t } from '../i18n/i18n'
 
 export function simula(schema: Schema | undefined, profilo: Profilo) {
   if (!schema) return null
@@ -29,21 +30,21 @@ export default function DrillSimulazione({ schema, compatta = false }: { schema?
   const p = sim[scelto]
   return (
     <section className="card">
-      <div className="card-title"><span><Play size={18} style={{ verticalAlign: -3 }} /> Simulazione con il tuo profilo</span></div>
+      <div className="card-title"><span><Play size={18} style={{ verticalAlign: -3 }} />{' '}{t('Simulazione con il tuo profilo')}</span></div>
       <div className="confronto">
         {(['aggressivo', 'conservativo'] as Stile[]).map((x) => (
           <button key={x} className={`stat${sim.consiglio.scelta === x ? ' vince' : ''}`} onClick={() => setStile(x)} aria-pressed={scelto === x}
             style={{ textAlign: 'left', cursor: 'pointer', color: 'var(--text)', outline: !compatta && scelto === x ? '2px solid var(--text)' : undefined }}>
             <div className="l" style={{ textTransform: 'uppercase', letterSpacing: 1, fontWeight: 700 }}>{x}</div>
             <div className="v">{fmtS(sim[x].tempo)}</div>
-            <div className="l">HF {fmtHf(sim[x].hf)} · {Math.round(sim[x].puntiAttesi)} punti attesi</div>
+            <div className="l">{t('HF {v1} · {v3} punti attesi', { v1: fmtHf(sim[x].hf), v3: Math.round(sim[x].puntiAttesi) })}</div>
           </button>
         ))}
       </div>
-      <p style={{ margin: '10px 0 0', fontSize: 14 }}><b>Consiglio:</b> {sim.consiglio.testo}</p>
+      <p style={{ margin: '10px 0 0', fontSize: 14 }}><b>{t('Consiglio:')}</b> {sim.consiglio.testo}</p>
       {!compatta && (
         <>
-          <div style={{ marginTop: 10 }}><Segmented<Stile> label="Piano" value={scelto} onChange={setStile} options={[{ value: 'aggressivo', label: 'Aggressivo' }, { value: 'conservativo', label: 'Conservativo' }]} /></div>
+          <div style={{ marginTop: 10 }}><Segmented<Stile> label={t('Piano')} value={scelto} onChange={setStile} options={[{ value: 'aggressivo', label: 'Aggressivo' }, { value: 'conservativo', label: 'Conservativo' }]} /></div>
           <div className="piano-passi" style={{ marginTop: 10 }}>
             {p.passi.map((x, i) => (
               <div key={i} className={`passo ${x.tipo}`}>
@@ -55,7 +56,7 @@ export default function DrillSimulazione({ schema, compatta = false }: { schema?
           </div>
         </>
       )}
-      <p className="prose" style={{ fontSize: 12, margin: '8px 0 0' }}>Calcolata con i tuoi tempi tecnici, la classe {profilo.classe} e le abilità del questionario.</p>
+      <p className="prose" style={{ fontSize: 12, margin: '8px 0 0' }}>{t('Calcolata con i tuoi tempi tecnici, la classe {classe} e le abilità del questionario.', { classe: profilo.classe })}</p>
     </section>
   )
 }

@@ -5,6 +5,7 @@ import { PageHeader, Sheet, useToast } from '../components/ui'
 import { db, getImp, nowIso, setImp } from '../db/db'
 import { giorniDa, oggiKey } from '../lib/date'
 import { DOMANDE_RIFLESSIONE, ESERCIZI, fraseDelGiorno, PAROLE_DEFAULT, ROUTINE_DEFAULT, type Esercizio } from '../mente/contenuti'
+import { t } from '../i18n/i18n'
 
 /** Esercizio guidato: una fase alla volta con il conto alla rovescia e l'animazione del respiro. */
 function Guida({ es, onClose }: { es: Esercizio; onClose: () => void }) {
@@ -37,16 +38,16 @@ function Guida({ es, onClose }: { es: Esercizio; onClose: () => void }) {
   const scala = f.respiro === 'dentro' ? 1 : f.respiro === 'fuori' ? 0.55 : f.respiro === 'trattieni' ? undefined : 0.8
   return (
     <div className="guida-mente" role="dialog" aria-label={es.titolo}>
-      <button className="btn icon ghost guida-chiudi" aria-label="Chiudi" onClick={onClose}><X size={24} /></button>
+      <button className="btn icon ghost guida-chiudi" aria-label={t('Chiudi')} onClick={onClose}><X size={24} /></button>
       <div className="kicker">{es.titolo}{giro ? ` · giro ${Math.min(giro, es.ripeti!)} di ${es.ripeti}` : ` · ${Math.min(i + 1, fasi.length)} di ${fasi.length}`}</div>
       {finito ? (
         <>
           <CheckCircle2 size={64} color="var(--ok)" />
-          <h2>Fatto</h2>
-          <p className="prose">Bel lavoro. Porta questa calma nel prossimo stage.</p>
+          <h2>{t('Fatto')}</h2>
+          <p className="prose">{t('Bel lavoro. Porta questa calma nel prossimo stage.')}</p>
           <div className="row">
-            <button className="btn" onClick={() => { setI(0); setResto(fasi[0].secondi); setVa(true) }}><RotateCcw size={18} /> Ripeti</button>
-            <button className="btn primary" onClick={onClose}>Chiudi</button>
+            <button className="btn" onClick={() => { setI(0); setResto(fasi[0].secondi); setVa(true) }}><RotateCcw size={18} />{' '}{t('Ripeti')}</button>
+            <button className="btn primary" onClick={onClose}>{t('Chiudi')}</button>
           </div>
         </>
       ) : (
@@ -55,7 +56,7 @@ function Guida({ es, onClose }: { es: Esercizio; onClose: () => void }) {
             <span>{resto}</span>
           </div>
           <p className="guida-testo">{f.testo}</p>
-          <button className="btn" onClick={() => setVa((v) => !v)}>{va ? <><Pause size={18} /> Pausa</> : <><Play size={18} /> Riprendi</>}</button>
+          <button className="btn" onClick={() => setVa((v) => !v)}>{va ? <><Pause size={18} />{' '}{t('Pausa')}</> : <><Play size={18} />{' '}{t('Riprendi')}</>}</button>
         </>
       )}
     </div>
@@ -72,7 +73,7 @@ function ListaModificabile({ chiave, predefiniti, titolo, segnabile = false, pla
     <section className="card">
       <div className="card-title">
         <span>{titolo}</span>
-        <button className="btn ghost" style={{ minHeight: 32 }} onClick={() => setModifica((m) => !m)}>{modifica ? 'Fatto' : 'Modifica'}</button>
+        <button className="btn ghost" style={{ minHeight: 32 }} onClick={() => setModifica((m) => !m)}>{modifica ? t('Fatto') : t('Modifica')}</button>
       </div>
       <div className="obiettivo-tappe" style={{ marginTop: 0 }}>
         {voci.map((v, i) => (
@@ -82,7 +83,7 @@ function ListaModificabile({ chiave, predefiniti, titolo, segnabile = false, pla
                 {fatte.has(i) ? <CheckCircle2 size={16} color="var(--ok)" /> : <Circle size={16} />} <span>{v}</span>
               </button>
             ) : <span style={{ flex: 1, fontSize: segnabile ? 14 : 22, fontFamily: segnabile ? undefined : 'var(--display)', fontWeight: segnabile ? 400 : 800, fontStyle: segnabile ? undefined : 'italic', textTransform: segnabile ? undefined : 'uppercase' }}>{v}</span>}
-            {modifica && <button className="btn icon ghost" style={{ width: 36, minHeight: 36 }} aria-label="Togli" onClick={() => salva(voci.filter((_, k) => k !== i))}><Trash2 size={15} /></button>}
+            {modifica && <button className="btn icon ghost" style={{ width: 36, minHeight: 36 }} aria-label={t('Togli')} onClick={() => salva(voci.filter((_, k) => k !== i))}><Trash2 size={15} /></button>}
           </div>
         ))}
       </div>
@@ -93,7 +94,7 @@ function ListaModificabile({ chiave, predefiniti, titolo, segnabile = false, pla
           <button className="btn" onClick={() => { if (nuova.trim()) { void salva([...voci, nuova.trim()]); setNuova('') } }}><Plus size={16} /></button>
         </div>
       )}
-      {segnabile && !modifica && fatte.size > 0 && <button className="btn ghost" style={{ marginTop: 6, minHeight: 32 }} onClick={() => setFatte(new Set())}><RotateCcw size={14} /> Azzera</button>}
+      {segnabile && !modifica && fatte.size > 0 && <button className="btn ghost" style={{ marginTop: 6, minHeight: 32 }} onClick={() => setFatte(new Set())}><RotateCcw size={14} />{' '}{t('Azzera')}</button>}
     </section>
   )
 }
@@ -107,11 +108,11 @@ function Riflessione({ onClose }: { onClose: () => void }) {
     const oggi = oggiKey()
     const gara = await db.eventi.where('data').between(new Date(Date.now() - 3 * 86400000).toISOString().slice(0, 10), oggi, true, true).filter((e) => e.tipo === 'gara').last()
     await db.diario.add({ data: oggi, titolo: 'Riflessione dopo la gara', testo, umore: 3, energia: 3, concentrazione: conc, sonnoOre: null, tag: ['mente', 'gara'], eventoId: gara?.id ?? null, videoUrl: '', creato: nowIso(), aggiornato: nowIso() })
-    toast('Salvata nel diario')
+    toast(t('Salvata nel diario'))
     onClose()
   }
   return (
-    <Sheet title="Riflessione dopo la gara" onClose={onClose}>
+    <Sheet title={t('Riflessione dopo la gara')} onClose={onClose}>
       <div className="form">
         {DOMANDE_RIFLESSIONE.map((d, i) => (
           <div key={d} className="field">
@@ -120,10 +121,10 @@ function Riflessione({ onClose }: { onClose: () => void }) {
           </div>
         ))}
         <div className="field">
-          <label htmlFor="rif-conc">Concentrazione in gara: {conc}/5</label>
+          <label htmlFor="rif-conc">{t('Concentrazione in gara: {conc}/5', { conc })}</label>
           <input id="rif-conc" type="range" min={1} max={5} value={conc} onChange={(e) => setConc(+e.target.value)} />
         </div>
-        <button className="btn primary" onClick={salva}><PenLine size={18} /> Salva nel diario</button>
+        <button className="btn primary" onClick={salva}><PenLine size={18} />{' '}{t('Salva nel diario')}</button>
       </div>
     </Sheet>
   )
@@ -156,7 +157,7 @@ export default function Mente() {
 
   return (
     <div className="page">
-      <PageHeader title="Mente" sub="La parte dell’allenamento che non fa rumore" />
+      <PageHeader title={t('Mente')} sub={t('La parte dell’allenamento che non fa rumore')} />
 
       <section className="card frase-giorno">
         <Quote size={22} />
@@ -164,13 +165,13 @@ export default function Mente() {
       </section>
 
       <section className="card">
-        <div className="card-title"><span><Brain size={18} style={{ verticalAlign: -3 }} /> Per te oggi</span></div>
+        <div className="card-title"><span><Brain size={18} style={{ verticalAlign: -3 }} />{' '}{t('Per te oggi')}</span></div>
         <p style={{ margin: '0 0 10px' }}>{consiglio.testo}</p>
         <button className="btn primary" onClick={consiglio.azione}><Play size={18} /> {consiglio.etichetta}</button>
       </section>
 
       <section className="card">
-        <div className="card-title">Esercizi guidati</div>
+        <div className="card-title">{t('Esercizi guidati')}</div>
         <div className="list">
           {ESERCIZI.map((es) => (
             <button key={es.id} className="item" onClick={() => setEsercizio(es)}>
@@ -185,13 +186,13 @@ export default function Mente() {
         </div>
       </section>
 
-      <ListaModificabile chiave="paroleChiave" predefiniti={PAROLE_DEFAULT} titolo="Le tue parole chiave" placeholder="Es. Mani morbide" />
-      <ListaModificabile chiave="routineMentale" predefiniti={ROUTINE_DEFAULT} titolo="Routine di gara" segnabile placeholder="Aggiungi un passo" />
+      <ListaModificabile chiave="paroleChiave" predefiniti={PAROLE_DEFAULT} titolo={t('Le tue parole chiave')} placeholder={t('Es. Mani morbide')} />
+      <ListaModificabile chiave="routineMentale" predefiniti={ROUTINE_DEFAULT} titolo={t('Routine di gara')} segnabile placeholder={t('Aggiungi un passo')} />
 
       <section className="card">
-        <div className="card-title">Dopo la gara</div>
-        <p className="prose" style={{ margin: '0 0 10px', fontSize: 14 }}>Tre domande per chiudere la gara: le risposte finiscono nel diario e nelle statistiche di testa e corpo.</p>
-        <button className="btn" onClick={() => setRiflessione(true)}><PenLine size={18} /> Rifletti sulla gara</button>
+        <div className="card-title">{t('Dopo la gara')}</div>
+        <p className="prose" style={{ margin: '0 0 10px', fontSize: 14 }}>{t('Tre domande per chiudere la gara: le risposte finiscono nel diario e nelle statistiche di testa e corpo.')}</p>
+        <button className="btn" onClick={() => setRiflessione(true)}><PenLine size={18} />{' '}{t('Rifletti sulla gara')}</button>
       </section>
 
       {esercizio && <Guida es={esercizio} onClose={() => setEsercizio(null)} />}

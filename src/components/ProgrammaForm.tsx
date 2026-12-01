@@ -8,6 +8,7 @@ import type { Evento } from '../db/types'
 import { dopoSalvataggio, primaDiEliminare } from '../google/calendar'
 import { fmtMedio, fromKey, toKey } from '../lib/date'
 import { Sheet, useToast } from './ui'
+import { t as tr } from '../i18n/i18n'
 
 const GIORNI = ['Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab', 'Dom'] // indice 0 = lunedì
 
@@ -94,7 +95,7 @@ export default function ProgrammaForm({ programma: p, onClose }: { programma: Pr
   async function elimina() {
     setOccupato(true)
     await rimuoviEsistenti()
-    toast('Programma rimosso dal calendario')
+    toast(tr('Programma rimosso dal calendario'))
     onClose()
   }
 
@@ -105,29 +106,27 @@ export default function ProgrammaForm({ programma: p, onClose }: { programma: Pr
       <div className="form">
         <p className="prose" style={{ margin: 0 }}>{p.descrizione}</p>
         <div className="card" style={{ background: 'var(--bg)' }}>
-          <div className="title" style={{ fontWeight: 700 }}>Regole</div>
+          <div className="title" style={{ fontWeight: 700 }}>{tr('Regole')}</div>
           <ul className="prose" style={{ margin: '4px 0 0', paddingLeft: 18, fontSize: 14 }}>{p.regole.map((r) => <li key={r}>{r}</li>)}</ul>
         </div>
         {p.fasi.map((f, i) => (
           <div key={f.titolo} className="card" style={{ background: 'var(--bg)' }}>
-            <div className="title" style={{ fontWeight: 700 }}>Fase {i + 1} · {f.titolo} <span className="meta">({f.settimane} settimane)</span></div>
+            <div className="title" style={{ fontWeight: 700 }}>{tr('Fase {v1} · {titolo}', { v1: i + 1, titolo: f.titolo })} <span className="meta">{tr('({settimane} settimane)', { settimane: f.settimane })}</span></div>
             <p className="prose" style={{ margin: '4px 0', fontSize: 14 }}>{f.obiettivo}</p>
-            <p className="prose" style={{ margin: '4px 0', fontSize: 13, color: 'var(--muted)' }}><b>Per passare avanti:</b> {f.passaggio}</p>
-            <div className="meta" style={{ fontSize: 13 }}>
-              A fuoco: {[...new Set(f.fuoco.flat())].map((id) => DRILLS.find((d) => d.id === id)?.nome).join(', ')}
+            <p className="prose" style={{ margin: '4px 0', fontSize: 13, color: 'var(--muted)' }}><b>{tr('Per passare avanti:')}</b> {f.passaggio}</p>
+            <div className="meta" style={{ fontSize: 13 }}>{tr('A fuoco:')}{' '}{[...new Set(f.fuoco.flat())].map((id) => DRILLS.find((d) => d.id === id)?.nome).join(', ')}
             </div>
-            <div className="meta" style={{ fontSize: 13 }}>
-              In bianco: {[...new Set(f.bianco.flat())].map((id) => DRILLS.find((d) => d.id === id)?.nome).join(', ')}
+            <div className="meta" style={{ fontSize: 13 }}>{tr('In bianco:')}{' '}{[...new Set(f.bianco.flat())].map((id) => DRILLS.find((d) => d.id === id)?.nome).join(', ')}
             </div>
           </div>
         ))}
 
         <div className="field">
-          <label htmlFor="pr-da">Inizio</label>
+          <label htmlFor="pr-da">{tr('Inizio')}</label>
           <input id="pr-da" type="date" className="input" value={da} onChange={(e) => e.target.value && setDa(e.target.value)} />
         </div>
         <div className="field">
-          <span className="label">Giorni a fuoco</span>
+          <span className="label">{tr('Giorni a fuoco')}</span>
           <div className="chips">
             {GIORNI.map((g, i) => (
               <button key={g} type="button" className={`chip-giorno${fuoco.includes(i) ? ' fuoco' : ''}`} aria-pressed={fuoco.includes(i)}
@@ -136,7 +135,7 @@ export default function ProgrammaForm({ programma: p, onClose }: { programma: Pr
           </div>
         </div>
         <div className="field">
-          <span className="label">Giorni in bianco</span>
+          <span className="label">{tr('Giorni in bianco')}</span>
           <div className="chips">
             {GIORNI.map((g, i) => (
               <button key={g} type="button" className={`chip-giorno${bianco.includes(i) ? ' bianco' : ''}`} aria-pressed={bianco.includes(i)}
@@ -146,18 +145,18 @@ export default function ProgrammaForm({ programma: p, onClose }: { programma: Pr
         </div>
         <div className="fields-2">
           <div className="field">
-            <label htmlFor="pr-of">Ora a fuoco</label>
+            <label htmlFor="pr-of">{tr('Ora a fuoco')}</label>
             <input id="pr-of" type="time" className="input" value={oraFuoco} onChange={(e) => setOraFuoco(e.target.value)} />
           </div>
           <div className="field">
-            <label htmlFor="pr-ob">Ora in bianco</label>
+            <label htmlFor="pr-ob">{tr('Ora in bianco')}</label>
             <input id="pr-ob" type="time" className="input" value={oraBianco} onChange={(e) => setOraBianco(e.target.value)} />
           </div>
         </div>
 
         <div className="card" style={{ background: 'var(--bg)' }}>
           <div className="title" style={{ fontWeight: 600, marginBottom: 6 }}>
-            {sessioni.filter((s) => s.tipo === 'fuoco').length} a fuoco · {sessioni.filter((s) => s.tipo === 'bianco').length} in bianco · fino al {fmtMedio(fine)}
+            {sessioni.filter((s) => s.tipo === 'fuoco').length}{' '}{tr('a fuoco ·')}{' '}{sessioni.filter((s) => s.tipo === 'bianco').length}{' '}{tr('in bianco · fino al {v1}', { v1: fmtMedio(fine) })}
           </div>
           <div className="list" style={{ gap: 4, maxHeight: 220, overflowY: 'auto' }}>
             {sessioni.map((s) => (
@@ -170,17 +169,15 @@ export default function ProgrammaForm({ programma: p, onClose }: { programma: Pr
         </div>
 
         {esistenti.length > 0 && (
-          <p className="prose" style={{ margin: 0, fontSize: 13 }}>
-            Il programma è già in calendario ({esistenti.length} sessioni): verrà sostituito, anche su Google Calendar.
-          </p>
+          <p className="prose" style={{ margin: 0, fontSize: 13 }}>{tr('Il programma è già in calendario ({length} sessioni): verrà sostituito, anche su Google Calendar.', { length: esistenti.length })}</p>
         )}
 
         <div className="row">
-          {esistenti.length > 0 && <button className="btn ghost" onClick={elimina} disabled={occupato}>Rimuovi</button>}
+          {esistenti.length > 0 && <button className="btn ghost" onClick={elimina} disabled={occupato}>{tr('Rimuovi')}</button>}
           <div className="spacer" />
-          <button className="btn" onClick={onClose}>Annulla</button>
+          <button className="btn" onClick={onClose}>{tr('Annulla')}</button>
           <button className="btn primary" onClick={crea} disabled={occupato || !sessioni.length}>
-            {esistenti.length ? 'Sostituisci' : 'Metti in calendario'}
+            {esistenti.length ? tr('Sostituisci') : tr('Metti in calendario')}
           </button>
         </div>
       </div>

@@ -1,6 +1,7 @@
 import { Check } from 'lucide-react'
 import { PageHeader } from '../components/ui'
 import type { Modulo } from '../modules'
+import { t } from '../i18n/i18n'
 
 export default function InArrivo({ modulo }: { modulo: Modulo }) {
   return (
@@ -9,7 +10,7 @@ export default function InArrivo({ modulo }: { modulo: Modulo }) {
       <section className="card">
         <div className="row" style={{ marginBottom: 14 }}>
           <modulo.icon size={30} color="var(--accent)" />
-          <span className="badge">In arrivo · Fase {modulo.fase}</span>
+          <span className="badge">{t('In arrivo · Fase {fase}', { fase: modulo.fase })}</span>
         </div>
         <div className="list" style={{ gap: 10 }}>
           {modulo.dettagli?.map((d) => (

@@ -8,6 +8,7 @@ import {
 } from '../google/calendar'
 import { avviaAccesso, getAccount } from '../google/auth'
 import { useToast } from './ui'
+import { t } from '../i18n/i18n'
 
 function useConfig(): ConfigGoogle | undefined {
   return useLiveQuery(() => getConfig())
@@ -47,12 +48,11 @@ export function BannerGoogle() {
     <div className="item" style={{ cursor: 'default' }}>
       <CalendarSync size={20} color="var(--accent)" />
       <div style={{ flex: 1 }}>
-        <div className="title">{n === 1 ? '1 modifica' : `${n} modifiche`} da inviare a Google Calendar</div>
-        <div className="meta">{tokenValido() ? 'Un tocco per inviarle.' : 'Un tocco: rapido passaggio da Google, poi parte da sola.'}</div>
+        <div className="title">{n === 1 ? t('1 modifica') : `${n} modifiche`}{' '}{t('da inviare a Google Calendar')}</div>
+        <div className="meta">{tokenValido() ? t('Un tocco per inviarle.') : t('Un tocco: rapido passaggio da Google, poi parte da sola.')}</div>
       </div>
       <button className="btn primary" onClick={() => vai(cfg)} disabled={occupato}>
-        <RefreshCw size={16} className={occupato ? 'spin' : ''} /> Sincronizza
-      </button>
+        <RefreshCw size={16} className={occupato ? 'spin' : ''} />{' '}{t('Sincronizza')}</button>
     </div>
   )
 }
@@ -84,33 +84,26 @@ export function ImpostazioniGoogle() {
   return (
     <section className="card form">
       <div className="card-title" style={{ marginBottom: 0 }}>
-        <span><CalendarSync size={18} style={{ verticalAlign: -3 }} /> Google Calendar</span>
-        {attivo && <span className="badge" style={{ color: 'var(--ok)' }}>Attivo</span>}
+        <span><CalendarSync size={18} style={{ verticalAlign: -3 }} />{' '}{t('Google Calendar')}</span>
+        {attivo && <span className="badge" style={{ color: 'var(--ok)' }}>{t('Attivo')}</span>}
       </div>
       {attivo ? (
         <>
-          <p className="prose" style={{ margin: 0 }}>
-            Gli eventi vanno nel calendario <b>Hitframe</b>{account?.email ? ` di ${account.email}` : ''}: gare con promemoria il giorno prima e 3 giorni prima,
-            apertura e scadenza delle iscrizioni con notifica, allenamenti con promemoria un’ora prima. Si aggiorna da solo insieme alla sincronizzazione.
-          </p>
+          <p className="prose" style={{ margin: 0 }}>{t('Gli eventi vanno nel calendario')}{' '}<b>{t('Hitframe')}</b>{account?.email ? ` di ${account.email}` : ''}{t(': gare con promemoria il giorno prima e 3 giorni prima, apertura e scadenza delle iscrizioni con notifica, allenamenti con promemoria un’ora prima. Si aggiorna da solo insieme alla sincronizzazione.')}</p>
           <div className="row">
             <button className="btn" onClick={() => vai(cfg)} disabled={occupato}>
               {tokenValido() ? <RefreshCw size={18} className={occupato ? 'spin' : ''} /> : <LogIn size={18} />}
-              {tokenValido() ? 'Aggiorna ora' : 'Accedi e aggiorna'}
+              {tokenValido() ? t('Aggiorna ora') : t('Accedi e aggiorna')}
             </button>
-            <button className="btn ghost" onClick={async () => { await scollega(); toast('Google Calendar scollegato') }}>
-              <Link2Off size={18} /> Scollega
-            </button>
+            <button className="btn ghost" onClick={async () => { await scollega(); toast(t('Google Calendar scollegato')) }}>
+              <Link2Off size={18} />{' '}{t('Scollega')}</button>
           </div>
         </>
       ) : (
         <>
-          <p className="prose" style={{ margin: 0 }}>
-            Hitframe crea nel tuo Google Calendar un calendario <b>Hitframe</b> con gare, allenamenti e scadenze di iscrizione, con le notifiche sul telefono.
-            Può vedere e modificare solo quel calendario, non gli altri.
-          </p>
+          <p className="prose" style={{ margin: 0 }}>{t('Hitframe crea nel tuo Google Calendar un calendario')}{' '}<b>{t('Hitframe')}</b>{' '}{t('con gare, allenamenti e scadenze di iscrizione, con le notifiche sul telefono. Può vedere e modificare solo quel calendario, non gli altri.')}</p>
           <div className="row">
-            <button className="btn primary" onClick={attiva} disabled={!account}><LogIn size={18} /> Attiva Google Calendar</button>
+            <button className="btn primary" onClick={attiva} disabled={!account}><LogIn size={18} />{' '}{t('Attiva Google Calendar')}</button>
           </div>
         </>
       )}

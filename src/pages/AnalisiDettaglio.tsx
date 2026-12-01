@@ -20,6 +20,7 @@ import type { StageLetto } from '../analisi/tipi'
 import { db, normalizzaProfilo, nowIso } from '../db/db'
 import type { Evento } from '../db/types'
 import { quando } from '../lib/date'
+import { t as tr } from '../i18n/i18n'
 
 const fmtR = (a: number, b: number) => `${a.toFixed(1).replace('.', ',')}–${b.toFixed(1).replace('.', ',')} s`
 const pct = (n: number) => `${Math.round(n * 100)}%`
@@ -57,8 +58,8 @@ export default function AnalisiDettaglio() {
   if (a === null || !sez) {
     return (
       <div className="page">
-        <Link to="/analisi-gara" className="btn ghost" style={{ alignSelf: 'flex-start' }}><ArrowLeft size={18} /> Analisi gara</Link>
-        <div className="card">Analisi non trovata.</div>
+        <Link to="/analisi-gara" className="btn ghost" style={{ alignSelf: 'flex-start' }}><ArrowLeft size={18} />{' '}{tr('Analisi gara')}</Link>
+        <div className="card">{tr('Analisi non trovata.')}</div>
       </div>
     )
   }
@@ -102,27 +103,27 @@ export default function AnalisiDettaglio() {
 
   async function elimina() {
     await db.analisi.delete(analisiId)
-    toast('Analisi eliminata')
+    toast(tr('Analisi eliminata'))
     nav('/analisi-gara')
   }
 
   return (
     <div className="page">
-      <Link to="/analisi-gara" className="btn ghost" style={{ alignSelf: 'flex-start', marginLeft: -8 }}><ArrowLeft size={18} /> Analisi gara</Link>
+      <Link to="/analisi-gara" className="btn ghost" style={{ alignSelf: 'flex-start', marginLeft: -8 }}><ArrowLeft size={18} />{' '}{tr('Analisi gara')}</Link>
 
       <header className="page-header">
         <div>
           <h1>{info.nome || a.nomeFile}</h1>
           <div className="sub">{[info.date, info.campo, info.livello].filter(Boolean).join(' · ')}</div>
         </div>
-        <button className="btn" onClick={() => setCondividi(true)}><Share2 size={18} /> Condividi</button>
+        <button className="btn" onClick={() => setCondividi(true)}><Share2 size={18} />{' '}{tr('Condividi')}</button>
       </header>
 
       {a.lettura.sezioni.length > 1 && (
         <div className="field">
-          <span className="label">Locandina</span>
+          <span className="label">{tr('Locandina')}</span>
           <Segmented
-            label="Locandina"
+            label={tr('Locandina')}
             value={String(a.sezione)}
             onChange={(v) => { db.analisi.update(analisiId, { sezione: Number(v) }); setAperto(null) }}
             options={a.lettura.sezioni.map((s, i) => ({ value: String(i), label: s.etichetta }))}
@@ -139,10 +140,10 @@ export default function AnalisiDettaglio() {
 
       {!evento && proposta && (
         <div className="card">
-          <div className="title">È il PDF di <b>{proposta.evento.titolo}</b> del {quando(proposta.evento.data)}?</div>
+          <div className="title">{tr('È il PDF di')}{' '}<b>{proposta.evento.titolo}</b>{' '}{tr('del {v1}?', { v1: quando(proposta.evento.data) })}</div>
           <div className="row" style={{ marginTop: 10 }}>
-            <button className="btn primary" onClick={() => db.analisi.update(analisiId, { eventoId: proposta.evento.id! })}>Sì, collegala</button>
-            <button className="btn ghost" onClick={() => db.analisi.update(analisiId, { eventiRifiutati: [...(a.eventiRifiutati ?? []), proposta.evento.id!] })}>No</button>
+            <button className="btn primary" onClick={() => db.analisi.update(analisiId, { eventoId: proposta.evento.id! })}>{tr('Sì, collegala')}</button>
+            <button className="btn ghost" onClick={() => db.analisi.update(analisiId, { eventiRifiutati: [...(a.eventiRifiutati ?? []), proposta.evento.id!] })}>{tr('No')}</button>
           </div>
         </div>
       )}
@@ -152,20 +153,20 @@ export default function AnalisiDettaglio() {
             <Link to="/calendario" className="item" style={{ flex: 1 }}>
               <CalendarCheck size={20} color="var(--gara)" />
               <div style={{ flex: 1 }}>
-                <div className="title">Collegata alla gara in calendario</div>
+                <div className="title">{tr('Collegata alla gara in calendario')}</div>
                 <div className="meta">{evento.titolo} · {quando(evento.data)}</div>
               </div>
             </Link>
-            <button className="btn ghost" onClick={() => db.analisi.update(analisiId, { eventoId: null, eventiRifiutati: [...(a.eventiRifiutati ?? []), evento.id!] })}>Scollega</button>
+            <button className="btn ghost" onClick={() => db.analisi.update(analisiId, { eventoId: null, eventiRifiutati: [...(a.eventiRifiutati ?? []), evento.id!] })}>{tr('Scollega')}</button>
           </>
         ) : (
           <>
-            <button className="btn primary" onClick={preparaEvento}><CalendarPlus size={18} /> Aggiungi al calendario</button>
+            <button className="btn primary" onClick={preparaEvento}><CalendarPlus size={18} />{' '}{tr('Aggiungi al calendario')}</button>
             {gareCal.length > 0 && (
               <label className="field" style={{ flex: 1, minWidth: 200 }}>
-                <span className="sr-only">Collega a una gara già in calendario</span>
+                <span className="sr-only">{tr('Collega a una gara già in calendario')}</span>
                 <select value="" onChange={(e) => { const id = Number(e.target.value); if (id) void db.analisi.update(analisiId, { eventoId: id }) }}>
-                  <option value="">…oppure collega a una gara già in calendario</option>
+                  <option value="">{tr('…oppure collega a una gara già in calendario')}</option>
                   {gareCal.map((g) => <option key={g.id} value={g.id}>{g.titolo} · {quando(g.data)}</option>)}
                 </select>
               </label>
@@ -175,40 +176,36 @@ export default function AnalisiDettaglio() {
       </div>
 
       <section className="card">
-        <div className="card-title">Profilo della gara</div>
+        <div className="card-title">{tr('Profilo della gara')}</div>
         <div className="stats">
-          <div className="stat"><div className="v">{pg.stage}</div><div className="l">Stage · {pg.perTipo.Short} S · {pg.perTipo.Medium} M · {pg.perTipo.Long} L</div></div>
-          <div className="stat"><div className="v">{pg.colpi}</div><div className="l">Colpi minimi · {pg.punti} punti</div></div>
-          <div className="stat"><div className="v">{pct(pg.quotaMetallo)}</div><div className="l">Colpi su metallo ({pg.colpiMetallo})</div></div>
-          <div className="stat"><div className="v">{pg.noShoot}</div><div className="l">No-shoot in {pg.stageConNoShoot} stage</div></div>
-          <div className="stat"><div className="v">{pg.stageMobili}</div><div className="l">Stage con attivazioni o mobili</div></div>
-          <div className="stat"><div className="v">{pg.stageManoForte + pg.stageManoDebole + pg.partenzeSpeciali}</div><div className="l">Mano forte/debole o partenze speciali</div></div>
+          <div className="stat"><div className="v">{pg.stage}</div><div className="l">{tr('Stage · {Short} S · {Medium} M · {Long} L', { Short: pg.perTipo.Short, Medium: pg.perTipo.Medium, Long: pg.perTipo.Long })}</div></div>
+          <div className="stat"><div className="v">{pg.colpi}</div><div className="l">{tr('Colpi minimi · {punti} punti', { punti: pg.punti })}</div></div>
+          <div className="stat"><div className="v">{pct(pg.quotaMetallo)}</div><div className="l">{tr('Colpi su metallo ({colpiMetallo})', { colpiMetallo: pg.colpiMetallo })}</div></div>
+          <div className="stat"><div className="v">{pg.noShoot}</div><div className="l">{tr('No-shoot in {stageConNoShoot} stage', { stageConNoShoot: pg.stageConNoShoot })}</div></div>
+          <div className="stat"><div className="v">{pg.stageMobili}</div><div className="l">{tr('Stage con attivazioni o mobili')}</div></div>
+          <div className="stat"><div className="v">{pg.stageManoForte + pg.stageManoDebole + pg.partenzeSpeciali}</div><div className="l">{tr('Mano forte/debole o partenze speciali')}</div></div>
         </div>
       </section>
 
       <section className="card">
-        <div className="card-title"><span>Stima con i tuoi tempi</span><Link to="/profilo">Profilo</Link></div>
+        <div className="card-title"><span>{tr('Stima con i tuoi tempi')}</span><Link to="/profilo">{tr('Profilo')}</Link></div>
         <div className="stats" style={{ gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' }}>
-          <div className="stat"><div className="v">{fmtS(tempoTot)}</div><div className="l">Tempo obiettivo totale · da {fmtS(tempoMin)} a {fmtS(tempoMax)}</div></div>
-          <div className="stat"><div className="v">{fmtHf(tempoTot ? puntiTot / tempoTot : 0)}</div><div className="l">Hit factor medio all’obiettivo</div></div>
+          <div className="stat"><div className="v">{fmtS(tempoTot)}</div><div className="l">{tr('Tempo obiettivo totale · da {v1} a {v3}', { v1: fmtS(tempoMin), v3: fmtS(tempoMax) })}</div></div>
+          <div className="stat"><div className="v">{fmtHf(tempoTot ? puntiTot / tempoTot : 0)}</div><div className="l">{tr('Hit factor medio all’obiettivo')}</div></div>
         </div>
-        <p className="prose" style={{ fontSize: 13, margin: '10px 0 0' }}>
-          Calcolata sui tuoi tempi di riferimento in gara (Short {profilo.riferimenti.Short.min}–{profilo.riferimenti.Short.max} s,
-          Medium {profilo.riferimenti.Medium.min}–{profilo.riferimenti.Medium.max} s, Long {profilo.riferimenti.Long.min}–{profilo.riferimenti.Long.max} s),
-          adattata a colpi, partenza e condizioni di ogni stage. L’obiettivo è un’esecuzione pulita nella parte bassa del tuo intervallo.
-        </p>
+        <p className="prose" style={{ fontSize: 13, margin: '10px 0 0' }}>{tr('Calcolata sui tuoi tempi di riferimento in gara (Short {min}–{max} s, Medium {min2}–{max2} s, Long {min3}–{max3} s), adattata a colpi, partenza e condizioni di ogni stage. L’obiettivo è un’esecuzione pulita nella parte bassa del tuo intervallo.', { min: profilo.riferimenti.Short.min, max: profilo.riferimenti.Short.max, min2: profilo.riferimenti.Medium.min, max2: profilo.riferimenti.Medium.max, min3: profilo.riferimenti.Long.min, max3: profilo.riferimenti.Long.max })}</p>
       </section>
 
       <section className="card">
         <div className="card-title">
-          <span>Priorità di allenamento</span>
+          <span>{tr('Priorità di allenamento')}</span>
           {evento && evento.data > new Date().toISOString().slice(0, 10) && (
             <button className="btn primary" style={{ minHeight: 36, fontFamily: 'var(--body)', textTransform: 'none', letterSpacing: 0, fontSize: 14 }} onClick={() => setPiano(true)}>
-              <CalendarRange size={16} /> {sessioniPiano ? `Piano (${sessioniPiano})` : 'Crea piano'}
+              <CalendarRange size={16} /> {sessioniPiano ? `Piano (${sessioniPiano})` : tr('Crea piano')}
             </button>
           )}
         </div>
-        {!evento && <p className="prose" style={{ margin: '0 0 12px', fontSize: 13 }}>Aggiungi la gara al calendario per generare un piano di allenamento fino al giorno della gara.</p>}
+        {!evento && <p className="prose" style={{ margin: '0 0 12px', fontSize: 13 }}>{tr('Aggiungi la gara al calendario per generare un piano di allenamento fino al giorno della gara.')}</p>}
         <div className="list" style={{ gap: 14 }}>
           {focus.slice(0, 6).map((f, i) => (
             <div key={f.id} className="focus">
@@ -229,7 +226,7 @@ export default function AnalisiDettaglio() {
       <OrdineGara a={a} stages={stages} />
 
       <section className="form" style={{ gap: 8 }}>
-        <div className="nav-section" style={{ padding: '4px 2px' }}>Stage</div>
+        <div className="nav-section" style={{ padding: '4px 2px' }}>{tr('Stage')}</div>
         {stages.map((s, i) => (
           <StageCard key={`${a.sezione}-${s.numero}`} s={s} stima={stime[i]} aperto={aperto === s.numero}
             onToggle={() => setAperto(aperto === s.numero ? null : s.numero)} analisiId={analisiId} pdf={a.pdf} msgPdf={statoPdf === 'pronto' ? undefined : <AvvisoPdf stato={statoPdf} a={a} />}
@@ -240,11 +237,11 @@ export default function AnalisiDettaglio() {
       <div className="row" style={{ justifyContent: 'center', marginTop: 8 }}>
         {confermaElimina ? (
           <>
-            <button className="btn danger" onClick={elimina}><Trash2 size={18} /> Conferma eliminazione</button>
-            <button className="btn ghost" onClick={() => setConfermaElimina(false)}>Annulla</button>
+            <button className="btn danger" onClick={elimina}><Trash2 size={18} />{' '}{tr('Conferma eliminazione')}</button>
+            <button className="btn ghost" onClick={() => setConfermaElimina(false)}>{tr('Annulla')}</button>
           </>
         ) : (
-          <button className="btn ghost" onClick={() => setConfermaElimina(true)}><Trash2 size={18} /> Elimina analisi</button>
+          <button className="btn ghost" onClick={() => setConfermaElimina(true)}><Trash2 size={18} />{' '}{tr('Elimina analisi')}</button>
         )}
       </div>
 
@@ -275,16 +272,16 @@ function StageCard({ s, stima, aperto, onToggle, analisiId, pdf, haMappa, msgPdf
       <button className="stage-head" onClick={onToggle} aria-expanded={aperto}>
         <span className="stage-n">{s.numero}</span>
         <div style={{ flex: 1, minWidth: 0 }}>
-          <div className="title">{s.tipo} course · {s.colpi} colpi</div>
+          <div className="title">{tr('{tipo} course · {colpi} colpi', { tipo: s.tipo, colpi: s.colpi })}</div>
           <div className="chips" style={{ marginTop: 6 }}>
-            <span className="badge"><Target size={12} /> {carte(s)} carta</span>
-            {nMet > 0 && <span className="badge">{nMet} metallo</span>}
-            {s.bersagli.noShoot > 0 && <span className="badge">{s.bersagli.noShoot} NS</span>}
-            {s.flag.mobili && <span className="badge gara"><Zap size={12} /> attivazioni</span>}
-            {(s.flag.manoForte || s.flag.manoDebole) && <span className="badge fuoco"><Hand size={12} /> {s.flag.manoDebole ? 'mano debole' : 'mano forte'}</span>}
+            <span className="badge"><Target size={12} /> {tr('{v0} carta', { v0: carte(s) })}</span>
+            {nMet > 0 && <span className="badge">{tr('{nMet} metallo', { nMet })}</span>}
+            {s.bersagli.noShoot > 0 && <span className="badge">{tr('{noShoot} NS', { noShoot: s.bersagli.noShoot })}</span>}
+            {s.flag.mobili && <span className="badge gara"><Zap size={12} />{' '}{tr('attivazioni')}</span>}
+            {(s.flag.manoForte || s.flag.manoDebole) && <span className="badge fuoco"><Hand size={12} /> {s.flag.manoDebole ? tr('mano debole') : tr('mano forte')}</span>}
             {speciali.map((x) => <span key={x} className="badge bianco">{x}</span>)}
-            {numeroGara !== s.numero && <span className="badge gara">in gara: stage {numeroGara}</span>}
-            {haMappa && <span className="badge" style={{ color: 'var(--accent)' }}><MapPinned size={12} /> piano</span>}
+            {numeroGara !== s.numero && <span className="badge gara">{tr('in gara: stage {numeroGara}', { numeroGara })}</span>}
+            {haMappa && <span className="badge" style={{ color: 'var(--accent)' }}><MapPinned size={12} />{' '}{tr('piano')}</span>}
           </div>
         </div>
         {stima && (
@@ -297,19 +294,19 @@ function StageCard({ s, stima, aperto, onToggle, analisiId, pdf, haMappa, msgPdf
       </button>
       {aperto && (
         <div className="stage-body">
-          <Link to={`/analisi-gara/${analisiId}/stage/${s.numero}`} className="btn primary" style={{ alignSelf: 'flex-start' }}><MapPinned size={18} /> {haMappa ? 'Apri lo studio dello stage' : 'Studia lo stage'}</Link>
+          <Link to={`/analisi-gara/${analisiId}/stage/${s.numero}`} className="btn primary" style={{ alignSelf: 'flex-start' }}><MapPinned size={18} /> {haMappa ? tr('Apri lo studio dello stage') : tr('Studia lo stage')}</Link>
           <StageDisegno analisiId={analisiId} pdf={pdf} pagina={s.pagina} tagliaY={s.tabellaTopY} cimaY={s.disegnoTopY} alt={`Disegno dello stage ${s.numero}`} messaggio={msgPdf} />
           {stima && (
             <div className="stima-righe">
-              <div><Timer size={14} /> Obiettivo <b>{fmtS(stima.obiettivo)}</b></div>
-              <div>Intervallo <b>{fmtR(stima.min, stima.max)}</b></div>
-              <div><Target size={14} /> HF obiettivo <b>{fmtHf(stima.hfObiettivo)}</b></div>
-              <div>HF da <b>{fmtHf(stima.hfMin)}</b> a <b>{fmtHf(stima.hfMax)}</b></div>
-              {stima.fattori.length > 0 && <div style={{ gridColumn: '1 / -1' }}>Considerato: {stima.fattori.join(' · ')}</div>}
+              <div><Timer size={14} />{' '}{tr('Obiettivo')}{' '}<b>{fmtS(stima.obiettivo)}</b></div>
+              <div>{tr('Intervallo')}{' '}<b>{fmtR(stima.min, stima.max)}</b></div>
+              <div><Target size={14} />{' '}{tr('HF obiettivo')}{' '}<b>{fmtHf(stima.hfObiettivo)}</b></div>
+              <div>{tr('HF da')}{' '}<b>{fmtHf(stima.hfMin)}</b> a <b>{fmtHf(stima.hfMax)}</b></div>
+              {stima.fattori.length > 0 && <div style={{ gridColumn: '1 / -1' }}>{tr('Considerato: {v1}', { v1: stima.fattori.join(' · ') })}</div>}
             </div>
           )}
           <dl className="dettagli">
-            <dt>Bersagli</dt>
+            <dt>{tr('Bersagli')}</dt>
             <dd>
               {[
                 s.bersagli.carta && `${s.bersagli.carta} carta`,
@@ -318,16 +315,15 @@ function StageCard({ s, stima, aperto, onToggle, analisiId, pdf, haMappa, msgPdf
                 s.bersagli.miniPopper && `${s.bersagli.miniPopper} mini popper`,
                 s.bersagli.piastre && `${s.bersagli.piastre} piastre`,
                 s.bersagli.noShoot && `${s.bersagli.noShoot} no-shoot`,
-              ].filter(Boolean).join(' · ')} · {s.puntiMax} punti
-            </dd>
-            {s.posizionePartenza && <><dt>Partenza</dt><dd>{aCapo(s.posizionePartenza)}</dd></>}
-            {s.prontoTiratore && <><dt>Pronto tiratore</dt><dd>{aCapo(s.prontoTiratore)}</dd></>}
-            {s.prontoArma && <><dt>Pronto arma</dt><dd>{aCapo(s.prontoArma)}</dd></>}
-            {s.procedura && <><dt>Procedura</dt><dd>{s.procedura}</dd></>}
-            {s.note && <><dt>Note</dt><dd>{s.note}</dd></>}
-            {s.etichetteDisegno.length > 0 && <><dt>Nel disegno</dt><dd>{s.etichetteDisegno.join(' ')}</dd></>}
+              ].filter(Boolean).join(' · ')}{' '}{tr('· {puntiMax} punti', { puntiMax: s.puntiMax })}</dd>
+            {s.posizionePartenza && <><dt>{tr('Partenza')}</dt><dd>{aCapo(s.posizionePartenza)}</dd></>}
+            {s.prontoTiratore && <><dt>{tr('Pronto tiratore')}</dt><dd>{aCapo(s.prontoTiratore)}</dd></>}
+            {s.prontoArma && <><dt>{tr('Pronto arma')}</dt><dd>{aCapo(s.prontoArma)}</dd></>}
+            {s.procedura && <><dt>{tr('Procedura')}</dt><dd>{s.procedura}</dd></>}
+            {s.note && <><dt>{tr('Note')}</dt><dd>{s.note}</dd></>}
+            {s.etichetteDisegno.length > 0 && <><dt>{tr('Nel disegno')}</dt><dd>{s.etichetteDisegno.join(' ')}</dd></>}
           </dl>
-          <div className="meta" style={{ fontSize: 12 }}>Pagina {s.pagina} del PDF</div>
+          <div className="meta" style={{ fontSize: 12 }}>{tr('Pagina {pagina} del PDF', { pagina: s.pagina })}</div>
         </div>
       )}
     </div>

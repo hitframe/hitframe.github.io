@@ -4,6 +4,7 @@ import { db, nowIso } from '../db/db'
 import { DIVISIONI, type Arma, type Divisione, type Intervento, type Manutenzione, type ParteArma, type Profilo } from '../db/types'
 import { oggiKey } from '../lib/date'
 import { numOrNull, Sheet, useToast } from './ui'
+import { t } from '../i18n/i18n'
 
 const txt = (n: number | null | undefined) => (n === null || n === undefined ? '' : String(n))
 
@@ -42,30 +43,30 @@ export function ArmaForm({ arma, profilo, primaArma, onClose, onCreata }: { arma
       await db.interventi.where('armaId').equals(arma!.id!).delete()
       await db.armi.delete(arma!.id!)
     })
-    toast('Arma eliminata')
+    toast(t('Arma eliminata'))
     onClose()
   }
 
   return (
-    <Sheet title={arma ? 'Modifica arma' : 'Nuova arma'} onClose={onClose}>
+    <Sheet title={arma ? t('Modifica arma') : t('Nuova arma')} onClose={onClose}>
       <form className="form" onSubmit={salva}>
         <div className="fields-2">
           <div className="field">
-            <label htmlFor="ar-nome">Nome</label>
-            <input id="ar-nome" className="input" value={a.nome} onChange={(e) => setA({ ...a, nome: e.target.value })} required placeholder="Es. Strike One Ergal" />
+            <label htmlFor="ar-nome">{t('Nome')}</label>
+            <input id="ar-nome" className="input" value={a.nome} onChange={(e) => setA({ ...a, nome: e.target.value })} required placeholder={t('Es. Strike One Ergal')} />
           </div>
           <div className="field">
-            <label htmlFor="ar-mod">Modello / matricola</label>
+            <label htmlFor="ar-mod">{t('Modello / matricola')}</label>
             <input id="ar-mod" className="input" value={a.modello} onChange={(e) => setA({ ...a, modello: e.target.value })} />
           </div>
         </div>
         <div className="fields-2">
           <div className="field">
-            <label htmlFor="ar-cal">Calibro</label>
+            <label htmlFor="ar-cal">{t('Calibro')}</label>
             <input id="ar-cal" className="input" value={a.calibro} onChange={(e) => setA({ ...a, calibro: e.target.value })} />
           </div>
           <div className="field">
-            <label htmlFor="ar-div">Divisione</label>
+            <label htmlFor="ar-div">{t('Divisione')}</label>
             <select id="ar-div" className="select" value={a.divisione} onChange={(e) => setA({ ...a, divisione: e.target.value as Divisione })}>
               {DIVISIONI.map((d) => <option key={d}>{d}</option>)}
             </select>
@@ -73,35 +74,31 @@ export function ArmaForm({ arma, profilo, primaArma, onClose, onCreata }: { arma
         </div>
         <div className="fields-2">
           <div className="field">
-            <label htmlFor="ar-colpi">Colpi già sparati</label>
-            <input id="ar-colpi" className="input" inputMode="numeric" value={colpi} onChange={(e) => setColpi(e.target.value)} placeholder="Stima va bene" />
+            <label htmlFor="ar-colpi">{t('Colpi già sparati')}</label>
+            <input id="ar-colpi" className="input" inputMode="numeric" value={colpi} onChange={(e) => setColpi(e.target.value)} placeholder={t('Stima va bene')} />
           </div>
           <div className="field">
-            <label htmlFor="ar-dal">Conta il calendario dal</label>
+            <label htmlFor="ar-dal">{t('Conta il calendario dal')}</label>
             <input id="ar-dal" type="date" className="input" value={a.dal} onChange={(e) => setA({ ...a, dal: e.target.value })} />
           </div>
         </div>
         <label className="row" style={{ fontSize: 14 }}>
-          <input type="checkbox" checked={a.principale} onChange={(e) => setA({ ...a, principale: e.target.checked })} />
-          Arma principale: le sessioni del calendario contano su questa, salvo diversa scelta
-        </label>
+          <input type="checkbox" checked={a.principale} onChange={(e) => setA({ ...a, principale: e.target.checked })} />{t('Arma principale: le sessioni del calendario contano su questa, salvo diversa scelta')}</label>
         {!arma && (
           <label className="row" style={{ fontSize: 14 }}>
-            <input type="checkbox" checked={ottica} onChange={(e) => setOttica(e.target.checked)} />
-            Ha l’ottica (aggiungo il controllo di viti e batteria)
-          </label>
+            <input type="checkbox" checked={ottica} onChange={(e) => setOttica(e.target.checked)} />{t('Ha l’ottica (aggiungo il controllo di viti e batteria)')}</label>
         )}
         <div className="field">
-          <label htmlFor="ar-note">Note</label>
+          <label htmlFor="ar-note">{t('Note')}</label>
           <textarea id="ar-note" className="textarea" value={a.note} onChange={(e) => setA({ ...a, note: e.target.value })} />
         </div>
         <div className="row">
           {arma && (conferma
-            ? <button type="button" className="btn danger" onClick={elimina}>Conferma: elimina arma e storico</button>
-            : <button type="button" className="btn ghost" onClick={() => setConferma(true)}>Elimina</button>)}
+            ? <button type="button" className="btn danger" onClick={elimina}>{t('Conferma: elimina arma e storico')}</button>
+            : <button type="button" className="btn ghost" onClick={() => setConferma(true)}>{t('Elimina')}</button>)}
           <div className="spacer" />
-          <button type="button" className="btn" onClick={onClose}>Annulla</button>
-          <button type="submit" className="btn primary" disabled={!a.nome.trim()}>Salva</button>
+          <button type="button" className="btn" onClick={onClose}>{t('Annulla')}</button>
+          <button type="submit" className="btn primary" disabled={!a.nome.trim()}>{t('Salva')}</button>
         </div>
       </form>
     </Sheet>
@@ -135,7 +132,7 @@ export function VoceForm({ arma, voce, tipo, colpiAttuali, onClose }: {
       const lista = p ? arma.parti.map((x) => (x.id === p.id ? nuova : x)) : [...arma.parti, nuova]
       await db.armi.update(arma.id!, { parti: lista })
     }
-    toast('Salvato')
+    toast(t('Salvato'))
     onClose()
   }
 
@@ -146,31 +143,31 @@ export function VoceForm({ arma, voce, tipo, colpiAttuali, onClose }: {
   }
 
   return (
-    <Sheet title={voce ? `Modifica ${voce.nome.toLowerCase()}` : tipo === 'manutenzione' ? 'Nuova manutenzione' : 'Nuova parte'} onClose={onClose}>
+    <Sheet title={voce ? `Modifica ${voce.nome.toLowerCase()}` : tipo === 'manutenzione' ? t('Nuova manutenzione') : t('Nuova parte')} onClose={onClose}>
       <form className="form" onSubmit={salva}>
         <div className="field">
-          <label htmlFor="vo-nome">Nome</label>
-          <input id="vo-nome" className="input" value={nome} onChange={(e) => setNome(e.target.value)} required placeholder={tipo === 'manutenzione' ? 'Es. Lubrificazione guide' : 'Es. Molla del cane'} />
+          <label htmlFor="vo-nome">{t('Nome')}</label>
+          <input id="vo-nome" className="input" value={nome} onChange={(e) => setNome(e.target.value)} required placeholder={tipo === 'manutenzione' ? t('Es. Lubrificazione guide') : t('Es. Molla del cane')} />
         </div>
         {tipo === 'manutenzione' ? (
           <div className="fields-2">
-            <div className="field"><label htmlFor="vo-c">Ogni (colpi)</label><input id="vo-c" className="input" inputMode="numeric" value={f.ogniColpi} onChange={(e) => setF({ ...f, ogniColpi: e.target.value })} /></div>
-            <div className="field"><label htmlFor="vo-g">Ogni (giorni)</label><input id="vo-g" className="input" inputMode="numeric" value={f.ogniGiorni} onChange={(e) => setF({ ...f, ogniGiorni: e.target.value })} /></div>
+            <div className="field"><label htmlFor="vo-c">{t('Ogni (colpi)')}</label><input id="vo-c" className="input" inputMode="numeric" value={f.ogniColpi} onChange={(e) => setF({ ...f, ogniColpi: e.target.value })} /></div>
+            <div className="field"><label htmlFor="vo-g">{t('Ogni (giorni)')}</label><input id="vo-g" className="input" inputMode="numeric" value={f.ogniGiorni} onChange={(e) => setF({ ...f, ogniGiorni: e.target.value })} /></div>
           </div>
         ) : (
           <>
             <div className="fields-2">
-              <div className="field"><label htmlFor="vo-v">Sostituire ogni (colpi)</label><input id="vo-v" className="input" inputMode="numeric" value={f.vita} onChange={(e) => setF({ ...f, vita: e.target.value })} placeholder="Vuoto = solo conteggio" /></div>
-              <div className="field"><label htmlFor="vo-u">Colpi già fatti da questa parte</label><input id="vo-u" className="input" inputMode="numeric" value={f.usati} onChange={(e) => setF({ ...f, usati: e.target.value })} /></div>
+              <div className="field"><label htmlFor="vo-v">{t('Sostituire ogni (colpi)')}</label><input id="vo-v" className="input" inputMode="numeric" value={f.vita} onChange={(e) => setF({ ...f, vita: e.target.value })} placeholder={t('Vuoto = solo conteggio')} /></div>
+              <div className="field"><label htmlFor="vo-u">{t('Colpi già fatti da questa parte')}</label><input id="vo-u" className="input" inputMode="numeric" value={f.usati} onChange={(e) => setF({ ...f, usati: e.target.value })} /></div>
             </div>
-            <div className="field"><label htmlFor="vo-n">Note</label><input id="vo-n" className="input" value={note} onChange={(e) => setNote(e.target.value)} /></div>
+            <div className="field"><label htmlFor="vo-n">{t('Note')}</label><input id="vo-n" className="input" value={note} onChange={(e) => setNote(e.target.value)} /></div>
           </>
         )}
         <div className="row">
-          {voce && <button type="button" className="btn ghost" onClick={elimina}>Elimina</button>}
+          {voce && <button type="button" className="btn ghost" onClick={elimina}>{t('Elimina')}</button>}
           <div className="spacer" />
-          <button type="button" className="btn" onClick={onClose}>Annulla</button>
-          <button type="submit" className="btn primary" disabled={!nome.trim()}>Salva</button>
+          <button type="button" className="btn" onClick={onClose}>{t('Annulla')}</button>
+          <button type="submit" className="btn primary" disabled={!nome.trim()}>{t('Salva')}</button>
         </div>
       </form>
     </Sheet>
@@ -204,38 +201,38 @@ export function InterventoForm({ arma, colpiAttuali, soloColpi, onClose }: { arm
   }
 
   return (
-    <Sheet title={soloColpi ? 'Aggiungi colpi' : 'Nuovo intervento'} onClose={onClose}>
+    <Sheet title={soloColpi ? t('Aggiungi colpi') : t('Nuovo intervento')} onClose={onClose}>
       <form className="form" onSubmit={salva}>
         {!soloColpi && (
-          <select className="select" aria-label="Tipo" value={tipo} onChange={(e) => setTipo(e.target.value as Intervento['tipo'])}>
-            <option value="nota">Nota</option>
-            <option value="riparazione">Riparazione / modifica</option>
-            <option value="manutenzione">Manutenzione</option>
-            <option value="sostituzione">Sostituzione parte</option>
-            <option value="colpi">Colpi fuori calendario</option>
+          <select className="select" aria-label={t('Tipo')} value={tipo} onChange={(e) => setTipo(e.target.value as Intervento['tipo'])}>
+            <option value="nota">{t('Nota')}</option>
+            <option value="riparazione">{t('Riparazione / modifica')}</option>
+            <option value="manutenzione">{t('Manutenzione')}</option>
+            <option value="sostituzione">{t('Sostituzione parte')}</option>
+            <option value="colpi">{t('Colpi fuori calendario')}</option>
           </select>
         )}
         {tipo === 'colpi' ? (
           <div className="field">
-            <label htmlFor="in-q">Colpi sparati</label>
+            <label htmlFor="in-q">{t('Colpi sparati')}</label>
             <input id="in-q" className="input" inputMode="numeric" value={q} onChange={(e) => setQ(e.target.value)} required />
-            <span className="hint">Per sessioni non segnate in calendario: le sessioni completate con i colpi sparati contano già da sole.</span>
+            <span className="hint">{t('Per sessioni non segnate in calendario: le sessioni completate con i colpi sparati contano già da sole.')}</span>
           </div>
         ) : (
           <div className="field">
-            <label htmlFor="in-t">Titolo</label>
-            <input id="in-t" className="input" value={titolo} onChange={(e) => setTitolo(e.target.value)} required placeholder="Es. Canna nuova, scatto alleggerito…" />
+            <label htmlFor="in-t">{t('Titolo')}</label>
+            <input id="in-t" className="input" value={titolo} onChange={(e) => setTitolo(e.target.value)} required placeholder={t('Es. Canna nuova, scatto alleggerito…')} />
           </div>
         )}
         <div className="fields-2">
-          <div className="field"><label htmlFor="in-d">Data</label><input id="in-d" type="date" className="input" value={data} onChange={(e) => setData(e.target.value)} /></div>
-          {tipo !== 'colpi' && <div className="field"><label htmlFor="in-c">Costo (€)</label><input id="in-c" className="input" inputMode="decimal" value={costo} onChange={(e) => setCosto(e.target.value)} /></div>}
+          <div className="field"><label htmlFor="in-d">{t('Data')}</label><input id="in-d" type="date" className="input" value={data} onChange={(e) => setData(e.target.value)} /></div>
+          {tipo !== 'colpi' && <div className="field"><label htmlFor="in-c">{t('Costo (€)')}</label><input id="in-c" className="input" inputMode="decimal" value={costo} onChange={(e) => setCosto(e.target.value)} /></div>}
         </div>
-        <div className="field"><label htmlFor="in-ds">Note</label><textarea id="in-ds" className="textarea" value={descr} onChange={(e) => setDescr(e.target.value)} /></div>
+        <div className="field"><label htmlFor="in-ds">{t('Note')}</label><textarea id="in-ds" className="textarea" value={descr} onChange={(e) => setDescr(e.target.value)} /></div>
         <div className="row">
           <div className="spacer" />
-          <button type="button" className="btn" onClick={onClose}>Annulla</button>
-          <button type="submit" className="btn primary">Salva</button>
+          <button type="button" className="btn" onClick={onClose}>{t('Annulla')}</button>
+          <button type="submit" className="btn primary">{t('Salva')}</button>
         </div>
       </form>
     </Sheet>

@@ -10,6 +10,7 @@ import { fmtLungo, oggiKey } from '../lib/date'
 import { DrillSchema } from './DrillSchema'
 import { simula } from './DrillSimulazione'
 import { Sheet, useToast } from './ui'
+import { t as tr } from '../i18n/i18n'
 
 /** Scheda del drill da condividere: disegno, spiegazione e simulazione con il profilo. */
 export default function DrillEsporta({ d, personale, onClose }: { d: Drill; personale?: DrillPersonale; onClose: () => void }) {
@@ -39,9 +40,9 @@ export default function DrillEsporta({ d, personale, onClose }: { d: Drill; pers
       const a = document.createElement('a')
       a.href = url; a.download = `${nomeFile}.jpg`
       document.body.appendChild(a); a.click(); a.remove()
-      toast('Immagine salvata')
+      toast(tr('Immagine salvata'))
     } catch (e) {
-      if ((e as Error).name !== 'AbortError') toast('Non riesco a creare l’immagine')
+      if ((e as Error).name !== 'AbortError') toast(tr('Non riesco a creare l’immagine'))
     } finally { setLavoro(false) }
   }
 
@@ -98,46 +99,46 @@ export default function DrillEsporta({ d, personale, onClose }: { d: Drill; pers
       a.href = url; a.download = file.name
       document.body.appendChild(a); a.click(); a.remove()
       setTimeout(() => URL.revokeObjectURL(url), 10_000)
-      toast('PDF salvato')
+      toast(tr('PDF salvato'))
     } catch (e) {
-      if ((e as Error).name !== 'AbortError') toast('Non riesco a creare il PDF')
+      if ((e as Error).name !== 'AbortError') toast(tr('Non riesco a creare il PDF'))
     } finally { setLavoro(false) }
   }
 
   return (
-    <Sheet title="Esporta il drill" onClose={onClose}>
+    <Sheet title={tr('Esporta il drill')} onClose={onClose}>
       <div className="row" style={{ marginBottom: 12 }}>
-        <button className="btn primary" onClick={() => immagine(true)} disabled={lavoro}><Share2 size={18} /> Condividi immagine</button>
-        <button className="btn" onClick={() => immagine(false)} disabled={lavoro}><Download size={18} /> JPEG</button>
-        <button className="btn" onClick={pdf} disabled={lavoro}><FileText size={18} /> PDF</button>
+        <button className="btn primary" onClick={() => immagine(true)} disabled={lavoro}><Share2 size={18} />{' '}{tr('Condividi immagine')}</button>
+        <button className="btn" onClick={() => immagine(false)} disabled={lavoro}><Download size={18} />{' '}{tr('JPEG')}</button>
+        <button className="btn" onClick={pdf} disabled={lavoro}><FileText size={18} />{' '}{tr('PDF')}</button>
       </div>
       <div className="scheda-export" ref={nodo}>
         <div className="se-testa">
           <div>
-            <div className="se-kicker">{d.categoria} · {d.modalita === 'fuoco' ? 'a fuoco' : 'in bianco'}</div>
+            <div className="se-kicker">{d.categoria} · {d.modalita === 'fuoco' ? tr('a fuoco') : tr('in bianco')}</div>
             <div className="se-titolo">{d.nome}</div>
           </div>
-          <div className="se-marchio"><span>Hit</span>frame</div>
+          <div className="se-marchio"><span>{tr('Hit')}</span>{tr('frame')}</div>
         </div>
         {d.descrizione && <p className="se-descr">{d.descrizione}</p>}
         <div className="se-dati">
-          <div><b>Distanza</b>{d.distanza || '—'}</div>
-          <div><b>Bersagli</b>{d.bersagli || '—'}</div>
-          <div><b>{d.modalita === 'bianco' ? 'Azioni' : 'Colpi'}</b>{d.colpi}</div>
-          <div><b>Partenza</b>{d.partenza || '—'}</div>
-          {ob ? <div><b>Obiettivo {d.personale ? '' : `classe ${profilo.classe}`}</b>{fmtS(ob)}</div> : null}
+          <div><b>{tr('Distanza')}</b>{d.distanza || '—'}</div>
+          <div><b>{tr('Bersagli')}</b>{d.bersagli || '—'}</div>
+          <div><b>{d.modalita === 'bianco' ? tr('Azioni') : tr('Colpi')}</b>{d.colpi}</div>
+          <div><b>{tr('Partenza')}</b>{d.partenza || '—'}</div>
+          {ob ? <div><b>{tr('Obiettivo')}{' '}{d.personale ? '' : `classe ${profilo.classe}`}</b>{fmtS(ob)}</div> : null}
         </div>
         {!!ist?.schema?.elementi.length && <div className="se-disegno"><DrillSchema schema={ist.schema} titolo={d.nome} /></div>}
-        {ist?.allestimento && <><div className="se-sez">Allestimento</div><p>{ist.allestimento}</p></>}
-        {!!ist?.passi?.length && <><div className="se-sez">Esecuzione</div><ol>{ist.passi.map((p, i) => <li key={i}>{p}</li>)}</ol></>}
-        {!!ist?.attenzione?.length && <><div className="se-sez">Attenzione a</div><ul>{ist.attenzione.map((p, i) => <li key={i}>{p}</li>)}</ul></>}
+        {ist?.allestimento && <><div className="se-sez">{tr('Allestimento')}</div><p>{ist.allestimento}</p></>}
+        {!!ist?.passi?.length && <><div className="se-sez">{tr('Esecuzione')}</div><ol>{ist.passi.map((p, i) => <li key={i}>{p}</li>)}</ol></>}
+        {!!ist?.attenzione?.length && <><div className="se-sez">{tr('Attenzione a')}</div><ul>{ist.attenzione.map((p, i) => <li key={i}>{p}</li>)}</ul></>}
         {sim && (
           <>
-            <div className="se-sez">Simulazione con il profilo di {profilo.nome || 'tiratore'} ({profilo.classe})</div>
+            <div className="se-sez">{tr('Simulazione con il profilo di')}{' '}{profilo.nome || tr('tiratore')} ({profilo.classe})</div>
             <div className="se-sim">
               {(['aggressivo', 'conservativo'] as const).map((x) => (
                 <div key={x} className={sim.consiglio.scelta === x ? 'vince' : ''}>
-                  <b>{x}</b><span className="t">{fmtS(sim[x].tempo)}</span><span>HF {fmtHf(sim[x].hf)}</span>
+                  <b>{x}</b><span className="t">{fmtS(sim[x].tempo)}</span><span>{tr('HF {v1}', { v1: fmtHf(sim[x].hf) })}</span>
                 </div>
               ))}
             </div>

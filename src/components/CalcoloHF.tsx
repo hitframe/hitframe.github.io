@@ -2,6 +2,7 @@
 import { useCallback, useState } from 'react'
 import { Calculator, Minus, Plus, RotateCcw } from 'lucide-react'
 import { Segmented, Sheet } from './ui'
+import { t as tr } from '../i18n/i18n'
 
 type Fattore = 'minor' | 'major'
 const VOCI = [
@@ -30,10 +31,10 @@ export default function CalcoloHF({ classe = 'btn icon ghost topbar-btn', conTes
   const chiudi = useCallback(() => setAperto(false), [])
   return (
     <>
-      <button type="button" className={classe} aria-label="Calcolo hit factor" title="Calcolo hit factor" onClick={() => setAperto(true)}>
-        <Calculator size={conTesto ? 20 : 21} />{conTesto && ' Calcolo HF'}
+      <button type="button" className={classe} aria-label={tr('Calcolo hit factor')} title={tr('Calcolo hit factor')} onClick={() => setAperto(true)}>
+        <Calculator size={conTesto ? 20 : 21} />{conTesto && tr(' Calcolo HF')}
       </button>
-      {aperto && <Sheet title="Calcolo hit factor" onClose={chiudi}><Pannello /></Sheet>}
+      {aperto && <Sheet title={tr('Calcolo hit factor')} onClose={chiudi}><Pannello /></Sheet>}
     </>
   )
 }
@@ -55,7 +56,7 @@ function Pannello() {
 
   return (
     <div className="form calc-hf">
-      <Segmented label="Fattore di potenza" value={f} onChange={cambiaF} options={[{ value: 'minor' as Fattore, label: 'Minor' }, { value: 'major' as Fattore, label: 'Major' }]} />
+      <Segmented label={tr('Fattore di potenza')} value={f} onChange={cambiaF} options={[{ value: 'minor' as Fattore, label: 'Minor' }, { value: 'major' as Fattore, label: 'Major' }]} />
       <div className="calc-righe">
         {VOCI.map(({ k, label, nota }) => (
           <div key={k} className={`calc-riga${['m', 'ns', 'pe'].includes(k) ? ' penalita' : ''}`}>
@@ -70,15 +71,15 @@ function Pannello() {
         ))}
       </div>
       <label className="field">
-        <span>Tempo (secondi)</span>
-        <input inputMode="decimal" placeholder="es. 14,32" value={tempo} onChange={(e) => setTempo(e.target.value)} />
+        <span>{tr('Tempo (secondi)')}</span>
+        <input inputMode="decimal" placeholder={tr('es. 14,32')} value={tempo} onChange={(e) => setTempo(e.target.value)} />
       </label>
       <div className="calc-esito" role="status">
-        <div><span>Punti</span><b>{punti}</b></div>
-        <div><span>Colpi</span><b>{colpi}</b></div>
-        <div className="calc-hf-valore"><span>Hit factor</span><b>{hf === null ? '–' : hf.toFixed(4)}</b></div>
+        <div><span>{tr('Punti')}</span><b>{punti}</b></div>
+        <div><span>{tr('Colpi')}</span><b>{colpi}</b></div>
+        <div className="calc-hf-valore"><span>{tr('Hit factor')}</span><b>{hf === null ? '–' : hf.toFixed(4)}</b></div>
       </div>
-      <button type="button" className="btn ghost" onClick={() => { setV(ZERO); setTempo('') }}><RotateCcw size={18} /> Azzera</button>
+      <button type="button" className="btn ghost" onClick={() => { setV(ZERO); setTempo('') }}><RotateCcw size={18} />{' '}{tr('Azzera')}</button>
     </div>
   )
 }

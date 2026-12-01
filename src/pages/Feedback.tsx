@@ -7,6 +7,7 @@ import { useState } from 'react'
 import { PageHeader, Segmented, useToast } from '../components/ui'
 import { CONTATTO } from '../licenza/licenza'
 import { VERSIONE } from '../lib/versione'
+import { t } from '../i18n/i18n'
 
 type Tipo = 'problema' | 'idea' | 'altro'
 const OGGETTO: Record<Tipo, string> = { problema: 'Problema', idea: 'Idea', altro: 'Feedback' }
@@ -34,27 +35,25 @@ export default function Feedback() {
 
   return (
     <div className="page">
-      <PageHeader title="Invia un feedback" sub="Un problema, un’idea, qualcosa che non è chiaro: arriva direttamente a chi sviluppa Hitframe." />
+      <PageHeader title={t('Invia un feedback')} sub={t('Un problema, un’idea, qualcosa che non è chiaro: arriva direttamente a chi sviluppa Hitframe.')} />
       <section className="card form">
-        <Segmented label="Tipo di feedback" value={tipo} onChange={setTipo}
+        <Segmented label={t('Tipo di feedback')} value={tipo} onChange={setTipo}
           options={[{ value: 'problema', label: 'Problema' }, { value: 'idea', label: 'Idea' }, { value: 'altro', label: 'Altro' }]} />
         <div className="field">
-          <label htmlFor="fb-testo">{tipo === 'problema' ? 'Cosa è successo? In quale schermata?' : tipo === 'idea' ? 'Cosa ti piacerebbe avere?' : 'Scrivi qui'}</label>
+          <label htmlFor="fb-testo">{tipo === 'problema' ? t('Cosa è successo? In quale schermata?') : tipo === 'idea' ? t('Cosa ti piacerebbe avere?') : t('Scrivi qui')}</label>
           <textarea id="fb-testo" className="input" rows={7} value={testo} onChange={(e) => setTesto(e.target.value)}
-            placeholder={tipo === 'problema' ? 'Es. In Risultati, caricando il Verify della gara di domenica, l’app…' : ''} />
+            placeholder={tipo === 'problema' ? t('Es. In Risultati, caricando il Verify della gara di domenica, l’app…') : ''} />
         </div>
-        <label className="check"><input type="checkbox" checked={tecniche} onChange={(e) => setTecniche(e.target.checked)} /> Aggiungi versione dell’app e modello del telefono</label>
-        <p className="prose" style={{ margin: 0, fontSize: 13, color: 'var(--muted)' }}>
-          Si apre la tua app di posta con il messaggio pronto: lo invii da lì. Se è un problema, aggiungi pure uno screenshot all’email.
-        </p>
+        <label className="check"><input type="checkbox" checked={tecniche} onChange={(e) => setTecniche(e.target.checked)} />{' '}{t('Aggiungi versione dell’app e modello del telefono')}</label>
+        <p className="prose" style={{ margin: 0, fontSize: 13, color: 'var(--muted)' }}>{t('Si apre la tua app di posta con il messaggio pronto: lo invii da lì. Se è un problema, aggiungi pure uno screenshot all’email.')}</p>
         <div className="row">
           <a className={`btn primary${testo.trim() ? '' : ' disabilitato'}`} aria-disabled={!testo.trim()}
-            href={testo.trim() ? linkEmail(oggetto, corpo) : undefined}><Mail size={18} /> Invia con l’email</a>
+            href={testo.trim() ? linkEmail(oggetto, corpo) : undefined}><Mail size={18} />{' '}{t('Invia con l’email')}</a>
           <button className="btn" disabled={!testo.trim()} onClick={async () => {
-            try { await navigator.clipboard.writeText(`${oggetto}\n\n${corpo}`); toast(`Copiato: invialo a ${CONTATTO}`) } catch { toast('Non riesco a copiare') }
-          }}><Copy size={18} /> Copia</button>
+            try { await navigator.clipboard.writeText(`${oggetto}\n\n${corpo}`); toast(`Copiato: invialo a ${CONTATTO}`) } catch { toast(t('Non riesco a copiare')) }
+          }}><Copy size={18} />{' '}{t('Copia')}</button>
         </div>
-        <p className="prose" style={{ margin: 0, fontSize: 12, color: 'var(--faint)' }}>Indirizzo: {CONTATTO}</p>
+        <p className="prose" style={{ margin: 0, fontSize: 12, color: 'var(--faint)' }}>{t('Indirizzo: {CONTATTO}', { CONTATTO })}</p>
       </section>
     </div>
   )

@@ -3,13 +3,14 @@ import { BadgeCheck, Copy, KeyRound, Lock, Mail, Share2, Timer } from 'lucide-re
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { PageHeader, Segmented, useToast } from '../components/ui'
-import { getImp, setImp } from '../db/db'
+import { db, getImp, setImp } from '../db/db'
 import { getAccount } from '../google/auth'
 import { fmt } from '../lib/date'
 import {
   calcolaStato, CHIAVE_PUBBLICA, chiavePubblicaDa, CONTATTO, firmaLicenza, GIORNI_PROVA, impostaStato, leggiLicenza, NOMI_LICENZA, scadenzaPer, useLicenza,
   type DatiLicenza, type TipoLicenza,
 } from './licenza'
+import { t as tr } from '../i18n/i18n'
 
 /** Tiene aggiornato lo stato della licenza (da montare una volta, nel layout). */
 export function GestoreLicenza() {
@@ -44,14 +45,14 @@ export function BannerLicenza() {
   if (s.tipo === 'scaduta') {
     return (
       <Link to="/impostazioni#licenza" className="banner-licenza bloccato">
-        <Lock size={16} /> <span><b>Sola lettura</b> · la prova è finita. I tuoi dati sono al sicuro: inserisci una licenza per continuare.</span>
+        <Lock size={16} /> <span><b>{tr('Sola lettura')}</b>{' '}{tr('· la prova è finita. I tuoi dati sono al sicuro: inserisci una licenza per continuare.')}</span>
       </Link>
     )
   }
   if ((s.tipo === 'prova' || s.tipo === 'licenza') && s.giorniRimasti !== null && s.giorniRimasti <= 3) {
     return (
       <Link to="/impostazioni#licenza" className="banner-licenza">
-        <Timer size={16} /> <span>{s.tipo === 'prova' ? 'Prova gratuita' : 'Licenza'}: {s.giorniRimasti === 1 ? 'ultimo giorno' : `ancora ${s.giorniRimasti} giorni`}</span>
+        <Timer size={16} /> <span>{s.tipo === 'prova' ? tr('Prova gratuita') : tr('Licenza')}: {s.giorniRimasti === 1 ? tr('ultimo giorno') : `ancora ${s.giorniRimasti} giorni`}</span>
       </Link>
     )
   }
@@ -62,11 +63,27 @@ export function BannerLicenza() {
 export function RigaProva() {
   const s = useLicenza()
   if (s.tipo !== 'prova' || (s.giorniRimasti ?? 0) <= 3) return null
-  return <Link to="/impostazioni#licenza" className="riga-prova"><Timer size={14} /> Prova gratuita: {s.giorniRimasti} giorni</Link>
+  return <Link to="/impostazioni#licenza" className="riga-prova"><Timer size={14} />{' '}{tr('Prova gratuita: {giorniRimasti} giorni', { giorniRimasti: s.giorniRimasti })}</Link>
 }
 
-const mailRichiesta = (email: string) =>
-  `mailto:${CONTATTO}?subject=${encodeURIComponent('Licenza Hitframe')}&body=${encodeURIComponent(`Ciao, vorrei una licenza Hitframe per l’account ${email}.`)}`
+/** Quanto è stata usata l'app: va nella richiesta di licenza, così chi la concede vede chi la usa davvero. */
+function useRiepilogoUso(): string {
+  return useLiveQuery(async () => {
+    const [eventi, prove, risultati, analisi, corse, prof] = await Promise.all([
+      db.eventi.toArray(), db.prove.count(), db.risultati.count(), db.analisi.count(), db.corse.count(), db.profilo.get('me'),
+    ])
+    const sessioni = eventi.filter((e) => (e.tipo === 'fuoco' || e.tipo === 'bianco') && e.completato).length
+    return [
+      `In questi giorni ho registrato: ${sessioni} sessioni di allenamento, ${prove} prove dei drill, ${risultati} gare analizzate, ${analisi} locandine, ${corse} video.`,
+      prof?.divisione ? `Divisione ${prof.divisione}${prof.classe ? `, classe ${prof.classe}` : ''}.` : '',
+    ].filter(Boolean).join('\n')
+  }) ?? ''
+}
+
+const mailRichiesta = (email: string, uso: string) =>
+  `mailto:${CONTATTO}?subject=${encodeURIComponent('Licenza Hitframe')}&body=${encodeURIComponent(
+    `Ciao, vorrei una licenza Hitframe per l’account ${email}.\n\n${uso}\n\nCosa mi è piaciuto / cosa migliorerei:\n`,
+  )}`
 
 /** Sezione "Licenza" in Impostazioni. */
 export function SezioneLicenza() {
@@ -76,6 +93,7 @@ export function SezioneLicenza() {
   const [codice, setCodice] = useState('')
   const [errore, setErrore] = useState('')
   const firmaLocale = (() => { try { return !!localStorage.getItem('hf-chiave-firma') } catch { return false } })()
+  const uso = useRiepilogoUso()
   if (!account) return null
 
   async function attiva() {
@@ -98,26 +116,26 @@ export function SezioneLicenza() {
   return (
     <section className="card form" id="licenza">
       <div className="card-title" style={{ marginBottom: 0 }}>
-        <span><KeyRound size={18} style={{ verticalAlign: -3 }} /> Licenza</span>
+        <span><KeyRound size={18} style={{ verticalAlign: -3 }} />{' '}{tr('Licenza')}</span>
         {s.tipo === 'licenza' && <span className="badge" style={{ color: 'var(--ok)' }}><BadgeCheck size={12} /> {NOMI_LICENZA[s.dati!.t]}</span>}
-        {s.tipo === 'scaduta' && <span className="badge" style={{ color: 'var(--accent-strong)' }}><Lock size={12} /> Sola lettura</span>}
+        {s.tipo === 'scaduta' && <span className="badge" style={{ color: 'var(--accent-strong)' }}><Lock size={12} />{' '}{tr('Sola lettura')}</span>}
       </div>
       <p className="prose" style={{ margin: 0 }}>{descr}</p>
       {!(s.tipo === 'licenza' && s.dati?.t === 'perpetua') && (
         <>
           <div className="field">
-            <label htmlFor="lic-cod">Codice di licenza</label>
-            <textarea id="lic-cod" className="input" rows={2} value={codice} onChange={(e) => setCodice(e.target.value)} placeholder="HF1-…" style={{ fontFamily: 'ui-monospace, monospace', fontSize: 13 }} />
-            <span className="hint">La licenza vale per l’account con cui sei entrato: <b>{account.email}</b>.</span>
+            <label htmlFor="lic-cod">{tr('Codice di licenza')}</label>
+            <textarea id="lic-cod" className="input" rows={2} value={codice} onChange={(e) => setCodice(e.target.value)} placeholder={tr('HF1-…')} style={{ fontFamily: 'ui-monospace, monospace', fontSize: 13 }} />
+            <span className="hint">{tr('La licenza vale per l’account con cui sei entrato:')}{' '}<b>{account.email}</b>.</span>
           </div>
           <div className="row">
-            <button className="btn primary" onClick={attiva} disabled={!codice.trim()}>Attiva</button>
-            <a className="btn ghost" href={mailRichiesta(account.email)}><Mail size={16} /> Chiedi una licenza</a>
+            <button className="btn primary" onClick={attiva} disabled={!codice.trim()}>{tr('Attiva')}</button>
+            <a className="btn ghost" href={mailRichiesta(account.email, uso)}><Mail size={16} />{' '}{tr('Chiedi una licenza')}</a>
           </div>
           {errore && <div role="alert" style={{ color: 'var(--accent-strong)', fontSize: 13 }}>{errore}</div>}
         </>
       )}
-      {firmaLocale && <Link to="/licenze" className="btn ghost" style={{ alignSelf: 'flex-start' }}><KeyRound size={16} /> Genera licenze</Link>}
+      {firmaLocale && <Link to="/licenze" className="btn ghost" style={{ alignSelf: 'flex-start' }}><KeyRound size={16} />{' '}{tr('Genera licenze')}</Link>}
     </section>
   )
 }
@@ -144,8 +162,8 @@ export function PaginaLicenze() {
   async function salvaPriv() {
     const k = bozzaPriv.trim()
     try {
-      if ((await chiavePubblicaDa(k)) !== CHIAVE_PUBBLICA) { toast('Chiave di firma non corretta'); return }
-    } catch { toast('Chiave di firma non corretta'); return }
+      if ((await chiavePubblicaDa(k)) !== CHIAVE_PUBBLICA) { toast(tr('Chiave di firma non corretta')); return }
+    } catch { toast(tr('Chiave di firma non corretta')); return }
     localStorage.setItem('hf-chiave-firma', k)
     setPrivata(k)
     setBozzaPriv('')
@@ -162,7 +180,7 @@ export function PaginaLicenze() {
   }
 
   const testoInvio = (x: Emessa) => `Ciao${x.n ? ` ${x.n}` : ''}! Ecco la tua licenza Hitframe (${NOMI_LICENZA[x.t].toLowerCase()}${x.x ? `, valida fino al ${fmt(x.x, 'd MMM yyyy')}` : ''}).\n\n1. Apri https://hitframe.github.io ed entra con Google usando ${x.e}\n2. Impostazioni → Licenza → incolla il codice e premi Attiva\n\n${x.codice}`
-  const copia = async (t: string) => { await navigator.clipboard.writeText(t); toast('Copiato') }
+  const copia = async (t: string) => { await navigator.clipboard.writeText(t); toast(tr('Copiato')) }
   const condividi = async (x: Emessa) => {
     const t = testoInvio(x)
     if (navigator.share) { try { await navigator.share({ text: t }) } catch { /* annullato */ } } else await copia(t)
@@ -171,11 +189,11 @@ export function PaginaLicenze() {
   if (!privata || ok === false) {
     return (
       <div className="page">
-        <PageHeader title="Genera licenze" sub="Riservato a chi distribuisce Hitframe" />
+        <PageHeader title={tr('Genera licenze')} sub={tr('Riservato a chi distribuisce Hitframe')} />
         <section className="card form">
-          <p className="prose" style={{ margin: 0 }}>Incolla la chiave di firma (resta solo su questo dispositivo).</p>
-          <input className="input" type="password" value={bozzaPriv} onChange={(e) => setBozzaPriv(e.target.value)} placeholder="Chiave di firma" aria-label="Chiave di firma" />
-          <button className="btn primary" style={{ alignSelf: 'flex-start' }} onClick={salvaPriv} disabled={!bozzaPriv.trim()}>Continua</button>
+          <p className="prose" style={{ margin: 0 }}>{tr('Incolla la chiave di firma (resta solo su questo dispositivo).')}</p>
+          <input className="input" type="password" value={bozzaPriv} onChange={(e) => setBozzaPriv(e.target.value)} placeholder={tr('Chiave di firma')} aria-label={tr('Chiave di firma')} />
+          <button className="btn primary" style={{ alignSelf: 'flex-start' }} onClick={salvaPriv} disabled={!bozzaPriv.trim()}>{tr('Continua')}</button>
         </section>
       </div>
     )
@@ -183,44 +201,44 @@ export function PaginaLicenze() {
 
   return (
     <div className="page">
-      <PageHeader title="Genera licenze" sub={`${emesse.length} licenze emesse`} />
+      <PageHeader title={tr('Genera licenze')} sub={`${emesse.length} licenze emesse`} />
       <form className="card form" onSubmit={genera}>
         <div className="field">
-          <label htmlFor="gl-email">Email Google del tiratore</label>
-          <input id="gl-email" className="input" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="nome@gmail.com" />
+          <label htmlFor="gl-email">{tr('Email Google del tiratore')}</label>
+          <input id="gl-email" className="input" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder={tr('nome@gmail.com')} />
         </div>
         <div className="field">
-          <label htmlFor="gl-nome">Nome (facoltativo)</label>
+          <label htmlFor="gl-nome">{tr('Nome (facoltativo)')}</label>
           <input id="gl-nome" className="input" value={nome} onChange={(e) => setNome(e.target.value)} />
         </div>
-        <Segmented<TipoLicenza> label="Tipo" value={tipo} onChange={setTipo}
+        <Segmented<TipoLicenza> label={tr('Tipo')} value={tipo} onChange={setTipo}
           options={[{ value: 'g14', label: '14 giorni' }, { value: 'g30', label: '30 giorni' }, { value: 'perpetua', label: 'Perpetua' }]} />
-        <span className="hint" style={{ marginTop: -8 }}>{tipo === 'perpetua' ? 'Non scade mai.' : `Valida da oggi fino al ${fmt(scadenzaPer(tipo)!, 'd MMM yyyy')}.`}</span>
-        <button className="btn primary" type="submit" style={{ alignSelf: 'flex-start' }}><KeyRound size={16} /> Genera</button>
+        <span className="hint" style={{ marginTop: -8 }}>{tipo === 'perpetua' ? tr('Non scade mai.') : `Valida da oggi fino al ${fmt(scadenzaPer(tipo)!, 'd MMM yyyy')}.`}</span>
+        <button className="btn primary" type="submit" style={{ alignSelf: 'flex-start' }}><KeyRound size={16} />{' '}{tr('Genera')}</button>
       </form>
 
       {ultimo && (
         <section className="card form">
-          <div className="card-title" style={{ marginBottom: 0 }}>Licenza per {ultimo.e}</div>
+          <div className="card-title" style={{ marginBottom: 0 }}>{tr('Licenza per {e}', { e: ultimo.e })}</div>
           <code className="codice-licenza">{ultimo.codice}</code>
           <div className="row">
-            <button className="btn primary" onClick={() => condividi(ultimo)}><Share2 size={16} /> Invia</button>
-            <button className="btn" onClick={() => copia(ultimo.codice)}><Copy size={16} /> Copia codice</button>
+            <button className="btn primary" onClick={() => condividi(ultimo)}><Share2 size={16} />{' '}{tr('Invia')}</button>
+            <button className="btn" onClick={() => copia(ultimo.codice)}><Copy size={16} />{' '}{tr('Copia codice')}</button>
           </div>
         </section>
       )}
 
       {emesse.length > 0 && (
         <section className="card">
-          <div className="card-title">Licenze emesse</div>
+          <div className="card-title">{tr('Licenze emesse')}</div>
           <div className="list">
             {emesse.map((x) => (
               <div key={x.codice} className="row" style={{ flexWrap: 'nowrap', gap: 8 }}>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div className="title" style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{x.n ? `${x.n} · ` : ''}{x.e}</div>
-                  <div className="meta">{NOMI_LICENZA[x.t]} · emessa il {fmt(x.i, 'd MMM yyyy')}{x.x ? ` · scade il ${fmt(x.x, 'd MMM yyyy')}` : ''}</div>
+                  <div className="meta">{tr('{v0} · emessa il {v2}', { v0: NOMI_LICENZA[x.t], v2: fmt(x.i, 'd MMM yyyy') })}{x.x ? ` · scade il ${fmt(x.x, 'd MMM yyyy')}` : ''}</div>
                 </div>
-                <button className="btn icon ghost" aria-label="Invia di nuovo" onClick={() => condividi(x)}><Share2 size={16} /></button>
+                <button className="btn icon ghost" aria-label={tr('Invia di nuovo')} onClick={() => condividi(x)}><Share2 size={16} /></button>
               </div>
             ))}
           </div>

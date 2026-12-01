@@ -13,6 +13,7 @@ import type { DrillPersonale } from '../db/types'
 import { DrillSchema } from './DrillSchema'
 import StageMappa from './StageMappa'
 import { Segmented } from './ui'
+import { t } from '../i18n/i18n'
 const Drill3D = lazy(() => import('./Drill3D'))
 
 /** Disegno dello stage con il piano sovrapposto, per i drill nati dallo studio di uno stage. */
@@ -31,8 +32,8 @@ function DisegnoStage({ rif }: { rif: NonNullable<DrillPersonale['stage']> }) {
     return () => { ok = false }
   }, [a?.id, a?.pdf, s?.pagina, s?.tabellaTopY]) // eslint-disable-line react-hooks/exhaustive-deps
   const piano = useMemo(() => (mappa && s && profilo ? calcolaPiano(mappa, s, profilo, rif.stile) : null), [mappa, s, profilo, rif.stile])
-  if (!a || !s) return <p className="prose" style={{ margin: 0 }}>L’analisi della gara di questo stage non c’è più.</p>
-  if (!img || !mappa) return <p className="prose" style={{ margin: 0 }}>{statoPdf === 'pronto' ? 'Carico il disegno…' : (a ? <AvvisoPdf stato={statoPdf} a={a} /> : MSG_PDF[statoPdf])}</p>
+  if (!a || !s) return <p className="prose" style={{ margin: 0 }}>{t('L’analisi della gara di questo stage non c’è più.')}</p>
+  if (!img || !mappa) return <p className="prose" style={{ margin: 0 }}>{statoPdf === 'pronto' ? t('Carico il disegno…') : (a ? <AvvisoPdf stato={statoPdf} a={a} /> : MSG_PDF[statoPdf])}</p>
   const sovra = piano ? {
     punti: [mappa.partenza, ...piano.percorso.map((pid) => mappa.posizioni.find((p) => p.id === pid)!)].map((p) => ({ x: p.x, y: p.y, etichetta: p.id })),
     ordine: piano.ordine, inMovimento: piano.inMovimento, ricariche: piano.ricariche,
@@ -40,7 +41,7 @@ function DisegnoStage({ rif }: { rif: NonNullable<DrillPersonale['stage']> }) {
   return (
     <>
       <StageMappa img={img} mappa={mappa} modifica={false} sovra={sovra} />
-      <Link to={`/analisi-gara/${rif.analisiId}/stage/${rif.numero}`} className="btn ghost" style={{ alignSelf: 'flex-start' }}><MapPinned size={16} /> Apri lo studio dello stage</Link>
+      <Link to={`/analisi-gara/${rif.analisiId}/stage/${rif.numero}`} className="btn ghost" style={{ alignSelf: 'flex-start' }}><MapPinned size={16} />{' '}{t('Apri lo studio dello stage')}</Link>
     </>
   )
 }
@@ -55,33 +56,33 @@ export default function DrillIstruzioni({ d, personale }: { d: Drill; personale?
   if (!personale?.stage && !haSchema && !haTesto) return null
   return (
     <section className="card form">
-      <div className="card-title" style={{ marginBottom: 0 }}><span><ListChecks size={18} style={{ verticalAlign: -3 }} /> Come si fa</span></div>
+      <div className="card-title" style={{ marginBottom: 0 }}><span><ListChecks size={18} style={{ verticalAlign: -3 }} />{' '}{t('Come si fa')}</span></div>
       {haSchema && !personale?.stage && (
-        <Segmented<'2d' | '3d'> label="Vista" value={vista} onChange={setVista} options={[{ value: '2d', label: 'Pianta' }, { value: '3d', label: '3D' }]} />
+        <Segmented<'2d' | '3d'> label={t('Vista')} value={vista} onChange={setVista} options={[{ value: '2d', label: 'Pianta' }, { value: '3d', label: '3D' }]} />
       )}
       {personale?.stage ? <DisegnoStage rif={personale.stage} />
         : haSchema && (vista === '3d'
-          ? <Suspense fallback={<p className="prose">Carico la vista 3D…</p>}><Drill3D schema={ist!.schema!} /></Suspense>
+          ? <Suspense fallback={<p className="prose">{t('Carico la vista 3D…')}</p>}><Drill3D schema={ist!.schema!} /></Suspense>
           : <DrillSchema schema={ist!.schema!} titolo={d.nome} />)}
       {haSchema && !personale?.stage && vista === '2d' && (
         <div className="legenda-schema">
-          <span><i style={{ background: 'var(--accent-fill)', borderRadius: 99 }} /> tu</span>
-          <span><i style={{ background: '#c9a77a' }} /> carta</span>
-          <span><i style={{ background: '#2f6fd6', borderRadius: 99 }} /> metallo</span>
-          <span><i style={{ background: '#f4f4f2' }} /> no-shoot</span>
-          <span><i style={{ background: 'var(--gara)', height: 3 }} /> movimento</span>
+          <span><i style={{ background: 'var(--accent-fill)', borderRadius: 99 }} />{' '}{t('tu')}</span>
+          <span><i style={{ background: '#c9a77a' }} />{' '}{t('carta')}</span>
+          <span><i style={{ background: '#2f6fd6', borderRadius: 99 }} />{' '}{t('metallo')}</span>
+          <span><i style={{ background: '#f4f4f2' }} />{' '}{t('no-shoot')}</span>
+          <span><i style={{ background: 'var(--gara)', height: 3 }} />{' '}{t('movimento')}</span>
         </div>
       )}
-      {ist?.allestimento && <div><div className="label">Allestimento</div><p style={{ margin: '4px 0 0' }}>{ist.allestimento}</p></div>}
+      {ist?.allestimento && <div><div className="label">{t('Allestimento')}</div><p style={{ margin: '4px 0 0' }}>{ist.allestimento}</p></div>}
       {!!ist?.passi?.length && (
         <div>
-          <div className="label">Esecuzione</div>
+          <div className="label">{t('Esecuzione')}</div>
           <ol className="passi-drill">{ist.passi.map((p, i) => <li key={i}>{p}</li>)}</ol>
         </div>
       )}
       {!!ist?.attenzione?.length && (
         <div>
-          <div className="label">Attenzione a</div>
+          <div className="label">{t('Attenzione a')}</div>
           <ul className="drill" style={{ marginLeft: 0 }}>{ist.attenzione.map((p, i) => <li key={i}>{p}</li>)}</ul>
         </div>
       )}

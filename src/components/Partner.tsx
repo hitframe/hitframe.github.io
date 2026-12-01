@@ -3,6 +3,7 @@
  * si cambia dall'app, senza una nuova versione.
  */
 import { POSIZIONE_BASE, posizioneDi, useAnnunci, type Annuncio, type Posizione, type PostoAnnuncio } from '../annunci/annunci'
+import { t } from '../i18n/i18n'
 
 export type PostoPartner = PostoAnnuncio
 
@@ -10,7 +11,7 @@ export function SchedaAnnuncio({ p }: { p: Annuncio }) {
   const pubblicita = p.tipo === 'pubblicita'
   const corpo = pubblicita ? (
     <>
-      <div className="annuncio-et">{p.etichetta || 'Pubblicità'}</div>
+      <div className="annuncio-et">{t(p.etichetta || 'Pubblicità')}</div>
       {p.logo ? <img src={p.logo} alt={p.nome} className={`annuncio-logo${p.sfondoLogo === 'tondo' ? ' tondo' : ''}`} /> : <div className="partner-msg">{p.nome}</div>}
       {p.messaggio && <div className="partner-sub">{p.messaggio}</div>}
     </>
@@ -18,7 +19,7 @@ export function SchedaAnnuncio({ p }: { p: Annuncio }) {
     <>
       {p.logo ? <img src={p.logo} alt={p.nome} className={`partner-logo${p.sfondoLogo === 'tondo' ? ' tondo' : ''}`} /> : null}
       <div className="partner-testo">
-        <div className="partner-et">{p.etichetta || 'Partner di Hitframe'}</div>
+        <div className="partner-et">{t(p.etichetta || 'Partner di Hitframe')}</div>
         <div className="partner-msg">{p.nome}</div>
         {p.messaggio && <div className="partner-sub">{p.messaggio}</div>}
       </div>

@@ -20,6 +20,7 @@ import { inAltreDivisioni, analizza, avversariVicini, colpiStage, confronto, con
 import { Crosshair } from 'lucide-react'
 import { getImp, setImp } from '../db/db'
 import { Star } from 'lucide-react'
+import { t as tr } from '../i18n/i18n'
 
 type Vista = 'riepilogo' | 'stage' | 'avversari' | 'allenamento'
 const addGiorni = (k: string, g: number) => new Date(Date.parse(k) + g * 86400000).toISOString().slice(0, 10)
@@ -83,11 +84,11 @@ export default function RisultatoDettaglio() {
 
   const a = r ? analizza(r, tipi) : null
   if (r === undefined) return <div className="page" />
-  if (!r || !a) return <div className="page"><Link to="/risultati" className="btn ghost"><ArrowLeft size={18} /> Risultati</Link><div className="card">Risultato non trovato.</div></div>
+  if (!r || !a) return <div className="page"><Link to="/risultati" className="btn ghost"><ArrowLeft size={18} />{' '}{tr('Risultati')}</Link><div className="card">{tr('Risultato non trovato.')}</div></div>
 
   return (
     <div className="page">
-      <Link to="/risultati" className="btn ghost" style={{ alignSelf: 'flex-start', marginLeft: -8 }}><ArrowLeft size={18} /> Risultati</Link>
+      <Link to="/risultati" className="btn ghost" style={{ alignSelf: 'flex-start', marginLeft: -8 }}><ArrowLeft size={18} />{' '}{tr('Risultati')}</Link>
       <header className="page-header">
         <div>
           <h1>{r.gara}</h1>
@@ -96,33 +97,31 @@ export default function RisultatoDettaglio() {
       </header>
 
       <section className="hero">
-        <div className="kicker">Classifica {r.divisione}</div>
+        <div className="kicker">{tr('Classifica {divisione}', { divisione: r.divisione })}</div>
         <div className="countdown" style={{ marginTop: 6 }}>
-          <span className="n">{a.base.pos}°</span><span className="u">su {a.totale}{r.fonte === 'screenshot' ? '+' : ''}</span>
+          <span className="n">{a.base.pos}°</span><span className="u">{tr('su {totale}', { totale: a.totale })}{r.fonte === 'screenshot' ? '+' : ''}</span>
           <span className="spacer" />
           <span className="badge" style={{ fontSize: 14 }}>{f2(a.base.pct)}%</span>
         </div>
         <div className="meta" style={{ color: 'var(--muted)', marginTop: 6 }}>
-          {f1(a.base.punti)} punti{a.me.cls ? ` · ${a.posClasse}° di ${a.totClasse} in classe ${a.me.cls}` : ''}
+          {tr('{v0} punti', { v0: f1(a.base.punti) })}{a.me.cls ? ` · ${a.posClasse}° di ${a.totClasse} in classe ${a.me.cls}` : ''}
           {a.sopra ? ` · ${f1(a.sopra.punti - a.base.punti)} punti dal ${a.sopra.pos}°` : ''}
         </div>
       </section>
 
       {r.fonte === 'screenshot' && (
-        <p className="prose" style={{ margin: 0, fontSize: 13 }}>
-          Dagli screenshot di PractiScore: conosco i tiratori visibili nelle tabelle. Per avere tutti, scorri la tabella e carica anche gli screenshot successivi.
-        </p>
+        <p className="prose" style={{ margin: 0, fontSize: 13 }}>{tr('Dagli screenshot di PractiScore: conosco i tiratori visibili nelle tabelle. Per avere tutti, scorri la tabella e carica anche gli screenshot successivi.')}</p>
       )}
       {!r.conVerify && (
-        <div className="card avviso">Senza il Verify (Score Verification) non conosco A, C, D e miss: carica anche quel PDF per l’analisi degli errori.</div>
+        <div className="card avviso">{tr('Senza il Verify (Score Verification) non conosco A, C, D e miss: carica anche quel PDF per l’analisi degli errori.')}</div>
       )}
 
-      <Segmented<Vista> label="Sezione" value={vista} onChange={setVista}
+      <Segmented<Vista> label={tr('Sezione')} value={vista} onChange={setVista}
         options={[{ value: 'riepilogo', label: 'Riepilogo' }, { value: 'stage', label: 'Stage' }, { value: 'avversari', label: 'Avversari' }, { value: 'allenamento', label: 'Allena' }]} />
 
       {vista === 'riepilogo' && armi.length > 0 && (
         <div className="field" style={{ marginBottom: 0 }}>
-          <label htmlFor="ris-arma">Arma usata in questa gara</label>
+          <label htmlFor="ris-arma">{tr('Arma usata in questa gara')}</label>
           <select id="ris-arma" className="input" value={r.armaId ?? ''} onChange={(e) => db.risultati.update(r.id!, { armaId: e.target.value ? +e.target.value : null })}>
             <option value="">{`Automatica (${armaDiGara({ data: r.data, armaId: null }, armi)?.nome || 'nessuna'})`}</option>
             {armi.map((x) => <option key={x.id} value={x.id}>{x.nome || x.modello}</option>)}
@@ -134,7 +133,7 @@ export default function RisultatoDettaglio() {
       {vista === 'riepilogo' && <Riepilogo a={a} r={r} />}
       {vista === 'riepilogo' && <AltreDivisioni r={r} />}
       {vista === 'riepilogo' && (
-        <DiarioCollegato eventoId={r.eventoId} date={[addGiorni(r.data, -2), addGiorni(r.data, -1), r.data]} titolo="Testa e sensazioni"
+        <DiarioCollegato eventoId={r.eventoId} date={[addGiorni(r.data, -2), addGiorni(r.data, -1), r.data]} titolo={tr('Testa e sensazioni')}
           invito="Com’eri arrivato a questa gara? Sonno, concentrazione, cosa è andato bene: scrivilo, entra nelle statistiche." />
       )}
       {vista === 'stage' && <Stage a={a} r={r} libretto={libretto ?? null} />}
@@ -144,8 +143,8 @@ export default function RisultatoDettaglio() {
       <div className="row">
         <div className="spacer" />
         {conferma
-          ? <button className="btn danger" onClick={async () => { await db.risultati.delete(rid); navigate('/risultati') }}>Conferma eliminazione</button>
-          : <button className="btn ghost" onClick={() => setConferma(true)}><Trash2 size={16} /> Elimina</button>}
+          ? <button className="btn danger" onClick={async () => { await db.risultati.delete(rid); navigate('/risultati') }}>{tr('Conferma eliminazione')}</button>
+          : <button className="btn ghost" onClick={() => setConferma(true)}><Trash2 size={16} />{' '}{tr('Elimina')}</button>}
       </div>
     </div>
   )
@@ -157,23 +156,20 @@ function PunteggioReale({ r, pct }: { r: RisultatoGara; pct: number }) {
   const diff = x.indice - pct
   return (
     <section className="card">
-      <div className="card-title"><span>Punteggio reale</span><span className="badge" style={{ fontSize: 15, color: 'var(--accent)' }}>{f1(x.indice)}</span></div>
+      <div className="card-title"><span>{tr('Punteggio reale')}</span><span className="badge" style={{ fontSize: 15, color: 'var(--accent)' }}>{f1(x.indice)}</span></div>
       <p className="prose" style={{ margin: 0 }}>
-        {descriviCampo(x)}. Il vincitore ha fatto {Math.round(x.forza)} sulla stessa scala.
-        {Math.abs(diff) >= 3 && (diff < 0
-          ? <> Il tuo {f1(pct)}% è “gonfiato” da un campo {x.livello === 'basso' || x.livello === 'medio' ? 'non fortissimo' : 'favorevole'}: in termini assoluti la gara vale {f1(x.indice)}.</>
-          : <> Il tuo {f1(pct)}% sottostima la gara: davanti c’erano tiratori molto forti, in termini assoluti vale {f1(x.indice)}.</>)}
+        {tr('{v0}. Il vincitore ha fatto {v2} sulla stessa scala.', { v0: descriviCampo(x), v2: Math.round(x.forza) })}{Math.abs(diff) >= 3 && (diff < 0
+          ? <>{' '}{tr('Il tuo {v1}% è “gonfiato” da un campo', { v1: f1(pct) })}{' '}{x.livello === 'basso' || x.livello === 'medio' ? tr('non fortissimo') : tr('favorevole')}{tr(': in termini assoluti la gara vale {v1}.', { v1: f1(x.indice) })}</>
+          : <>{' '}{tr('Il tuo {v1}% sottostima la gara: davanti c’erano tiratori molto forti, in termini assoluti vale {v3}.', { v1: f1(pct), v3: f1(x.indice) })}</>)}
       </p>
       {(x.precisione !== null || x.velocita !== null) && (
         <div className="stats" style={{ marginTop: 10 }}>
-          <div className="stat"><div className="v">{f1(x.indice)}</div><div className="l">Reale</div></div>
-          {x.precisione !== null && <div className="stat"><div className="v">{f1(x.precisione)}</div><div className="l">Precisione</div></div>}
-          {x.velocita !== null && <div className="stat"><div className="v">{f1(x.velocita)}</div><div className="l">Velocità</div></div>}
+          <div className="stat"><div className="v">{f1(x.indice)}</div><div className="l">{tr('Reale')}</div></div>
+          {x.precisione !== null && <div className="stat"><div className="v">{f1(x.precisione)}</div><div className="l">{tr('Precisione')}</div></div>}
+          {x.velocita !== null && <div className="stat"><div className="v">{f1(x.velocita)}</div><div className="l">{tr('Velocità')}</div></div>}
         </div>
       )}
-      <p className="prose" style={{ fontSize: 12, margin: '8px 0 0' }}>
-        100 = un Grand Master in forma sugli stessi stage, stimato da tutti i tiratori presenti e dalla loro classe. Non dipende da chi ha vinto:
-        si confrontano gare diverse in modo onesto.{!x.affidabile && ' Pochi tiratori con classe nota: stima indicativa.'}
+      <p className="prose" style={{ fontSize: 12, margin: '8px 0 0' }}>{tr('100 = un Grand Master in forma sugli stessi stage, stimato da tutti i tiratori presenti e dalla loro classe. Non dipende da chi ha vinto: si confrontano gare diverse in modo onesto.')}{!x.affidabile && tr(' Pochi tiratori con classe nota: stima indicativa.')}
       </p>
     </section>
   )
@@ -184,18 +180,17 @@ function AltreDivisioni({ r }: { r: RisultatoGara }) {
   if (!aperto) {
     return (
       <button className="btn ghost" style={{ alignSelf: 'flex-start' }} onClick={() => setAperto(true)}>
-        <Shuffle size={16} /> E se fossi in un’altra divisione?
-      </button>
+        <Shuffle size={16} />{' '}{tr('E se fossi in un’altra divisione?')}</button>
     )
   }
   const lista = inAltreDivisioni(r)
   return (
     <section className="card">
-      <div className="card-title"><span>E se fossi in un’altra divisione?</span><button className="btn ghost" style={{ minHeight: 32, padding: '0 8px' }} onClick={() => setAperto(false)}>Chiudi</button></div>
+      <div className="card-title"><span>{tr('E se fossi in un’altra divisione?')}</span><button className="btn ghost" style={{ minHeight: 32, padding: '0 8px' }} onClick={() => setAperto(false)}>{tr('Chiudi')}</button></div>
       {!r.altre ? (
-        <p className="prose" style={{ margin: 0, fontSize: 13 }}>Ricarica i PDF dei risultati di questa gara: ora salvo anche le altre divisioni per questo confronto.</p>
+        <p className="prose" style={{ margin: 0, fontSize: 13 }}>{tr('Ricarica i PDF dei risultati di questa gara: ora salvo anche le altre divisioni per questo confronto.')}</p>
       ) : lista.length === 0 ? (
-        <p className="prose" style={{ margin: 0, fontSize: 13 }}>Nessun’altra divisione con gli stessi stage in questa gara.</p>
+        <p className="prose" style={{ margin: 0, fontSize: 13 }}>{tr('Nessun’altra divisione con gli stessi stage in questa gara.')}</p>
       ) : (
         <>
           <div className="list">
@@ -203,16 +198,13 @@ function AltreDivisioni({ r }: { r: RisultatoGara }) {
               <div key={x.divisione} className="item" style={{ padding: '10px 12px' }}>
                 <div style={{ flex: 1 }}>
                   <div className="title">{x.divisione}</div>
-                  <div className="meta">{x.pos}° su {x.tot}{r.concorrenti.find((c) => c.num === r.mioNum)?.cls ? ` · ${x.posClasse}° tra i ${x.totClasse} di classe ${r.concorrenti.find((c) => c.num === r.mioNum)!.cls}` : ''}{x.major ? ` · in major ${x.major.pos}° (${f1(x.major.pct)}%)` : ''}</div>
+                  <div className="meta">{tr('{pos}° su {tot}', { pos: x.pos, tot: x.tot })}{r.concorrenti.find((c) => c.num === r.mioNum)?.cls ? ` · ${x.posClasse}° tra i ${x.totClasse} di classe ${r.concorrenti.find((c) => c.num === r.mioNum)!.cls}` : ''}{x.major ? ` · in major ${x.major.pos}° (${f1(x.major.pct)}%)` : ''}</div>
                 </div>
                 <b>{f1(x.pct)}%</b>
               </div>
             ))}
           </div>
-          <p className="prose" style={{ fontSize: 12, margin: '10px 0 0' }}>
-            Con i tuoi hit factor stage per stage, inseriti nella classifica di quella divisione. È una sbirciata: con un’altra arma (ottica, capienza, major) i tuoi tempi cambierebbero.
-            Per le divisioni che ammettono il major ricalcolo anche i tuoi colpi con C da 4 e D da 2.
-          </p>
+          <p className="prose" style={{ fontSize: 12, margin: '10px 0 0' }}>{tr('Con i tuoi hit factor stage per stage, inseriti nella classifica di quella divisione. È una sbirciata: con un’altra arma (ottica, capienza, major) i tuoi tempi cambierebbero. Per le divisioni che ammettono il major ricalcolo anche i tuoi colpi con C da 4 e D da 2.')}</p>
         </>
       )}
     </section>
@@ -243,49 +235,47 @@ function Riepilogo({ a, r }: { a: Analisi; r: RisultatoGara }) {
   return (
     <>
       <section className="card">
-        <div className="card-title">E se…</div>
+        <div className="card-title">{tr('E se…')}</div>
         <div className="list">
-          <Scenario titolo="Senza miss e procedure" sotto="I miss diventano A, via le penalità" ris={a.scenari.senzaErrori} base={a.base} />
-          <Scenario titolo="Con la precisione dei primi 10" sotto={`Stessi tempi, punti al ${pc(a.top10.precisione)} del massimo`} ris={a.scenari.precisioneTop10} base={a.base} />
-          <Scenario titolo="Il 5% più veloce" sotto="Stessi punti, tempi ridotti del 5%" ris={a.scenari.veloce5} base={a.base} />
-          <Scenario titolo="Tutte A (limite teorico)" sotto="Stessi tempi, ogni colpo in A" ris={a.scenari.tutteA} base={a.base} />
+          <Scenario titolo={tr('Senza miss e procedure')} sotto="I miss diventano A, via le penalità" ris={a.scenari.senzaErrori} base={a.base} />
+          <Scenario titolo={tr('Con la precisione dei primi 10')} sotto={`Stessi tempi, punti al ${pc(a.top10.precisione)} del massimo`} ris={a.scenari.precisioneTop10} base={a.base} />
+          <Scenario titolo={tr('Il 5% più veloce')} sotto="Stessi punti, tempi ridotti del 5%" ris={a.scenari.veloce5} base={a.base} />
+          <Scenario titolo={tr('Tutte A (limite teorico)')} sotto="Stessi tempi, ogni colpo in A" ris={a.scenari.tutteA} base={a.base} />
         </div>
-        {a.scenari.senzaErrori && a.me.cls && <p className="prose" style={{ fontSize: 13, margin: '10px 0 0' }}>Senza errori saresti stato {a.scenari.senzaErrori.posClasse}° in classe {a.me.cls}.</p>}
+        {a.scenari.senzaErrori && a.me.cls && <p className="prose" style={{ fontSize: 13, margin: '10px 0 0' }}>{tr('Senza errori saresti stato {posClasse}° in classe {cls}.', { posClasse: a.scenari.senzaErrori.posClasse, cls: a.me.cls })}</p>}
       </section>
 
       {r.conVerify && (
         <section className="card">
-          <div className="card-title">Precisione e velocità</div>
+          <div className="card-title">{tr('Precisione e velocità')}</div>
           <div className="tabella-confronto">
-            <div /><div className="h">Tu</div><div className="h">Primi 10</div><div className="h">Classe {a.me.cls || '—'}</div>
-            <div className="l">Colpi in A</div><div className="v">{pc(a.mio.aPct)}</div><div>{pc(a.top10.aPct)}</div><div>{pc(a.mediaClasse.aPct)}</div>
-            <div className="l">Punti sul massimo</div><div className="v">{pc(a.mio.precisione)}</div><div>{pc(a.top10.precisione)}</div><div>{pc(a.mediaClasse.precisione)}</div>
-            <div className="l">Tempo totale</div><div className="v">{f1(a.mio.tempo)} s</div><div>{f1(a.top10.tempo)} s</div><div>{f1(a.mediaClasse.tempo)} s</div>
+            <div /><div className="h">{tr('Tu')}</div><div className="h">{tr('Primi 10')}</div><div className="h">{tr('Classe')}{' '}{a.me.cls || '—'}</div>
+            <div className="l">{tr('Colpi in A')}</div><div className="v">{pc(a.mio.aPct)}</div><div>{pc(a.top10.aPct)}</div><div>{pc(a.mediaClasse.aPct)}</div>
+            <div className="l">{tr('Punti sul massimo')}</div><div className="v">{pc(a.mio.precisione)}</div><div>{pc(a.top10.precisione)}</div><div>{pc(a.mediaClasse.precisione)}</div>
+            <div className="l">{tr('Tempo totale')}</div><div className="v">{f1(a.mio.tempo)} s</div><div>{f1(a.top10.tempo)} s</div><div>{f1(a.mediaClasse.tempo)} s</div>
           </div>
           <p style={{ margin: '12px 0 0' }}>
             {a.distacco.quotaPrecisione > 0.6
-              ? <>Il distacco da {a.distacco.rif ? nomeBreve(a.distacco.rif.nome) : 'chi ti precede'} ({a.distacco.rif?.pos}°) viene soprattutto dai <b>punti</b>{tempoVsTop < 0 ? <>: sei più veloce dei primi 10 di {f1(-tempoVsTop)} s in totale, ma lasci punti per strada.</> : '.'}</>
+              ? <>{tr('Il distacco da')}{' '}{a.distacco.rif ? nomeBreve(a.distacco.rif.nome) : tr('chi ti precede')}{' '}{tr('({pos}°) viene soprattutto dai', { pos: a.distacco.rif?.pos })}{' '}<b>{tr('punti')}</b>{tempoVsTop < 0 ? <>{tr(': sei più veloce dei primi 10 di')}{' '}{f1(-tempoVsTop)}{' '}{tr('s in totale, ma lasci punti per strada.')}</> : '.'}</>
               : a.distacco.quotaVelocita > 0.6
-                ? <>Il distacco da {a.distacco.rif ? nomeBreve(a.distacco.rif.nome) : 'chi ti precede'} viene soprattutto dal <b>tempo</b>: i punti sono già in linea.</>
-                : <>Il distacco da {a.distacco.rif ? nomeBreve(a.distacco.rif.nome) : 'chi ti precede'} si divide tra punti ({pc(a.distacco.quotaPrecisione)}) e tempo ({pc(a.distacco.quotaVelocita)}).</>}
+                ? <>{tr('Il distacco da')}{' '}{a.distacco.rif ? nomeBreve(a.distacco.rif.nome) : tr('chi ti precede')}{' '}{tr('viene soprattutto dal')}{' '}<b>{tr('tempo')}</b>{tr(': i punti sono già in linea.')}</>
+                : <>{tr('Il distacco da')}{' '}{a.distacco.rif ? nomeBreve(a.distacco.rif.nome) : tr('chi ti precede')}{' '}{tr('si divide tra punti ({v1}) e tempo ({v3}).', { v1: pc(a.distacco.quotaPrecisione), v3: pc(a.distacco.quotaVelocita) })}</>}
           </p>
         </section>
       )}
 
       {r.conVerify && (
         <section className="card">
-          <div className="card-title">Colpi</div>
+          <div className="card-title">{tr('Colpi')}</div>
           <div className="chips">
             <span className="badge zona-a">A {a.tot.A}</span>
             <span className="badge zona-c">C {a.tot.C}</span>
             <span className="badge zona-d">D {a.tot.D}</span>
-            <span className={`badge${a.tot.MI ? ' zona-m' : ''}`}>Miss {a.tot.MI}</span>
-            <span className="badge" style={{ color: a.tot.NS ? 'var(--fuoco)' : undefined }}>No-shoot {a.tot.NS}</span>
-            <span className="badge" style={{ color: a.tot.PE ? 'var(--fuoco)' : undefined }}>Procedure {a.tot.PE}</span>
+            <span className={`badge${a.tot.MI ? ' zona-m' : ''}`}>{tr('Miss {MI}', { MI: a.tot.MI })}</span>
+            <span className="badge" style={{ color: a.tot.NS ? 'var(--fuoco)' : undefined }}>{tr('No-shoot {NS}', { NS: a.tot.NS })}</span>
+            <span className="badge" style={{ color: a.tot.PE ? 'var(--fuoco)' : undefined }}>{tr('Procedure {PE}', { PE: a.tot.PE })}</span>
           </div>
-          <p className="prose" style={{ margin: '10px 0 0' }}>
-            Punti stage persi: {persiCD} tra C e D, {persiErr} per miss, no-shoot e procedure (un miss costa 15 punti: 5 non presi più 10 di penalità).
-          </p>
+          <p className="prose" style={{ margin: '10px 0 0' }}>{tr('Punti stage persi: {persiCD} tra C e D, {persiErr} per miss, no-shoot e procedure (un miss costa 15 punti: 5 non presi più 10 di penalità).', { persiCD, persiErr })}</p>
         </section>
       )}
     </>
@@ -307,17 +297,15 @@ function Stage({ a, r, libretto }: { a: Analisi; r: RisultatoGara; libretto: Lib
   return (
     <section className="card">
       <div className="card-title">
-        <span>Stage</span>
-        <Segmented<'numero' | 'costo'> label="Ordine" value={ordine} onChange={setOrdine} options={[{ value: 'costo', label: 'Dove hai perso' }, { value: 'numero', label: 'In ordine' }]} />
+        <span>{tr('Stage')}</span>
+        <Segmented<'numero' | 'costo'> label={tr('Ordine')} value={ordine} onChange={setOrdine} options={[{ value: 'costo', label: 'Dove hai perso' }, { value: 'numero', label: 'In ordine' }]} />
       </div>
-      {!libretto && <p className="prose" style={{ margin: '0 0 10px', fontSize: 13 }}>Carica la locandina della gara in Analisi gara per vedere anche metalli, no-shoot e attivazioni di ogni stage.</p>}
+      {!libretto && <p className="prose" style={{ margin: '0 0 10px', fontSize: 13 }}>{tr('Carica la locandina della gara in Analisi gara per vedere anche metalli, no-shoot e attivazioni di ogni stage.')}</p>}
       {ab && (
         <div className="card avviso" style={{ marginBottom: 10 }}>
-          <div style={{ flex: 1 }}>
-            I numeri dei risultati non seguono la locandina: ho abbinato gli stage da punti, no-shoot, metalli e tempi.
-            {ab.manuale ? ' Abbinamento verificato da te.' : ab.incerti.length ? ` ${ab.incerti.length} da verificare.` : ''}
+          <div style={{ flex: 1 }}>{tr('I numeri dei risultati non seguono la locandina: ho abbinato gli stage da punti, no-shoot, metalli e tempi.')}{ab.manuale ? tr(' Abbinamento verificato da te.') : ab.incerti.length ? ` ${ab.incerti.length} da verificare.` : ''}
           </div>
-          <button className="btn" style={{ minHeight: 36 }} onClick={() => setVerifica(true)}>Verifica</button>
+          <button className="btn" style={{ minHeight: 36 }} onClick={() => setVerifica(true)}>{tr('Verifica')}</button>
         </div>
       )}
       {verifica && ab && libretto && <VerificaAbbinamento r={r} libretto={libretto} onClose={() => setVerifica(false)} />}
@@ -328,18 +316,16 @@ function Stage({ a, r, libretto }: { a: Analisi; r: RisultatoGara; libretto: Lib
           return (
             <div key={x.n} className="item" style={{ display: 'block' }}>
               <div className="row">
-                <div className="title" style={{ flex: 1 }}>Stage {x.n} <span className="meta">· {x.corso} · {colpiStage(s) || x.colpi} colpi</span></div>
+                <div className="title" style={{ flex: 1 }}>{tr('Stage {n}', { n: x.n })} <span className="meta">· {x.corso} · {colpiStage(s) || x.colpi}{' '}{tr('colpi')}</span></div>
                 <b style={{ color: colore }}>{f1(s.pct)}%</b>
               </div>
               <div className="meta" style={{ marginTop: 2 }}>
-                {s.pos}° su {x.totale} · HF {f2(s.hf)} (primo {f2(x.hfMax)}) · {f2(s.tempo)} s (il vincitore {f2(x.tempoVincitore)} s)
-              </div>
+                {tr('{pos}° su {totale} · HF {v4} (primo {v6}) · {v8} s (il vincitore {v10} s)', { pos: s.pos, totale: x.totale, v4: f2(s.hf), v6: f2(x.hfMax), v8: f2(s.tempo), v10: f2(x.tempoVincitore) })}</div>
               {(() => {
                 const sr = reale?.stages.find((z) => z.n === x.n)
                 if (!sr) return null
                 return (
-                  <div className="meta" style={{ marginTop: 2 }}>
-                    Reale <b style={{ color: 'var(--text)' }}>{f1(sr.indice)}</b>
+                  <div className="meta" style={{ marginTop: 2 }}>{tr('Reale')}{' '}<b style={{ color: 'var(--text)' }}>{f1(sr.indice)}</b>
                     {sr.precisione !== null ? ` · precisione ${f1(sr.precisione)}` : ''}{sr.velocita !== null ? ` · velocità ${f1(sr.velocita)}` : ''}
                     {` · vincitore ${Math.round(sr.vincitore)}`}
                   </div>
@@ -352,8 +338,8 @@ function Stage({ a, r, libretto }: { a: Analisi; r: RisultatoGara; libretto: Lib
                 const p = (n: number | null) => (n == null ? null : n.toFixed(2).replace('.', ','))
                 return (
                   <Link to={`/video/run/${c.id}`} className="meta video-stage" style={{ marginTop: 4, display: 'block' }}>
-                    <Clapperboard size={13} style={{ verticalAlign: -2 }} /> <b style={{ color: 'var(--text)' }}>Dal video:</b>
-                    {' '}primo colpo {p(v.primo)}{v.split != null ? ` · split ${p(v.split)}` : ''}{v.transizione != null ? ` · transizioni ${p(v.transizione)}` : ''}
+                    <Clapperboard size={13} style={{ verticalAlign: -2 }} /> <b style={{ color: 'var(--text)' }}>{tr('Dal video:')}</b>
+                    {' '}{tr('primo colpo {v2}', { v2: p(v.primo) })}{v.split != null ? ` · split ${p(v.split)}` : ''}{v.transizione != null ? ` · transizioni ${p(v.transizione)}` : ''}
                     {v.ricariche.length ? ` · ricarica ${p(v.ricariche.reduce((a, b) => a + b, 0) / v.ricariche.length)}` : ''}
                     {v.movimenti.length ? ` · movimenti ${p(v.movimenti.reduce((a, b) => a + b, 0))} in tutto` : ''}
                   </Link>
@@ -366,9 +352,9 @@ function Stage({ a, r, libretto }: { a: Analisi; r: RisultatoGara; libretto: Lib
                 const met = metalli(st)
                 return (
                   <div className="meta" style={{ marginTop: 4 }}>
-                    <b style={{ color: 'var(--text)' }}>Locandina: stage {st.numero}</b>{ab!.incerti.includes(x.n) && !ab!.manuale ? <span style={{ color: 'var(--accent)' }}> (da verificare)</span> : ''}{' · '}
-                    {[met ? `${met} metalli` : '', st.bersagli.noShoot ? `${st.bersagli.noShoot} no-shoot` : '', st.flag.mobili ? 'attivazioni' : '', st.flag.manoDebole ? 'mano debole' : st.flag.manoForte ? 'mano forte' : ''].filter(Boolean).join(' · ') || 'solo carta'}
-                    {' · '}<Link to={`/analisi-gara/${libretto!.id}/stage/${st.numero}`}>studio dello stage</Link>
+                    <b style={{ color: 'var(--text)' }}>{tr('Locandina: stage {numero}', { numero: st.numero })}</b>{ab!.incerti.includes(x.n) && !ab!.manuale ? <span style={{ color: 'var(--accent)' }}>{' '}{tr('(da verificare)')}</span> : ''}{' · '}
+                    {[met ? `${met} metalli` : '', st.bersagli.noShoot ? `${st.bersagli.noShoot} no-shoot` : '', st.flag.mobili ? 'attivazioni' : '', st.flag.manoDebole ? 'mano debole' : st.flag.manoForte ? 'mano forte' : ''].filter(Boolean).join(' · ') || tr('solo carta')}
+                    {' · '}<Link to={`/analisi-gara/${libretto!.id}/stage/${st.numero}`}>{tr('studio dello stage')}</Link>
                   </div>
                 )
               })()}
@@ -377,23 +363,21 @@ function Stage({ a, r, libretto }: { a: Analisi; r: RisultatoGara; libretto: Lib
                 if (!cr || !x2?.suo) return null
                 return (
                   <div className="meta" style={{ marginTop: 4 }}>
-                    <Crosshair size={12} style={{ verticalAlign: -1 }} /> <b style={{ color: 'var(--text)' }}>{nomeBreve(cr.o.nome)}:</b> {statino(x2.suo)} · HF {f2(x2.suo.hf)}
-                    {x2.hfPct != null && <> → sei al <b style={{ color: x2.hfPct >= 100 ? 'var(--ok)' : 'var(--fuoco)' }}>{f1(x2.hfPct)}%</b></>}
+                    <Crosshair size={12} style={{ verticalAlign: -1 }} /> <b style={{ color: 'var(--text)' }}>{nomeBreve(cr.o.nome)}:</b> {tr('{v0} · HF {v2}', { v0: statino(x2.suo), v2: f2(x2.suo.hf) })}
+                    {x2.hfPct != null && <>{' '}{tr('→ sei al')}{' '}<b style={{ color: x2.hfPct >= 100 ? 'var(--ok)' : 'var(--fuoco)' }}>{f1(x2.hfPct)}%</b></>}
                   </div>
                 )
               })()}
               {s.A !== undefined && (
                 <div className="chips" style={{ marginTop: 6 }}>
                   <span className="badge">{s.A}A {s.C}C {s.D}D</span>
-                  {!!s.MI && <span className="badge" style={{ color: 'var(--fuoco)' }}>{s.MI} miss</span>}
-                  {!!s.NS && <span className="badge" style={{ color: 'var(--fuoco)' }}>{s.NS} no-shoot</span>}
-                  {!!s.PE && <span className="badge" style={{ color: 'var(--fuoco)' }}>{s.PE} procedur{s.PE === 1 ? 'a' : 'e'}</span>}
+                  {!!s.MI && <span className="badge" style={{ color: 'var(--fuoco)' }}>{tr('{MI} miss', { MI: s.MI })}</span>}
+                  {!!s.NS && <span className="badge" style={{ color: 'var(--fuoco)' }}>{tr('{NS} no-shoot', { NS: s.NS })}</span>}
+                  {!!s.PE && <span className="badge" style={{ color: 'var(--fuoco)' }}>{s.PE === 1 ? tr('1 procedura') : tr('{PE} procedure', { PE: s.PE })}</span>}
                 </div>
               )}
-              <div className="meta" style={{ marginTop: 6 }}>
-                Punti gara recuperabili: {x.guadagnoErrori > 0.05 ? <><b style={{ color: 'var(--text)' }}>+{f1(x.guadagnoErrori)}</b> senza errori · </> : ''}
-                {s.A !== undefined ? <>+{f1(x.guadagnoPrecisione)} con tutte A · </> : ''}+{f1(x.guadagnoTempo5)} con il 5% di tempo in meno
-              </div>
+              <div className="meta" style={{ marginTop: 6 }}>{tr('Punti gara recuperabili:')}{' '}{x.guadagnoErrori > 0.05 ? <><b style={{ color: 'var(--text)' }}>+{f1(x.guadagnoErrori)}</b>{' '}{tr('senza errori ·')}{' '}</> : ''}
+                {s.A !== undefined ? <>{tr('+{v1} con tutte A ·', { v1: f1(x.guadagnoPrecisione) })}{' '}</> : ''}{tr('+{v1} con il 5% di tempo in meno', { v1: f1(x.guadagnoTempo5) })}</div>
             </div>
           )
         })}
@@ -418,8 +402,8 @@ function VerificaAbbinamento({ r, libretto, onClose }: { r: RisultatoGara; libre
     onClose()
   }
   return (
-    <Sheet title="Abbina gli stage alla locandina" onClose={onClose}>
-      <p className="prose" style={{ marginTop: 0, fontSize: 13 }}>Per ogni stage della classifica scegli lo stage della locandina. Il disegno ti aiuta a riconoscerlo; si possono scambiare solo stage con gli stessi punti.</p>
+    <Sheet title={tr('Abbina gli stage alla locandina')} onClose={onClose}>
+      <p className="prose" style={{ marginTop: 0, fontSize: 13 }}>{tr('Per ogni stage della classifica scegli lo stage della locandina. Il disegno ti aiuta a riconoscerlo; si possono scambiare solo stage con gli stessi punti.')}</p>
       <div className="list">
         {nr.map((rn) => {
           const s = me.stages[rn]
@@ -429,11 +413,11 @@ function VerificaAbbinamento({ r, libretto, onClose }: { r: RisultatoGara; libre
             <div key={rn} className="item" style={{ display: 'block' }}>
               <div className="row">
                 <div style={{ flex: 1 }}>
-                  <div className="title">Classifica stage {rn} · {r.valoreStage[rn]} punti{ab.incerti.includes(rn) && !ab.manuale ? <span style={{ color: 'var(--accent)', fontWeight: 600 }}> · da verificare</span> : ''}</div>
-                  <div className="meta">Tu: {s ? `${f2(s.tempo)} s · ${s.A ?? '?'}A ${s.C ?? '?'}C${s.MI ? ` ${s.MI}M` : ''}` : '—'}</div>
+                  <div className="title">{tr('Classifica stage {rn} · {v3} punti', { rn, v3: r.valoreStage[rn] })}{ab.incerti.includes(rn) && !ab.manuale ? <span style={{ color: 'var(--accent)', fontWeight: 600 }}>{' '}{tr('· da verificare')}</span> : ''}</div>
+                  <div className="meta">{tr('Tu:')}{' '}{s ? `${f2(s.tempo)} s · ${s.A ?? '?'}A ${s.C ?? '?'}C${s.MI ? ` ${s.MI}M` : ''}` : '—'}</div>
                 </div>
                 <select className="select" style={{ width: 'auto' }} aria-label={`Stage della locandina per lo stage ${rn}`} value={mappa[rn]} onChange={(e) => scegli(rn, Number(e.target.value))}>
-                  {opzioni.map((z) => <option key={z.numero} value={z.numero}>Locandina {z.numero}</option>)}
+                  {opzioni.map((z) => <option key={z.numero} value={z.numero}>{tr('Locandina {numero}', { numero: z.numero })}</option>)}
                 </select>
               </div>
               {st && libretto.pdf && <div style={{ marginTop: 8 }}><StageDisegno analisiId={libretto.id} pdf={libretto.pdf} pagina={st.pagina} tagliaY={st.tabellaTopY} cimaY={st.disegnoTopY} alt={`Disegno dello stage ${st.numero} del libretto`} /></div>}
@@ -443,8 +427,8 @@ function VerificaAbbinamento({ r, libretto, onClose }: { r: RisultatoGara; libre
       </div>
       <div className="row" style={{ marginTop: 12 }}>
         <div className="spacer" />
-        <button className="btn" onClick={onClose}>Annulla</button>
-        <button className="btn primary" onClick={salva}>Conferma abbinamento</button>
+        <button className="btn" onClick={onClose}>{tr('Annulla')}</button>
+        <button className="btn primary" onClick={salva}>{tr('Conferma abbinamento')}</button>
       </div>
     </Sheet>
   )
@@ -468,19 +452,17 @@ function Avversari({ r }: { r: RisultatoGara }) {
   return (
     <>
       <section className="card form">
-        <div className="card-title" style={{ marginBottom: 0 }}>Avversari diretti</div>
-        <p className="prose" style={{ margin: 0, fontSize: 13 }}>
-          Ci sono i 3 sopra e i 3 sotto di te e gli avversari che segui (<Star size={12} style={{ verticalAlign: -1 }} />), che ritrovo da soli in ogni gara che importi. Scrivi un nome per aggiungerne altri.
-        </p>
-        <input className="input" list="elenco-tiratori" placeholder="Nome e cognome" aria-label="Cerca tiratore" value={cerca} onChange={(e) => setCerca(e.target.value)} />
+        <div className="card-title" style={{ marginBottom: 0 }}>{tr('Avversari diretti')}</div>
+        <p className="prose" style={{ margin: 0, fontSize: 13 }}>{tr('Ci sono i 3 sopra e i 3 sotto di te e gli avversari che segui (')}<Star size={12} style={{ verticalAlign: -1 }} />{tr('), che ritrovo da soli in ogni gara che importi. Scrivi un nome per aggiungerne altri.')}</p>
+        <input className="input" list="elenco-tiratori" placeholder={tr('Nome e cognome')} aria-label={tr('Cerca tiratore')} value={cerca} onChange={(e) => setCerca(e.target.value)} />
         <datalist id="elenco-tiratori">{candidati.map((c) => <option key={c.num} value={nomeLeggibile(c.nome)}>{c.pos}° {c.cls}</option>)}</datalist>
         {cerca.trim() && (trovato ? (
           <div className="row">
             <span style={{ flex: 1, fontSize: 14 }}>{trovato.pos}° {nomeLeggibile(trovato.nome)}{trovato.cls ? ` · ${trovato.cls}` : ''}</span>
-            <button className="btn" onClick={() => aggiungi(false)}><Plus size={16} /> Solo qui</button>
-            <button className="btn primary" onClick={() => aggiungi(true)}><Star size={16} /> Segui sempre</button>
+            <button className="btn" onClick={() => aggiungi(false)}><Plus size={16} />{' '}{tr('Solo qui')}</button>
+            <button className="btn primary" onClick={() => aggiungi(true)}><Star size={16} />{' '}{tr('Segui sempre')}</button>
           </div>
-        ) : <p className="prose" style={{ margin: 0, fontSize: 13 }}>Nessun tiratore con questo nome in {r.divisione}.</p>)}
+        ) : <p className="prose" style={{ margin: 0, fontSize: 13 }}>{tr('Nessun tiratore con questo nome in {divisione}.', { divisione: r.divisione })}</p>)}
       </section>
       {scelti.map((num) => {
         const c = confronto(r, num)
@@ -490,14 +472,14 @@ function Avversari({ r }: { r: RisultatoGara }) {
           <section key={num} className="card">
             <div className="card-title">
               <span>{numRivali.includes(num) && <Star size={14} color="var(--accent)" style={{ verticalAlign: -2, marginRight: 4 }} />}{c.o.pos}° {nomeBreve(c.o.nome)}{c.o.cls ? ` · ${c.o.cls}` : ''}</span>
-              <button className="btn ghost icon" aria-label="Togli avversario" onClick={async () => {
+              <button className="btn ghost icon" aria-label={tr('Togli avversario')} onClick={async () => {
                 if (numRivali.includes(num)) await setImp('rivali', rivali.filter((n) => trovaPerNome(r, n)?.num !== num))
                 await imposta(base.filter((x) => x !== num))
               }}><X size={16} /></button>
             </div>
             <p style={{ margin: '0 0 10px' }}>
-              {c.diff >= 0 ? <>Gli stai davanti di <b>{f1(c.diff)}</b> punti.</> : <>Ti sta davanti di <b>{f1(-c.diff)}</b> punti.</>}
-              {peggiori.length > 0 && <> Ti ha battuto soprattutto negli stage {peggiori.map((x) => x.n).join(' e ')}.</>}
+              {c.diff >= 0 ? <>{tr('Gli stai davanti di')}{' '}<b>{f1(c.diff)}</b> punti.</> : <>{tr('Ti sta davanti di')}{' '}<b>{f1(-c.diff)}</b> punti.</>}
+              {peggiori.length > 0 && <>{' '}{tr('Ti ha battuto soprattutto negli stage')}{' '}{peggiori.map((x) => x.n).join(' e ')}.</>}
             </p>
             <div className="barre-diff">
               {c.perStage.map((x) => (
@@ -528,7 +510,7 @@ function Allenamento({ a, r }: { a: Analisi; r: RisultatoGara }) {
   async function aggiungiASessione(drill: string[]) {
     const oggi = oggiKey()
     const s = (await db.eventi.where('data').aboveOrEqual(oggi).filter((e) => e.tipo === 'fuoco' && !e.completato).sortBy('data'))[0]
-    if (!s?.id) { toast('Nessuna sessione a fuoco in calendario: creala e riprova'); return }
+    if (!s?.id) { toast(tr('Nessuna sessione a fuoco in calendario: creala e riprova')); return }
     const lista = [...new Set([...(s.drill ?? []), ...drill.filter((d) => DRILLS.find((x) => x.id === d)?.modalita === 'fuoco')])]
     await db.eventi.update(s.id, { drill: lista })
     toast(`Drill aggiunti alla sessione del ${fmtMedio(s.data)}`)
@@ -536,34 +518,32 @@ function Allenamento({ a, r }: { a: Analisi; r: RisultatoGara }) {
 
   return (
     <>
-      {ind.length === 0 ? <div className="card">Gara pulita: nessuna priorità evidente. Continua con il piano.</div> : ind.map((x) => (
+      {ind.length === 0 ? <div className="card">{tr('Gara pulita: nessuna priorità evidente. Continua con il piano.')}</div> : ind.map((x) => (
         <section key={x.titolo} className="card">
           <div className="card-title">{x.titolo}</div>
           <p style={{ margin: '0 0 10px' }}>{x.perche}</p>
           <div className="chips">
             {x.drill.map((id) => {
               const d = DRILLS.find((z) => z.id === id)
-              return d ? <Link key={id} to={`/allenamento/${id}`} className={`badge ${d.modalita}`} style={{ padding: '6px 10px' }}>{d.nome}{d.modalita === 'bianco' ? ' · in bianco' : ''}</Link> : null
+              return d ? <Link key={id} to={`/allenamento/${id}`} className={`badge ${d.modalita}`} style={{ padding: '6px 10px' }}>{d.nome}{d.modalita === 'bianco' ? tr(' · in bianco') : ''}</Link> : null
             })}
           </div>
           <div className="row" style={{ marginTop: 12 }}>
-            <button className="btn" onClick={() => aggiungiASessione(x.drill)}><Dumbbell size={16} /> Aggiungi alla prossima sessione</button>
+            <button className="btn" onClick={() => aggiungiASessione(x.drill)}><Dumbbell size={16} />{' '}{tr('Aggiungi alla prossima sessione')}</button>
           </div>
         </section>
       ))}
 
       <section className="card form">
-        <div className="card-title" style={{ marginBottom: 0 }}><span><CalendarCheck size={18} style={{ verticalAlign: -3 }} /> Calendario</span></div>
-        <select className="select" aria-label="Gara del calendario" value={r.eventoId ?? ''} onChange={(e) => db.risultati.update(r.id!, { eventoId: e.target.value ? Number(e.target.value) : null })}>
-          <option value="">Non collegata a una gara del calendario</option>
+        <div className="card-title" style={{ marginBottom: 0 }}><span><CalendarCheck size={18} style={{ verticalAlign: -3 }} />{' '}{tr('Calendario')}</span></div>
+        <select className="select" aria-label={tr('Gara del calendario')} value={r.eventoId ?? ''} onChange={(e) => db.risultati.update(r.id!, { eventoId: e.target.value ? Number(e.target.value) : null })}>
+          <option value="">{tr('Non collegata a una gara del calendario')}</option>
           {gare.map((g) => <option key={g.id} value={g.id}>{fmtMedio(g.data)} · {g.titolo}</option>)}
         </select>
         {evento && !evento.completato && (
-          <button className="btn" style={{ alignSelf: 'flex-start' }} onClick={async () => { await db.eventi.update(evento.id!, { completato: true, colpiSparati: evento.colpiSparati ?? colpiStimati }); toast('Gara segnata come disputata') }}>
-            Segna disputata ({colpiStimati} colpi circa)
-          </button>
+          <button className="btn" style={{ alignSelf: 'flex-start' }} onClick={async () => { await db.eventi.update(evento.id!, { completato: true, colpiSparati: evento.colpiSparati ?? colpiStimati }); toast(tr('Gara segnata come disputata')) }}>{tr('Segna disputata ({colpiStimati} colpi circa)', { colpiStimati })}</button>
         )}
-        {evento?.completato && <p className="prose" style={{ margin: 0, fontSize: 13 }}>Gara segnata come disputata: i colpi contano per munizioni e arma.</p>}
+        {evento?.completato && <p className="prose" style={{ margin: 0, fontSize: 13 }}>{tr('Gara segnata come disputata: i colpi contano per munizioni e arma.')}</p>}
       </section>
     </>
   )
@@ -587,13 +567,13 @@ function Riferimento({ r }: { r: RisultatoGara }) {
     const trovato = cerca.trim() ? altri.find((c) => nomeLeggibile(c.nome).toLowerCase() === cerca.trim().toLowerCase()) ?? trovaPerNome({ ...r, concorrenti: altri }, cerca) : undefined
     return (
       <section className="card form">
-        <div className="card-title" style={{ marginBottom: 0 }}><span><Crosshair size={18} style={{ verticalAlign: -3 }} /> Il tuo riferimento</span></div>
+        <div className="card-title" style={{ marginBottom: 0 }}><span><Crosshair size={18} style={{ verticalAlign: -3 }} />{' '}{tr('Il tuo riferimento')}</span></div>
         <p className="prose" style={{ margin: 0, fontSize: 13 }}>
-          {nome ? `${nome} non era in questa gara (${r.divisione}).` : 'Scegli un tiratore costante da usare come metro: ti confronto con lui stage per stage, in ogni gara.'}
-          {nome ? ' Puoi sceglierne un altro.' : ''}
+          {nome ? `${nome} non era in questa gara (${r.divisione}).` : tr('Scegli un tiratore costante da usare come metro: ti confronto con lui stage per stage, in ogni gara.')}
+          {nome ? tr(' Puoi sceglierne un altro.') : ''}
         </p>
         <div className="row">
-          <input className="input" style={{ flex: 1 }} list="rif-tiratori" placeholder="Nome e cognome" aria-label="Tiratore di riferimento" value={cerca} onChange={(e) => setCerca(e.target.value)} />
+          <input className="input" style={{ flex: 1 }} list="rif-tiratori" placeholder={tr('Nome e cognome')} aria-label={tr('Tiratore di riferimento')} value={cerca} onChange={(e) => setCerca(e.target.value)} />
           <datalist id="rif-tiratori">{altri.map((c) => <option key={c.num} value={nomeLeggibile(c.nome)}>{c.pos}° {c.cls}</option>)}</datalist>
           <button className="btn primary" disabled={!trovato} onClick={async () => {
             if (!trovato) return
@@ -601,7 +581,7 @@ function Riferimento({ r }: { r: RisultatoGara }) {
             await setImp('rivali', [...new Set([...rivali, n])])
             await setImp('riferimento', n)
             setCerca('')
-          }}><Crosshair size={16} /> Usa</button>
+          }}><Crosshair size={16} />{' '}{tr('Usa')}</button>
         </div>
       </section>
     )
@@ -613,49 +593,48 @@ function Riferimento({ r }: { r: RisultatoGara }) {
   return (
     <section className="card">
       <div className="card-title">
-        <span><Crosshair size={18} style={{ verticalAlign: -3 }} /> Contro {nb}</span>
+        <span><Crosshair size={18} style={{ verticalAlign: -3 }} />{' '}{tr('Contro {nb}', { nb })}</span>
         <span className="badge" style={{ fontSize: 15, color: c.indice >= 100 ? 'var(--ok)' : 'var(--accent)' }}>{f1(c.indice)}%</span>
       </div>
       <p className="prose" style={{ margin: 0 }}>
-        {c.diff >= 0 ? <>Gli stai davanti di <b>{f1(c.diff)}</b> punti gara</> : <>Ti sta davanti di <b>{f1(-c.diff)}</b> punti gara</>}
-        {c.completo ? <>: sei {c.dTempo <= 0 ? <><b>{f2(-c.dTempo)} s più veloce</b></> : <><b>{f2(c.dTempo)} s più lento</b></>} in totale
-          e hai fatto <b>{c.dPts >= 0 ? `${c.dPts} punti in più` : `${-c.dPts} punti in meno`}</b>.</> : '.'}
-        {c.mio && c.suo && <> Colpi in A: {pc(c.mio.aPct)} contro {pc(c.suo.aPct)}; miss e no-shoot: {c.mio.mancati} contro {c.suo.mancati}.</>}
+        {c.diff >= 0 ? <>{tr('Gli stai davanti di')}{' '}<b>{f1(c.diff)}</b>{' '}{tr('punti gara')}</> : <>{tr('Ti sta davanti di')}{' '}<b>{f1(-c.diff)}</b>{' '}{tr('punti gara')}</>}
+        {c.completo ? <>{tr(': sei')}{' '}{c.dTempo <= 0 ? <><b>{f2(-c.dTempo)}{' '}{tr('s più veloce')}</b></> : <><b>{tr('{v0} s più lento', { v0: f2(c.dTempo) })}</b></>}{' '}{tr('in totale e hai fatto')}{' '}<b>{c.dPts >= 0 ? `${c.dPts} punti in più` : `${-c.dPts} punti in meno`}</b>.</> : '.'}
+        {c.mio && c.suo && <>{' '}{tr('Colpi in A: {v1} contro {v3}; miss e no-shoot: {mancati} contro {mancati2}.', { v1: pc(c.mio.aPct), v3: pc(c.suo.aPct), mancati: c.mio.mancati, mancati2: c.suo.mancati })}</>}
       </p>
       {c.conSuoiPunti && c.conSuoiTempi && (
         <div className="list" style={{ marginTop: 10 }}>
           <div className="item" style={{ display: 'block' }}>
-            <div className="title">Con i suoi punti e i tuoi tempi</div>
-            <div className="meta">{f1(c.conSuoiPunti.punti)} punti · {c.conSuoiPunti.pos}° ({gPunti >= 0 ? '+' : ''}{f1(gPunti)})</div>
+            <div className="title">{tr('Con i suoi punti e i tuoi tempi')}</div>
+            <div className="meta">{tr('{v0} punti · {pos}° (', { v0: f1(c.conSuoiPunti.punti), pos: c.conSuoiPunti.pos })}{gPunti >= 0 ? '+' : ''}{f1(gPunti)})</div>
           </div>
           <div className="item" style={{ display: 'block' }}>
-            <div className="title">Con i suoi tempi e i tuoi punti</div>
-            <div className="meta">{f1(c.conSuoiTempi.punti)} punti · {c.conSuoiTempi.pos}° ({gTempi >= 0 ? '+' : ''}{f1(gTempi)})</div>
+            <div className="title">{tr('Con i suoi tempi e i tuoi punti')}</div>
+            <div className="meta">{tr('{v0} punti · {pos}° (', { v0: f1(c.conSuoiTempi.punti), pos: c.conSuoiTempi.pos })}{gTempi >= 0 ? '+' : ''}{f1(gTempi)})</div>
           </div>
         </div>
       )}
       {c.conSuoiPunti && c.conSuoiTempi && (gPunti > 1 || gTempi > 1) && (
         <p className="prose" style={{ margin: '10px 0 0' }}>
           {gPunti >= gTempi
-            ? <>Da lui ti separa soprattutto la <b>precisione</b>: il tempo ce l’hai già.</>
-            : <>Da lui ti separa soprattutto la <b>velocità</b>: i punti sono già in linea.</>}
+            ? <>{tr('Da lui ti separa soprattutto la')}{' '}<b>{tr('precisione')}</b>{tr(': il tempo ce l’hai già.')}</>
+            : <>{tr('Da lui ti separa soprattutto la')}{' '}<b>{tr('velocità')}</b>{tr(': i punti sono già in linea.')}</>}
         </p>
       )}
-      <div className="card-title" style={{ marginTop: 14, marginBottom: 6, fontSize: 14 }}>Verify stage per stage</div>
+      <div className="card-title" style={{ marginTop: 14, marginBottom: 6, fontSize: 14 }}>{tr('Verify stage per stage')}</div>
       <div className="list">
         {c.stages.map((x) => (
           <div key={x.n} className="item" style={{ display: 'block' }}>
             <div className="row">
-              <div className="title" style={{ flex: 1 }}>Stage {x.n}</div>
+              <div className="title" style={{ flex: 1 }}>{tr('Stage {n}', { n: x.n })}</div>
               {x.hfPct != null && <b style={{ color: x.hfPct >= 100 ? 'var(--ok)' : 'var(--fuoco)' }}>{f1(x.hfPct)}%</b>}
               <span className="meta" style={{ marginLeft: 8 }}>{x.dStage >= 0 ? '+' : ''}{f1(x.dStage)}</span>
             </div>
-            <div className="meta">Tu: {x.mio ? statino(x.mio) : '—'}</div>
-            <div className="meta">{nb.split(' ')[0]}: {x.suo ? statino(x.suo) : 'non visibile'}</div>
+            <div className="meta">{tr('Tu:')}{' '}{x.mio ? statino(x.mio) : '—'}</div>
+            <div className="meta">{nb.split(' ')[0]}: {x.suo ? statino(x.suo) : tr('non visibile')}</div>
           </div>
         ))}
       </div>
-      <p className="prose" style={{ margin: '8px 0 0', fontSize: 12.5 }}>La percentuale è il tuo hit factor sul suo; a destra i punti gara guadagnati o persi nello stage.</p>
+      <p className="prose" style={{ margin: '8px 0 0', fontSize: 12.5 }}>{tr('La percentuale è il tuo hit factor sul suo; a destra i punti gara guadagnati o persi nello stage.')}</p>
     </section>
   )
 }

@@ -6,6 +6,7 @@ import { colpi as contaColpi, corso, isBersaglio, isPosizione, vede } from '../s
 import { db, nowIso } from '../db/db'
 import type { DrillPersonale } from '../db/types'
 import { numOrNull, Segmented, Sheet, useToast } from './ui'
+import { t as tr } from '../i18n/i18n'
 
 export default function DrillForm({ drill, onClose }: { drill?: DrillPersonale; onClose: () => void }) {
   const toast = useToast()
@@ -34,55 +35,55 @@ export default function DrillForm({ drill, onClose }: { drill?: DrillPersonale; 
   async function elimina() {
     if (!d.id) return
     await db.drillPersonali.delete(d.id)
-    toast('Drill eliminato')
+    toast(tr('Drill eliminato'))
     onClose()
   }
 
   return (
-    <Sheet title={drill ? 'Modifica drill' : 'Nuovo drill'} onClose={onClose}>
+    <Sheet title={drill ? tr('Modifica drill') : tr('Nuovo drill')} onClose={onClose}>
       <form className="form" onSubmit={salva}>
         <div className="field">
-          <label htmlFor="dr-nome">Nome</label>
+          <label htmlFor="dr-nome">{tr('Nome')}</label>
           <input id="dr-nome" className="input" value={d.nome} onChange={(e) => set('nome', e.target.value)} required />
         </div>
         <div className="fields-2">
-          <Segmented label="Modalità" value={d.modalita} onChange={(v) => set('modalita', v)}
+          <Segmented label={tr('Modalità')} value={d.modalita} onChange={(v) => set('modalita', v)}
             options={[{ value: 'fuoco', label: 'A fuoco' }, { value: 'bianco', label: 'In bianco' }]} />
-          <select className="select" aria-label="Categoria" value={d.categoria} onChange={(e) => set('categoria', e.target.value)}>
+          <select className="select" aria-label={tr('Categoria')} value={d.categoria} onChange={(e) => set('categoria', e.target.value)}>
             {CATEGORIE_DRILL.map((c) => <option key={c}>{c}</option>)}
           </select>
         </div>
         <div className="field">
-          <label htmlFor="dr-desc">Descrizione</label>
+          <label htmlFor="dr-desc">{tr('Descrizione')}</label>
           <textarea id="dr-desc" className="textarea" style={{ minHeight: 90 }} value={d.descrizione} onChange={(e) => set('descrizione', e.target.value)} />
         </div>
         <div className="fields-3">
           <div className="field">
-            <label htmlFor="dr-dist">Distanza</label>
+            <label htmlFor="dr-dist">{tr('Distanza')}</label>
             <input id="dr-dist" className="input" value={d.distanza} onChange={(e) => set('distanza', e.target.value)} placeholder="7 m" />
           </div>
           <div className="field">
-            <label htmlFor="dr-colpi">{d.modalita === 'bianco' ? 'Azioni' : 'Colpi'}</label>
+            <label htmlFor="dr-colpi">{d.modalita === 'bianco' ? tr('Azioni') : tr('Colpi')}</label>
             <input id="dr-colpi" className="input" inputMode="numeric" value={d.colpi} onChange={(e) => set('colpi', Number(e.target.value) || 0)} />
           </div>
           <div className="field">
-            <label htmlFor="dr-ob">Obiettivo (s)</label>
+            <label htmlFor="dr-ob">{tr('Obiettivo (s)')}</label>
             <input id="dr-ob" className="input" inputMode="decimal" value={obTxt} onChange={(e) => setObTxt(e.target.value)} />
           </div>
         </div>
         <div className="field">
-          <label htmlFor="dr-bers">Bersagli</label>
-          <input id="dr-bers" className="input" value={d.bersagli} onChange={(e) => set('bersagli', e.target.value)} placeholder="3 IPSC + 2 mini popper" />
+          <label htmlFor="dr-bers">{tr('Bersagli')}</label>
+          <input id="dr-bers" className="input" value={d.bersagli} onChange={(e) => set('bersagli', e.target.value)} placeholder={tr('3 IPSC + 2 mini popper')} />
         </div>
         <div className="field">
-          <label htmlFor="dr-part">Partenza</label>
+          <label htmlFor="dr-part">{tr('Partenza')}</label>
           <input id="dr-part" className="input" value={d.partenza} onChange={(e) => set('partenza', e.target.value)} />
         </div>
         <details className="guida" open={!drill?.stage}>
-          <summary>Disegno e spiegazione</summary>
+          <summary>{tr('Disegno e spiegazione')}</summary>
           <div className="form" style={{ marginTop: 10 }}>
             {drill?.stage
-              ? <p className="prose" style={{ margin: 0 }}>Il disegno viene dallo studio dello stage {drill.stage.numero}.</p>
+              ? <p className="prose" style={{ margin: 0 }}>{tr('Il disegno viene dallo studio dello stage {numero}.', { numero: drill.stage.numero })}</p>
               : (() => {
                 const sc = d.schema ?? { elementi: [] }
                 const pos = selEl !== null && sc.elementi[selEl] && isPosizione(sc.elementi[selEl]) ? sc.elementi[selEl] : null
@@ -99,36 +100,35 @@ export default function DrillForm({ drill, onClose }: { drill?: DrillPersonale; 
                           })}
                         </g>
                       )} />
-                    <button type="button" className="btn ghost" style={{ alignSelf: 'flex-start', minHeight: 34 }} onClick={() => setAnteprima3d(!anteprima3d)}>{anteprima3d ? 'Chiudi il 3D' : 'Anteprima 3D'}</button>
-                    {anteprima3d && <Suspense fallback={<p className="prose">Carico la vista 3D…</p>}><Drill3D schema={sc} altezza={300} /></Suspense>}
+                    <button type="button" className="btn ghost" style={{ alignSelf: 'flex-start', minHeight: 34 }} onClick={() => setAnteprima3d(!anteprima3d)}>{anteprima3d ? tr('Chiudi il 3D') : tr('Anteprima 3D')}</button>
+                    {anteprima3d && <Suspense fallback={<p className="prose">{tr('Carico la vista 3D…')}</p>}><Drill3D schema={sc} altezza={300} /></Suspense>}
                     <p className="prose" style={{ margin: 0, fontSize: 12 }}>
-                      {n} colpi · {corso(n).tipo}{corso(n).oltre ? ' (oltre i 32 di un long course)' : ''}. Con Sposta tocca un box o il tiratore: in verde i bersagli visibili, in rosso quelli coperti da pareti e barili.
-                      {n !== d.colpi && d.modalita === 'fuoco' && <> <button type="button" className="btn ghost" style={{ minHeight: 28, padding: '0 8px' }} onClick={() => set('colpi', n)}>Usa {n} colpi</button></>}
+                      {tr('{n} colpi · {tipo}', { n, tipo: corso(n).tipo })}{corso(n).oltre ? tr(' (oltre i 32 di un long course)') : ''}{tr('. Con Sposta tocca un box o il tiratore: in verde i bersagli visibili, in rosso quelli coperti da pareti e barili.')}{n !== d.colpi && d.modalita === 'fuoco' && <> <button type="button" className="btn ghost" style={{ minHeight: 28, padding: '0 8px' }} onClick={() => set('colpi', n)}>{tr('Usa {n} colpi', { n })}</button></>}
                     </p>
                   </>
                 )
               })()}
             <div className="field">
-              <label htmlFor="dr-all">Allestimento</label>
-              <input id="dr-all" className="input" value={d.allestimento ?? ''} onChange={(e) => set('allestimento', e.target.value)} placeholder="Cosa preparare: bersagli, distanze, tavolo…" />
+              <label htmlFor="dr-all">{tr('Allestimento')}</label>
+              <input id="dr-all" className="input" value={d.allestimento ?? ''} onChange={(e) => set('allestimento', e.target.value)} placeholder={tr('Cosa preparare: bersagli, distanze, tavolo…')} />
             </div>
             <div className="field">
-              <label htmlFor="dr-passi">Esecuzione, un passo per riga</label>
+              <label htmlFor="dr-passi">{tr('Esecuzione, un passo per riga')}</label>
               <textarea id="dr-passi" className="textarea" style={{ minHeight: 90 }} value={passiTxt} onChange={(e) => setPassiTxt(e.target.value)} placeholder={'Mani in resa\nAl beep due colpi su T1\n…'} />
             </div>
             <div className="field">
-              <label htmlFor="dr-att">Attenzione a, uno per riga</label>
+              <label htmlFor="dr-att">{tr('Attenzione a, uno per riga')}</label>
               <textarea id="dr-att" className="textarea" value={attTxt} onChange={(e) => setAttTxt(e.target.value)} />
             </div>
           </div>
         </details>
         <div className="row">
           {drill && (conferma
-            ? <button type="button" className="btn danger" onClick={elimina}>Conferma eliminazione</button>
-            : <button type="button" className="btn ghost" onClick={() => setConferma(true)}>Elimina</button>)}
+            ? <button type="button" className="btn danger" onClick={elimina}>{tr('Conferma eliminazione')}</button>
+            : <button type="button" className="btn ghost" onClick={() => setConferma(true)}>{tr('Elimina')}</button>)}
           <div className="spacer" />
-          <button type="button" className="btn" onClick={onClose}>Annulla</button>
-          <button type="submit" className="btn primary" disabled={!d.nome.trim()}>Salva</button>
+          <button type="button" className="btn" onClick={onClose}>{tr('Annulla')}</button>
+          <button type="submit" className="btn primary" disabled={!d.nome.trim()}>{tr('Salva')}</button>
         </div>
       </form>
     </Sheet>

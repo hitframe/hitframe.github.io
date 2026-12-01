@@ -6,6 +6,7 @@ import { db, nowIso } from '../db/db'
 import type { VoceDiario } from '../db/types'
 import { fmtMedio, fromKey, oggiKey, toKey } from '../lib/date'
 import { numOrNull, Rating, Sheet, useToast } from './ui'
+import { t as tr } from '../i18n/i18n'
 
 export const TAG_SUGGERITI = ['Fuoco', 'In bianco', 'Gara', 'Tecnica', 'Movimento', 'Mentale', 'Attrezzatura']
 
@@ -56,22 +57,22 @@ export default function DiarioForm({
   async function elimina() {
     if (!v.id) return
     await db.diario.delete(v.id)
-    toast('Voce eliminata')
+    toast(tr('Voce eliminata'))
     onClose()
   }
 
   return (
-    <Sheet title={voce ? 'Modifica voce' : 'Nuova voce'} onClose={onClose}>
+    <Sheet title={voce ? tr('Modifica voce') : tr('Nuova voce')} onClose={onClose}>
       <form className="form" onSubmit={salva}>
         <div className="fields-2">
           <div className="field">
-            <label htmlFor="d-data">Data</label>
+            <label htmlFor="d-data">{tr('Data')}</label>
             <input id="d-data" type="date" className="input" value={v.data} onChange={(e) => set('data', e.target.value)} required />
           </div>
           <div className="field">
-            <label htmlFor="d-evento">Collegata a</label>
+            <label htmlFor="d-evento">{tr('Collegata a')}</label>
             <select id="d-evento" className="select" value={v.eventoId ?? ''} onChange={(e) => set('eventoId', e.target.value ? Number(e.target.value) : null)}>
-              <option value="">Nessun evento</option>
+              <option value="">{tr('Nessun evento')}</option>
               {vicini.map((ev) => (
                 <option key={ev.id} value={ev.id}>{fmtMedio(ev.data)} · {ev.titolo}</option>
               ))}
@@ -80,29 +81,29 @@ export default function DiarioForm({
         </div>
 
         <div className="field">
-          <label htmlFor="d-titolo">Titolo</label>
-          <input id="d-titolo" className="input" value={v.titolo} onChange={(e) => set('titolo', e.target.value)} placeholder="Es. Lavoro su transizioni e ingressi" />
+          <label htmlFor="d-titolo">{tr('Titolo')}</label>
+          <input id="d-titolo" className="input" value={v.titolo} onChange={(e) => set('titolo', e.target.value)} placeholder={tr('Es. Lavoro su transizioni e ingressi')} />
         </div>
 
         <div className="field">
-          <label htmlFor="d-testo">Cosa è andato bene, cosa migliorare</label>
+          <label htmlFor="d-testo">{tr('Cosa è andato bene, cosa migliorare')}</label>
           <textarea id="d-testo" className="textarea" value={v.testo} onChange={(e) => set('testo', e.target.value)}
             placeholder={'Drill fatti, tempi, sensazioni, errori ricorrenti…'} />
         </div>
 
         <div className="fields-3">
-          <Rating label="Umore" value={v.umore} onChange={(n) => set('umore', n)} />
-          <Rating label="Energia" value={v.energia} onChange={(n) => set('energia', n)} />
-          <Rating label="Concentrazione" value={v.concentrazione} onChange={(n) => set('concentrazione', n)} />
+          <Rating label={tr('Umore')} value={v.umore} onChange={(n) => set('umore', n)} />
+          <Rating label={tr('Energia')} value={v.energia} onChange={(n) => set('energia', n)} />
+          <Rating label={tr('Concentrazione')} value={v.concentrazione} onChange={(n) => set('concentrazione', n)} />
         </div>
 
         <div className="fields-2">
           <div className="field">
-            <label htmlFor="d-sonno">Ore di sonno</label>
+            <label htmlFor="d-sonno">{tr('Ore di sonno')}</label>
             <input id="d-sonno" inputMode="decimal" className="input" value={v.sonnoOre ?? ''} onChange={(e) => set('sonnoOre', numOrNull(e.target.value))} />
           </div>
           <div className="field">
-            <label htmlFor="d-video">Link video</label>
+            <label htmlFor="d-video">{tr('Link video')}</label>
             <input id="d-video" type="url" className="input" value={v.videoUrl} onChange={(e) => set('videoUrl', e.target.value)} placeholder="https://…" />
           </div>
         </div>
@@ -110,7 +111,7 @@ export default function DiarioForm({
         <RunDelGiorno data={v.data} eventoId={v.eventoId} />
 
         <div className="field">
-          <span className="label">Tag</span>
+          <span className="label">{tr('Tag')}</span>
           <div className="chips">
             {TAG_SUGGERITI.map((t) => (
               <button type="button" key={t} className="btn" style={{ minHeight: 36, padding: '0 12px', ...(v.tag.includes(t) ? { background: 'var(--accent-fill)', borderColor: 'var(--accent-fill)', color: 'var(--accent-ink)' } : {}) }}
@@ -123,13 +124,13 @@ export default function DiarioForm({
 
         <div className="row">
           {voce && (confermaElimina ? (
-            <button type="button" className="btn danger" onClick={elimina}>Conferma eliminazione</button>
+            <button type="button" className="btn danger" onClick={elimina}>{tr('Conferma eliminazione')}</button>
           ) : (
-            <button type="button" className="btn ghost" onClick={() => setConfermaElimina(true)}>Elimina</button>
+            <button type="button" className="btn ghost" onClick={() => setConfermaElimina(true)}>{tr('Elimina')}</button>
           ))}
           <div className="spacer" />
-          <button type="button" className="btn" onClick={onClose}>Annulla</button>
-          <button type="submit" className="btn primary" disabled={!valido}>Salva</button>
+          <button type="button" className="btn" onClick={onClose}>{tr('Annulla')}</button>
+          <button type="submit" className="btn primary" disabled={!valido}>{tr('Salva')}</button>
         </div>
       </form>
     </Sheet>

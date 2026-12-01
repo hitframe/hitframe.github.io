@@ -7,6 +7,7 @@ import { Empty, PageHeader } from '../components/ui'
 import { db } from '../db/db'
 import type { VoceDiario } from '../db/types'
 import { capitalize, fmt, quando } from '../lib/date'
+import { t as tr } from '../i18n/i18n'
 
 export default function Diario() {
   const runGiorno = useRunPerGiorno()
@@ -40,21 +41,21 @@ export default function Diario() {
   return (
     <div className="page">
       <PageHeader
-        title="Diario"
-        sub="Sessioni, sensazioni e lezioni imparate"
-        actions={<button className="btn primary" onClick={() => setForm({})}><PenLine size={18} /> Scrivi</button>}
+        title={tr('Diario')}
+        sub={tr('Sessioni, sensazioni e lezioni imparate')}
+        actions={<button className="btn primary" onClick={() => setForm({})}><PenLine size={18} />{' '}{tr('Scrivi')}</button>}
       />
 
       {voci.length > 0 && (
         <div className="form" style={{ gap: 10 }}>
           <div className="field" style={{ position: 'relative' }}>
-            <label htmlFor="cerca" className="sr-only">Cerca nel diario</label>
+            <label htmlFor="cerca" className="sr-only">{tr('Cerca nel diario')}</label>
             <Search size={18} style={{ position: 'absolute', left: 12, top: 13, color: 'var(--faint)' }} aria-hidden="true" />
-            <input id="cerca" className="input" style={{ paddingLeft: 38 }} placeholder="Cerca nel diario" value={cerca} onChange={(e) => setCerca(e.target.value)} />
+            <input id="cerca" className="input" style={{ paddingLeft: 38 }} placeholder={tr('Cerca nel diario')} value={cerca} onChange={(e) => setCerca(e.target.value)} />
           </div>
           {tuttiTag.length > 0 && (
             <div className="chips">
-              <button className="btn" style={{ minHeight: 34, padding: '0 12px' }} aria-pressed={tag === null} onClick={() => setTag(null)}>Tutte</button>
+              <button className="btn" style={{ minHeight: 34, padding: '0 12px' }} aria-pressed={tag === null} onClick={() => setTag(null)}>{tr('Tutte')}</button>
               {tuttiTag.map((t) => (
                 <button key={t} className="btn" style={{ minHeight: 34, padding: '0 12px', ...(tag === t ? { borderColor: 'var(--accent)', color: 'var(--text)' } : {}) }}
                   aria-pressed={tag === t} onClick={() => setTag(tag === t ? null : t)}>{t}</button>
@@ -69,7 +70,7 @@ export default function Diario() {
           <Empty
             icon={<BookOpen size={36} color="var(--faint)" />}
             text="Il diario è vuoto. Scrivi dopo ogni sessione: cosa ha funzionato, cosa no, come ti sentivi."
-            action={<button className="btn primary" onClick={() => setForm({})}><PenLine size={18} /> Prima voce</button>}
+            action={<button className="btn primary" onClick={() => setForm({})}><PenLine size={18} />{' '}{tr('Prima voce')}</button>}
           />
         </div>
       ) : filtrate.length === 0 ? (
@@ -97,9 +98,9 @@ export default function Diario() {
                       </div>
                     )}
                     <div className="chips" style={{ marginTop: 8 }}>
-                      <span className="badge">Umore {v.umore}/5</span>
-                      <span className="badge">Focus {v.concentrazione}/5</span>
-                      {runGiorno.get(v.data) ? <span className="badge"><Clapperboard size={12} style={{ verticalAlign: -1 }} /> {runGiorno.get(v.data)} run dal video</span> : null}
+                      <span className="badge">{tr('Umore {umore}/5', { umore: v.umore })}</span>
+                      <span className="badge">{tr('Focus {concentrazione}/5', { concentrazione: v.concentrazione })}</span>
+                      {runGiorno.get(v.data) ? <span className="badge"><Clapperboard size={12} style={{ verticalAlign: -1 }} /> {tr('{v0} run dal video', { v0: runGiorno.get(v.data) })}</span> : null}
                       {v.tag.map((t) => <span key={t} className="badge">{t}</span>)}
                     </div>
                   </div>

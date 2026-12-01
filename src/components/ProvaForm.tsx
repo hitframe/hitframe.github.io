@@ -7,6 +7,7 @@ import { db, normalizzaProfilo, nowIso } from '../db/db'
 import type { Prova, TempiPersonali } from '../db/types'
 import { oggiKey } from '../lib/date'
 import { numOrNull, Segmented, Sheet, useToast } from './ui'
+import { t as tr } from '../i18n/i18n'
 
 const NOMI_TEMPI: Partial<Record<keyof TempiPersonali, string>> = {
   estrazione: 'Estrazione', split: 'Split', transizioneVicina: 'Transizione vicina', transizioneLontana: 'Transizione lontana',
@@ -85,7 +86,7 @@ export default function ProvaForm({
     }
     const id = (await db.prove.add(prova)) as number
     onSalvata?.(id)
-    toast('Prova salvata')
+    toast(tr('Prova salvata'))
     // tempi tecnici: media delle ultime 5 prove con colpi registrati
     const sugg: [keyof TempiPersonali, number, number][] = []
     if (drill && colpi.length && profilo) {
@@ -110,7 +111,7 @@ export default function ProvaForm({
     const tempi = { ...profilo.tempi }
     for (const [k, , nuovo] of salvata.suggeriti) tempi[k] = Math.round(nuovo * 100) / 100
     await db.profilo.put({ ...profilo, tempi, aggiornato: nowIso() })
-    toast('Tempi del profilo aggiornati')
+    toast(tr('Tempi del profilo aggiornati'))
     onClose()
   }
 
@@ -118,9 +119,9 @@ export default function ProvaForm({
 
   if (salvata) {
     return (
-      <Sheet title="Aggiorna i tuoi tempi" onClose={onClose}>
+      <Sheet title={tr('Aggiorna i tuoi tempi')} onClose={onClose}>
         <div className="form">
-          <p className="prose" style={{ margin: 0 }}>Dalla media delle ultime prove di questo drill:</p>
+          <p className="prose" style={{ margin: 0 }}>{tr('Dalla media delle ultime prove di questo drill:')}</p>
           <div className="list">
             {salvata.suggeriti.map(([k, vecchio, nuovo]) => (
               <div key={k} className="item" style={{ cursor: 'default' }}>
@@ -132,8 +133,8 @@ export default function ProvaForm({
           </div>
           <div className="row">
             <div className="spacer" />
-            <button className="btn" onClick={onClose}>Lascia così</button>
-            <button className="btn primary" onClick={aggiornaProfilo}>Aggiorna profilo</button>
+            <button className="btn" onClick={onClose}>{tr('Lascia così')}</button>
+            <button className="btn primary" onClick={aggiornaProfilo}>{tr('Aggiorna profilo')}</button>
           </div>
         </div>
       </Sheet>
@@ -141,13 +142,13 @@ export default function ProvaForm({
   }
 
   return (
-    <Sheet title="Registra prova" onClose={onClose}>
+    <Sheet title={tr('Registra prova')} onClose={onClose}>
       <form className="form" onSubmit={salva}>
         <div className="field">
-          <label htmlFor="pr-drill">Drill</label>
+          <label htmlFor="pr-drill">{tr('Drill')}</label>
           <select id="pr-drill" className="select" value={did} onChange={(e) => cambiaDrill(e.target.value)}>
             {(['fuoco', 'bianco'] as const).map((m) => (
-              <optgroup key={m} label={m === 'fuoco' ? 'A fuoco' : 'In bianco'}>
+              <optgroup key={m} label={m === 'fuoco' ? tr('A fuoco') : tr('In bianco')}>
                 {elenco.filter((d) => d.modalita === m).map((d: Drill) => <option key={d.id} value={d.id}>{d.nome}</option>)}
               </optgroup>
             ))}
@@ -156,18 +157,18 @@ export default function ProvaForm({
 
         <div className="fields-2">
           <div className="field">
-            <label htmlFor="pr-tempo">{mod === 'bianco' ? 'Par (s)' : 'Tempo (s)'}</label>
+            <label htmlFor="pr-tempo">{mod === 'bianco' ? tr('Par (s)') : tr('Tempo (s)')}</label>
             <input id="pr-tempo" className="input" inputMode="decimal" value={tempoTxt} onChange={(e) => setTempoTxt(e.target.value)} required={mod === 'fuoco'} />
           </div>
           {mod === 'fuoco' ? (
             <div className="field">
-              <span className="label">Fattore</span>
-              <Segmented label="Fattore di potenza" value={isMajor ? 'major' : 'minor'} onChange={(v) => setMajor(v === 'major')}
+              <span className="label">{tr('Fattore')}</span>
+              <Segmented label={tr('Fattore di potenza')} value={isMajor ? 'major' : 'minor'} onChange={(v) => setMajor(v === 'major')}
                 options={[{ value: 'minor', label: 'Minor' }, { value: 'major', label: 'Major' }]} />
             </div>
           ) : (
             <div className="field">
-              <label htmlFor="pr-rip">Ripetizioni</label>
+              <label htmlFor="pr-rip">{tr('Ripetizioni')}</label>
               <input id="pr-rip" className="input" inputMode="numeric" value={ripetizioni} onChange={(e) => setRipetizioni(Math.max(1, Number(e.target.value) || 1))} />
             </div>
           )}
@@ -179,40 +180,40 @@ export default function ProvaForm({
               <Stepper label="A" value={zone.A} onChange={(n) => setZone({ ...zone, A: n })} />
               <Stepper label="C" value={zone.C} onChange={(n) => setZone({ ...zone, C: n })} />
               <Stepper label="D" value={zone.D} onChange={(n) => setZone({ ...zone, D: n })} />
-              <Stepper label="Miss" value={zone.M} onChange={(n) => setZone({ ...zone, M: n })} />
-              <Stepper label="No-shoot" value={zone.NS} onChange={(n) => setZone({ ...zone, NS: n })} />
+              <Stepper label={tr('Miss')} value={zone.M} onChange={(n) => setZone({ ...zone, M: n })} />
+              <Stepper label={tr('No-shoot')} value={zone.NS} onChange={(n) => setZone({ ...zone, NS: n })} />
             </div>
             <div className="row">
               <span className="meta" style={{ color: 'var(--muted)', fontSize: 13 }}>
-                {totColpi} colpi a bersaglio{drill && totColpi !== drill.colpi ? ` (il drill ne prevede ${drill.colpi})` : ''}{colpi.length ? ` · ${colpi.length} rilevati dal timer` : ''}
+                {tr('{totColpi} colpi a bersaglio', { totColpi })}{drill && totColpi !== drill.colpi ? ` (il drill ne prevede ${drill.colpi})` : ''}{colpi.length ? ` · ${colpi.length} rilevati dal timer` : ''}
               </span>
               <div className="spacer" />
-              <span className="hf-big">HF {fmt2(hf)}</span>
+              <span className="hf-big">{tr('HF {v1}', { v1: fmt2(hf) })}</span>
             </div>
           </>
         ) : (
-          <Stepper label="Pulite entro il par" value={pulite} onChange={(n) => setPulite(Math.min(ripetizioni, n))} />
+          <Stepper label={tr('Pulite entro il par')} value={pulite} onChange={(n) => setPulite(Math.min(ripetizioni, n))} />
         )}
 
         {eventiOggi.length > 0 && (
           <div className="field">
-            <label htmlFor="pr-ev">Sessione</label>
+            <label htmlFor="pr-ev">{tr('Sessione')}</label>
             <select id="pr-ev" className="select" value={eventoId ?? ''} onChange={(e) => setEventoId(e.target.value ? Number(e.target.value) : null)}>
-              <option value="">Nessuna</option>
+              <option value="">{tr('Nessuna')}</option>
               {eventiOggi.map((ev) => <option key={ev.id} value={ev.id}>{ev.titolo}</option>)}
             </select>
           </div>
         )}
 
         <div className="field">
-          <label htmlFor="pr-note">Note</label>
-          <input id="pr-note" className="input" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Sensazioni, errori, distanza diversa…" />
+          <label htmlFor="pr-note">{tr('Note')}</label>
+          <input id="pr-note" className="input" value={note} onChange={(e) => setNote(e.target.value)} placeholder={tr('Sensazioni, errori, distanza diversa…')} />
         </div>
 
         <div className="row">
           <div className="spacer" />
-          <button type="button" className="btn" onClick={onClose}>Annulla</button>
-          <button type="submit" className="btn primary" disabled={mod === 'fuoco' && !t}>Salva prova</button>
+          <button type="button" className="btn" onClick={onClose}>{tr('Annulla')}</button>
+          <button type="submit" className="btn primary" disabled={mod === 'fuoco' && !t}>{tr('Salva prova')}</button>
         </div>
       </form>
     </Sheet>

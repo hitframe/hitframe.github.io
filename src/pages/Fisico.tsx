@@ -11,6 +11,7 @@ import {
   type Allenamento, type Attrezzo, type Momento, type Obiettivo,
 } from '../fisico/dati'
 import { oggiKey } from '../lib/date'
+import { t as tr } from '../i18n/i18n'
 
 const K_ATTREZZI = 'hf-fisico-attrezzi'
 const nomeDi = (id: string) => (id === 'estrazione' ? ESTRAZIONE.nome : esercizio(id)?.nome ?? id)
@@ -57,19 +58,19 @@ function Elenco() {
 
   return (
     <div className="page">
-      <PageHeader title="Fisico" sub={fatti.length ? `Questa settimana: ${fatti.length} ${fatti.length === 1 ? 'allenamento' : 'allenamenti'}, ${minuti} minuti` : 'Allenamento fisico per il tiro dinamico, a casa o al poligono'}
-        actions={<Link to="/fisico/esercizi" className="btn ghost"><Dumbbell size={18} /> Esercizi</Link>} />
+      <PageHeader title={tr('Fisico')} sub={fatti.length ? `Questa settimana: ${fatti.length} ${fatti.length === 1 ? 'allenamento' : 'allenamenti'}, ${minuti} minuti` : tr('Allenamento fisico per il tiro dinamico, a casa o al poligono')}
+        actions={<Link to="/fisico/esercizi" className="btn ghost"><Dumbbell size={18} />{' '}{tr('Esercizi')}</Link>} />
 
       <SpazioPartner posto="fisico" zona="alto" />
 
       {vicinaGara && gara && (
         <div className="card avviso">
-          <div><b>{giorniGara === 0 ? 'Oggi c’è' : giorniGara === 1 ? 'Domani c’è' : `Tra ${giorniGara} giorni c’è`} {gara.titolo}.</b> Solo allenamenti leggeri: gambe fresche e spalle sciolte. Te li metto in cima.</div>
+          <div><b>{giorniGara === 0 ? tr('Oggi c’è') : giorniGara === 1 ? tr('Domani c’è') : `Tra ${giorniGara} giorni c’è`} {gara.titolo}.</b>{' '}{tr('Solo allenamenti leggeri: gambe fresche e spalle sciolte. Te li metto in cima.')}</div>
         </div>
       )}
 
       <section className="card fisico-tiro">
-        <div className="card-title" style={{ color: 'var(--accent)' }}>Per il tiro</div>
+        <div className="card-title" style={{ color: 'var(--accent)' }}>{tr('Per il tiro')}</div>
         {ALLENAMENTI.filter((a) => a.id === 'riscaldamento' || a.conTiro).map((a) => (
           <Link key={a.id} to={`/fisico/${a.id}`} className="fisico-riga">
             <div><div className="t">{a.nome}</div><div className="s">{a.descrizione.split('.')[0]} · {durataMin(a)}'</div></div>
@@ -80,17 +81,17 @@ function Elenco() {
 
       <section className="card form">
         <div className="field">
-          <span className="label">Quanto tempo hai</span>
+          <span className="label">{tr('Quanto tempo hai')}</span>
           <div className="chips">
             {[null, 10, 20, 30].map((m) => (
               <button key={String(m)} type="button" className={`chip${tempo === m ? ' on' : ''}`} aria-pressed={tempo === m} onClick={() => setTempo(m)}>
-                {m == null ? 'Tutti' : m === 30 ? '30\'+' : `fino a ${m}'`}
+                {m == null ? tr('Tutti') : m === 30 ? '30\'+' : `fino a ${m}'`}
               </button>
             ))}
           </div>
         </div>
         <div className="field">
-          <span className="label">Cosa hai a disposizione</span>
+          <span className="label">{tr('Cosa hai a disposizione')}</span>
           <div className="chips">
             {(Object.keys(ATTREZZI) as Attrezzo[]).filter((a) => a !== 'nessuno').map((a) => (
               <button key={a} type="button" className={`chip${attrezzi.includes(a) ? ' on' : ''}`} aria-pressed={attrezzi.includes(a)} onClick={() => toggleAttrezzo(a)}>{ATTREZZI[a]}</button>
@@ -98,9 +99,9 @@ function Elenco() {
           </div>
         </div>
         <div className="field">
-          <span className="label">Su cosa vuoi lavorare</span>
+          <span className="label">{tr('Su cosa vuoi lavorare')}</span>
           <div className="chips">
-            <button type="button" className={`chip${!obiettivo ? ' on' : ''}`} aria-pressed={!obiettivo} onClick={() => setObiettivo(null)}>Tutto</button>
+            <button type="button" className={`chip${!obiettivo ? ' on' : ''}`} aria-pressed={!obiettivo} onClick={() => setObiettivo(null)}>{tr('Tutto')}</button>
             {(Object.keys(OBIETTIVI) as Obiettivo[]).map((o) => (
               <button key={o} type="button" className={`chip${obiettivo === o ? ' on' : ''}`} aria-pressed={obiettivo === o} onClick={() => setObiettivo(obiettivo === o ? null : o)}>{OBIETTIVI[o].nome}</button>
             ))}
@@ -112,7 +113,7 @@ function Elenco() {
       <SpazioPartner posto="fisico" />
 
       <div className="fisico-lista">
-        {lista.length === 0 && <div className="card"><p className="prose" style={{ margin: 0 }}>Nessun allenamento con questi filtri. Prova ad allargare il tempo o ad aggiungere un attrezzo.</p></div>}
+        {lista.length === 0 && <div className="card"><p className="prose" style={{ margin: 0 }}>{tr('Nessun allenamento con questi filtri. Prova ad allargare il tempo o ad aggiungere un attrezzo.')}</p></div>}
         {lista.map((a) => <SchedaAllenamento key={a.id} a={a} />)}
       </div>
     </div>
@@ -126,7 +127,7 @@ function SchedaAllenamento({ a }: { a: Allenamento }) {
       <div className="fisico-formato">{FORMATI[a.formato]}</div>
       <div style={{ flex: 1, minWidth: 0 }}>
         <div className="t">{a.nome}</div>
-        <div className="s">{OBIETTIVI[a.obiettivo].perche} · {durataMin(a)}'{att.length ? ` · ${att.map((x) => ATTREZZI[x].toLowerCase()).join(', ')}` : ' · senza attrezzi'}{a.leggero ? ' · leggero' : ''}</div>
+        <div className="s">{OBIETTIVI[a.obiettivo].perche} · {durataMin(a)}'{att.length ? ` · ${att.map((x) => ATTREZZI[x].toLowerCase()).join(', ')}` : tr(' · senza attrezzi')}{a.leggero ? tr(' · leggero') : ''}</div>
       </div>
       <ChevronRight size={18} color="var(--faint)" aria-hidden="true" />
     </Link>
@@ -137,23 +138,23 @@ function Dettaglio() {
   const { id } = useParams()
   const a = ALLENAMENTI.find((x) => x.id === id)
   const [vedi, setVedi] = useState<string | null>(null)
-  if (!a) return <div className="page"><Link to="/fisico" className="btn ghost"><ArrowLeft size={18} /> Fisico</Link><div className="card">Allenamento non trovato.</div></div>
+  if (!a) return <div className="page"><Link to="/fisico" className="btn ghost"><ArrowLeft size={18} />{' '}{tr('Fisico')}</Link><div className="card">{tr('Allenamento non trovato.')}</div></div>
   const passi = a.blocchi.flatMap((b, bi) => b.passi.map((p) => ({ ...p, bi, giri: b.giri })))
   return (
     <div className="page">
-      <Link to="/fisico" className="btn ghost" style={{ alignSelf: 'flex-start', marginLeft: -8 }}><ArrowLeft size={18} /> Fisico</Link>
+      <Link to="/fisico" className="btn ghost" style={{ alignSelf: 'flex-start', marginLeft: -8 }}><ArrowLeft size={18} />{' '}{tr('Fisico')}</Link>
       <PageHeader title={a.nome} sub={`${FORMATI[a.formato]} · ${durataMin(a)} minuti · ${OBIETTIVI[a.obiettivo].nome.toLowerCase()}`} />
       <p className="prose" style={{ margin: 0 }}>{a.descrizione}</p>
-      <Link to={`/fisico/via/${a.id}`} className="btn primary btn-grande"><Play size={20} /> Inizia</Link>
+      <Link to={`/fisico/via/${a.id}`} className="btn primary btn-grande"><Play size={20} />{' '}{tr('Inizia')}</Link>
       {a.blocchi.map((b, bi) => (
         <section key={bi} className="card">
-          <div className="card-title"><span>{a.blocchi.length > 1 ? `Blocco ${bi + 1}` : 'Esercizi'}</span>{b.giri > 1 ? <span className="meta" style={{ fontFamily: 'Inter', textTransform: 'none', fontWeight: 500 }}>{b.giri} giri</span> : null}</div>
+          <div className="card-title"><span>{a.blocchi.length > 1 ? `Blocco ${bi + 1}` : tr('Esercizi')}</span>{b.giri > 1 ? <span className="meta" style={{ fontFamily: 'Inter', textTransform: 'none', fontWeight: 500 }}>{tr('{giri} giri', { giri: b.giri })}</span> : null}</div>
           <div className="list">
             {passi.filter((p) => p.bi === bi).map((p, k) => (
               <button key={k} type="button" className="item fisico-passo" onClick={() => setVedi(vedi === `${bi}-${k}` ? null : `${bi}-${k}`)} aria-expanded={vedi === `${bi}-${k}`}>
                 <div style={{ flex: 1, textAlign: 'left' }}>
                   <div className="title">{nomeDi(p.es)}</div>
-                  <div className="meta">{p.lavoro} s{p.recupero ? ` · recupero ${p.recupero} s` : ''}{esercizio(p.es)?.perLato ? ' · metà per lato' : ''}</div>
+                  <div className="meta">{p.lavoro} s{p.recupero ? ` · recupero ${p.recupero} s` : ''}{esercizio(p.es)?.perLato ? tr(' · metà per lato') : ''}</div>
                   {vedi === `${bi}-${k}` && (
                     <div className="fisico-anteprima">
                       <FiguraEsercizio id={p.es} size={150} />
@@ -174,8 +175,8 @@ function Libreria() {
   const [aperto, setAperto] = useState<string | null>(null)
   return (
     <div className="page">
-      <Link to="/fisico" className="btn ghost" style={{ alignSelf: 'flex-start', marginLeft: -8 }}><ArrowLeft size={18} /> Fisico</Link>
-      <PageHeader title="Esercizi" sub={`${ESERCIZI.length} esercizi scelti per il tiro dinamico`} />
+      <Link to="/fisico" className="btn ghost" style={{ alignSelf: 'flex-start', marginLeft: -8 }}><ArrowLeft size={18} />{' '}{tr('Fisico')}</Link>
+      <PageHeader title={tr('Esercizi')} sub={`${ESERCIZI.length} esercizi scelti per il tiro dinamico`} />
       {(Object.keys(OBIETTIVI) as Obiettivo[]).map((o) => (
         <section key={o} className="card">
           <div className="card-title"><span>{OBIETTIVI[o].nome}</span></div>
@@ -185,7 +186,7 @@ function Libreria() {
               <button key={e.id} type="button" className="item fisico-passo" onClick={() => setAperto(aperto === e.id ? null : e.id)} aria-expanded={aperto === e.id}>
                 <div style={{ flex: 1, textAlign: 'left' }}>
                   <div className="title">{e.nome}</div>
-                  <div className="meta">{e.attrezzo === 'nessuno' ? 'Senza attrezzi' : ATTREZZI[e.attrezzo]}{e.perLato ? ' · per lato' : ''}</div>
+                  <div className="meta">{e.attrezzo === 'nessuno' ? tr('Senza attrezzi') : ATTREZZI[e.attrezzo]}{e.perLato ? tr(' · per lato') : ''}</div>
                   {aperto === e.id && <div className="fisico-anteprima"><FiguraEsercizio id={e.id} size={150} /><p className="prose" style={{ margin: 0, fontSize: 14 }}>{e.cue}</p></div>}
                 </div>
               </button>
@@ -329,11 +330,11 @@ function Lettore() {
       data: oggiKey(), ora: `${String(ora.getHours()).padStart(2, '0')}:${String(ora.getMinutes()).padStart(2, '0')}`,
       allenamentoId: a.id, titolo: a.nome, durataSec: Math.round((Date.now() - inizio.current) / 1000), fatica, completo: true, creato: ora.toISOString(),
     })
-    toast('Allenamento salvato')
+    toast(tr('Allenamento salvato'))
     nav('/fisico')
   }
 
-  if (!a || !m) return <div className="page"><Link to="/fisico" className="btn ghost"><ArrowLeft size={18} /> Fisico</Link></div>
+  if (!a || !m) return <div className="page"><Link to="/fisico" className="btn ghost"><ArrowLeft size={18} />{' '}{tr('Fisico')}</Link></div>
   const totale = durataSec(a)
   const passato = seq.slice(0, i).reduce((s, x) => s + x.durata, 0) + (m.durata - resto)
   const frazione = m.durata ? Math.max(0, Math.min(1, resto / m.durata)) : 0
@@ -344,21 +345,21 @@ function Lettore() {
   return (
     <div className="lettore">
       <div className="lettore-alto">
-        <button className="btn icon lettore-tondo" aria-label="Chiudi l'allenamento" onClick={() => nav(`/fisico/${a.id}`)}><X size={20} /></button>
+        <button className="btn icon lettore-tondo" aria-label={tr('Chiudi l\'allenamento')} onClick={() => nav(`/fisico/${a.id}`)}><X size={20} /></button>
         <div style={{ textAlign: 'center', minWidth: 0 }}>
           <div style={{ fontWeight: 600, fontSize: 14 }}>{a.nome}</div>
-          <div className="meta">{FORMATI[a.formato]}{m.blocchi > 1 ? ` · blocco ${m.blocco} di ${m.blocchi}` : ''} · {mmss(totale - passato)} alla fine</div>
+          <div className="meta">{FORMATI[a.formato]}{m.blocchi > 1 ? ` · blocco ${m.blocco} di ${m.blocchi}` : ''}{' '}{tr('· {v1} alla fine', { v1: mmss(totale - passato) })}</div>
         </div>
-        <button className="btn icon lettore-tondo" aria-label={audio ? 'Disattiva voce e beep' : 'Attiva voce e beep'} aria-pressed={audio} onClick={() => setAudio(!audio)}>{audio ? <Volume2 size={20} /> : <VolumeX size={20} />}</button>
+        <button className="btn icon lettore-tondo" aria-label={audio ? tr('Disattiva voce e beep') : tr('Attiva voce e beep')} aria-pressed={audio} onClick={() => setAudio(!audio)}>{audio ? <Volume2 size={20} /> : <VolumeX size={20} />}</button>
       </div>
 
       {stato === 'fine' ? (
         <div className="lettore-fine">
           <Check size={44} color="var(--accent)" />
-          <h1 className="lettore-nome">Fatto</h1>
+          <h1 className="lettore-nome">{tr('Fatto')}</h1>
           <p className="prose" style={{ margin: 0 }}>{a.nome} · {mmss((Date.now() - inizio.current) / 1000)}</p>
           <div className="field" style={{ width: '100%' }}>
-            <span className="label">Com’è andata?</span>
+            <span className="label">{tr('Com’è andata?')}</span>
             <div className="chips">
               {['Facile', 'Giusto', 'Impegnativo', 'Duro', 'Durissimo'].map((x, k) => (
                 <button key={x} type="button" className={`chip${fatica === k + 1 ? ' on' : ''}`} aria-pressed={fatica === k + 1} onClick={() => setFatica(k + 1)}>{x}</button>
@@ -366,13 +367,13 @@ function Lettore() {
             </div>
           </div>
           <SpazioPartner posto="fine-allenamento" />
-          <button className="btn primary btn-grande" style={{ width: '100%' }} onClick={salva}><Check size={20} /> Salva e chiudi</button>
+          <button className="btn primary btn-grande" style={{ width: '100%' }} onClick={salva}><Check size={20} />{' '}{tr('Salva e chiudi')}</button>
         </div>
       ) : (
         <>
           <div className={`lettore-figura${tiro === 'beep' ? ' via' : ''}`}>
             <FiguraEsercizio id={mostra} size={200} attiva={stato === 'via' && m.tipo === 'lavoro'} />
-            <div className="lettore-etichetta">{m.tipo === 'lavoro' ? (tiro === 'attesa' ? 'Pronto…' : tiro === 'beep' ? 'VIA!' : 'In corso') : m.tipo === 'recupero' ? 'Prossimo' : 'Si parte con'}</div>
+            <div className="lettore-etichetta">{m.tipo === 'lavoro' ? (tiro === 'attesa' ? tr('Pronto…') : tiro === 'beep' ? tr('VIA!') : tr('In corso')) : m.tipo === 'recupero' ? tr('Prossimo') : tr('Si parte con')}</div>
           </div>
           <div>
             <h1 className="lettore-nome">{nomeDi(mostra)}</h1>
@@ -390,20 +391,20 @@ function Lettore() {
               </div>
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 }}>
-              <div className="meta">Giro <b style={{ color: 'var(--text)' }}>{m.giro}</b> di {m.giri}</div>
+              <div className="meta">{tr('Giro')}{' '}<b style={{ color: 'var(--text)' }}>{m.giro}</b>{' '}{tr('di {giri}', { giri: m.giri })}</div>
               <div className="lettore-giri" aria-hidden="true">{Array.from({ length: m.giri }, (_, k) => <span key={k} className={k < m.giro ? 'on' : ''} />)}</div>
-              {prossimo && m.tipo === 'lavoro' && <div className="meta">Dopo: <b style={{ color: 'var(--text)' }}>{nomeDi(prossimo.es)}</b></div>}
+              {prossimo && m.tipo === 'lavoro' && <div className="meta">{tr('Dopo:')}{' '}<b style={{ color: 'var(--text)' }}>{nomeDi(prossimo.es)}</b></div>}
             </div>
           </div>
           <div style={{ flex: 1 }} />
           <div className="lettore-comandi">
-            <button className="btn lettore-lato" aria-label="Indietro" onClick={() => vai(i - 1)} disabled={i === 0}><SkipBack size={22} /></button>
+            <button className="btn lettore-lato" aria-label={tr('Indietro')} onClick={() => vai(i - 1)} disabled={i === 0}><SkipBack size={22} /></button>
             {stato === 'pronto'
-              ? <button className="btn primary lettore-centro" onClick={avvia}><Play size={20} /> Inizia</button>
+              ? <button className="btn primary lettore-centro" onClick={avvia}><Play size={20} />{' '}{tr('Inizia')}</button>
               : stato === 'via'
-                ? <button className="btn primary lettore-centro" onClick={() => setStato('pausa')}><Pause size={20} /> Pausa</button>
-                : <button className="btn primary lettore-centro" onClick={() => setStato('via')}><Play size={20} /> Riprendi</button>}
-            <button className="btn lettore-lato" aria-label="Avanti" onClick={() => vai(i + 1)} disabled={i >= seq.length - 1}><SkipForward size={22} /></button>
+                ? <button className="btn primary lettore-centro" onClick={() => setStato('pausa')}><Pause size={20} />{' '}{tr('Pausa')}</button>
+                : <button className="btn primary lettore-centro" onClick={() => setStato('via')}><Play size={20} />{' '}{tr('Riprendi')}</button>}
+            <button className="btn lettore-lato" aria-label={tr('Avanti')} onClick={() => vai(i + 1)} disabled={i >= seq.length - 1}><SkipForward size={22} /></button>
           </div>
         </>
       )}

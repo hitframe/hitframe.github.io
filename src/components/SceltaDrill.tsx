@@ -5,6 +5,7 @@ import { idPersonale, tuttiDrill } from '../allenamento/servizi'
 import { db } from '../db/db'
 import { usePreferiti } from '../lib/preferiti'
 import { Segmented, Sheet } from './ui'
+import { t } from '../i18n/i18n'
 
 type Filtro = 'tutti' | 'preferiti' | 'miei'
 
@@ -32,16 +33,16 @@ export default function SceltaDrill({ scelti, modalita, onConferma, onClose }: {
   const commuta = (id: string) => setSel((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]))
 
   return (
-    <Sheet title="Drill e stage della sessione" onClose={onClose}>
+    <Sheet title={t('Drill e stage della sessione')} onClose={onClose}>
       <div className="form">
         <div className="row" style={{ flexWrap: 'nowrap' }}>
           <Search size={18} color="var(--muted)" />
-          <input className="input" style={{ flex: 1 }} value={cerca} onChange={(e) => setCerca(e.target.value)} placeholder="Cerca per nome" aria-label="Cerca drill" />
+          <input className="input" style={{ flex: 1 }} value={cerca} onChange={(e) => setCerca(e.target.value)} placeholder={t('Cerca per nome')} aria-label={t('Cerca drill')} />
         </div>
-        <Segmented<Filtro> label="Mostra" value={filtro} onChange={setFiltro}
+        <Segmented<Filtro> label={t('Mostra')} value={filtro} onChange={setFiltro}
           options={[{ value: 'tutti', label: 'Tutti' }, { value: 'preferiti', label: 'Preferiti' }, { value: 'miei', label: 'Creati da me' }]} />
         <div className="list" style={{ maxHeight: '48vh', overflowY: 'auto' }}>
-          {lista.length === 0 && <div className="meta" style={{ padding: 8 }}>Nessun drill trovato.</div>}
+          {lista.length === 0 && <div className="meta" style={{ padding: 8 }}>{t('Nessun drill trovato.')}</div>}
           {lista.map((d) => {
             const on = sel.includes(d.id)
             return (
@@ -49,15 +50,14 @@ export default function SceltaDrill({ scelti, modalita, onConferma, onClose }: {
                 {on ? <CheckCircle2 size={20} color="var(--accent)" /> : <Circle size={20} color="var(--muted)" />}
                 <div style={{ flex: 1, minWidth: 0, textAlign: 'left' }}>
                   <div className="title">{d.nome} {isPreferito(d.id) && <Star size={13} fill="var(--accent)" color="var(--accent)" style={{ verticalAlign: -1 }} />}</div>
-                  <div className="meta">{d.modalita === 'bianco' ? 'In bianco' : 'A fuoco'}{d.colpi ? ` · ${d.colpi} colpi` : ''}{mieiId.has(d.id) ? ' · creato da te' : ''}</div>
+                  <div className="meta">{d.modalita === 'bianco' ? t('In bianco') : t('A fuoco')}{d.colpi ? ` · ${d.colpi} colpi` : ''}{mieiId.has(d.id) ? t(' · creato da te') : ''}</div>
                 </div>
                 {on && <span className="badge">{sel.indexOf(d.id) + 1}</span>}
               </button>
             )
           })}
         </div>
-        <button type="button" className="btn primary" onClick={() => { onConferma(sel); onClose() }}>
-          Conferma {sel.length ? `(${sel.length})` : ''}
+        <button type="button" className="btn primary" onClick={() => { onConferma(sel); onClose() }}>{t('Conferma')}{' '}{sel.length ? `(${sel.length})` : ''}
         </button>
       </div>
     </Sheet>

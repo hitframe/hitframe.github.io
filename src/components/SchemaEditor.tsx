@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { TIPI_BERSAGLIO, type TipoBersaglio } from '../analisi/mappa'
 import { colpiDi, colpiPosizione, DISTANZE, lettera, METRI, NOMI_VIS, type BersaglioSchema, type Ingaggio, type SchemaStage, type Visibilita } from '../analisi/schema'
 import { Sheet } from './ui'
+import { t as tr } from '../i18n/i18n'
 
 const TIPI: TipoBersaglio[] = ['carta', 'mini', 'popper', 'miniPopper', 'piastra']
 const ABBR: Record<TipoBersaglio, string> = { carta: 'carta', mini: 'mini', popper: 'popper', miniPopper: 'mini popper', piastra: 'piastra', noshoot: 'NS' }
@@ -52,7 +53,7 @@ export default function SchemaEditor({ schema, onChange }: { schema: SchemaStage
           <div key={pi} className="schema-pos">
             {pi > 0 || p.metri > 0 ? (
               <button type="button" className="schema-mov" onClick={() => setMetriAperti(metriAperti === pi ? null : pi)} aria-expanded={metriAperti === pi}>
-                <span className="linea" /> {p.metri} m {pi === 0 ? 'dalla partenza' : `da ${lettera(pi - 1)}`} · {p.ingaggio === 'movimento' ? 'ingresso sparando' : p.ingaggio === 'fermo' ? 'ingresso da fermo' : 'ingresso: decide il motore'}
+                <span className="linea" /> {p.metri} m {pi === 0 ? tr('dalla partenza') : `da ${lettera(pi - 1)}`} · {p.ingaggio === 'movimento' ? tr('ingresso sparando') : p.ingaggio === 'fermo' ? tr('ingresso da fermo') : tr('ingresso: decide il motore')}
               </button>
             ) : null}
             {metriAperti === pi && (
@@ -70,23 +71,23 @@ export default function SchemaEditor({ schema, onChange }: { schema: SchemaStage
             <div className="schema-card">
               <div className="schema-testa">
                 <span className="schema-lettera">{p.id}</span>
-                <input className="input schema-nome" value={p.nome} placeholder="Dov’è (es. dietro i barili)" aria-label={`Nome della posizione ${p.id}`}
+                <input className="input schema-nome" value={p.nome} placeholder={tr('Dov’è (es. dietro i barili)')} aria-label={`Nome della posizione ${p.id}`}
                   onChange={(e) => cambia((s) => { s.posizioni[pi].nome = e.target.value; return s })} />
-                <span className="schema-colpi">{colpi} colpi</span>
+                <span className="schema-colpi">{tr('{colpi} colpi', { colpi })}</span>
               </div>
               <div className="schema-bersagli">
                 {p.bersagli.map((x, bi) => (
                   <button key={x.id} type="button" className={`schema-b ${TIPI_BERSAGLIO[x.tipo].metallo ? 'metallo' : ''} ${x.vis}`} onClick={() => setSel({ p: pi, b: bi })}>
-                    <b>{x.id}</b><span>{ABBR[x.tipo]} · {x.distanza} m{x.vis === 'parziale' ? ' · parz.' : x.vis === 'sporgersi' ? ' · sporgiti' : ''}</span>
+                    <b>{x.id}</b><span>{ABBR[x.tipo]} · {x.distanza} m{x.vis === 'parziale' ? tr(' · parz.') : x.vis === 'sporgersi' ? tr(' · sporgiti') : ''}</span>
                   </button>
                 ))}
                 <button type="button" className="schema-b nuovo" onClick={() => aggiungiBersaglio(pi)} aria-label={`Aggiungi un bersaglio in ${p.id}`}><Plus size={16} /></button>
               </div>
               <div className="schema-piede">
-                <span className="meta">Colpi sparati fin qui: {progressivo}</span>
+                <span className="meta">{tr('Colpi sparati fin qui: {progressivo}', { progressivo })}</span>
                 <span className="spacer" />
-                <button type="button" className="btn ghost icon" aria-label="Sposta su" disabled={pi === 0} onClick={() => cambia((s) => { [s.posizioni[pi - 1], s.posizioni[pi]] = [s.posizioni[pi], s.posizioni[pi - 1]]; return s })}><ArrowUp size={16} /></button>
-                <button type="button" className="btn ghost icon" aria-label="Sposta giù" disabled={pi === schema.posizioni.length - 1} onClick={() => cambia((s) => { [s.posizioni[pi + 1], s.posizioni[pi]] = [s.posizioni[pi], s.posizioni[pi + 1]]; return s })}><ArrowDown size={16} /></button>
+                <button type="button" className="btn ghost icon" aria-label={tr('Sposta su')} disabled={pi === 0} onClick={() => cambia((s) => { [s.posizioni[pi - 1], s.posizioni[pi]] = [s.posizioni[pi], s.posizioni[pi - 1]]; return s })}><ArrowUp size={16} /></button>
+                <button type="button" className="btn ghost icon" aria-label={tr('Sposta giù')} disabled={pi === schema.posizioni.length - 1} onClick={() => cambia((s) => { [s.posizioni[pi + 1], s.posizioni[pi]] = [s.posizioni[pi], s.posizioni[pi + 1]]; return s })}><ArrowDown size={16} /></button>
                 <button type="button" className="btn ghost icon" aria-label={`Elimina la posizione ${p.id}`} disabled={schema.posizioni.length === 1}
                   onClick={() => cambia((s) => { const [x] = s.posizioni.splice(pi, 1); (s.posizioni[Math.max(0, pi - 1)] ?? s.posizioni[0]).bersagli.push(...x.bersagli); return s })}><Trash2 size={16} /></button>
               </div>
@@ -94,34 +95,34 @@ export default function SchemaEditor({ schema, onChange }: { schema: SchemaStage
           </div>
         )
       })}
-      <button type="button" className="btn" onClick={() => cambia((s) => { s.posizioni.push({ id: '', nome: '', metri: 4, ingaggio: 'auto', bersagli: [] }); return s })}><Plus size={18} /> Aggiungi posizione</button>
+      <button type="button" className="btn" onClick={() => cambia((s) => { s.posizioni.push({ id: '', nome: '', metri: 4, ingaggio: 'auto', bersagli: [] }); return s })}><Plus size={18} />{' '}{tr('Aggiungi posizione')}</button>
 
       {sel && b && (
         <Sheet title={`Bersaglio ${b.id} · posizione ${schema.posizioni[sel.p].id}`} onClose={() => setSel(null)}>
           <div className="form">
-            <label className="field"><span>Nome o numero</span>
+            <label className="field"><span>{tr('Nome o numero')}</span>
               <input className="input" value={b.id} onChange={(e) => setB({ id: e.target.value.toUpperCase().replace(/\s+/g, '') || b.id })} />
             </label>
-            <div className="field"><span className="label">Tipo</span>
+            <div className="field"><span className="label">{tr('Tipo')}</span>
               <div className="chips">{TIPI.map((t) => <button key={t} type="button" className={`chip${b.tipo === t ? ' on' : ''}`} onClick={() => setB({ tipo: t })}>{TIPI_BERSAGLIO[t].nome} · {colpiDi({ tipo: t })}</button>)}</div>
             </div>
-            <div className="field"><span className="label">Distanza</span>
+            <div className="field"><span className="label">{tr('Distanza')}</span>
               <div className="chips">{DISTANZE.map((d) => <button key={d} type="button" className={`chip${b.distanza === d ? ' on' : ''}`} onClick={() => setB({ distanza: d })}>{d} m</button>)}</div>
             </div>
-            <div className="field"><span className="label">Come lo vedi</span>
+            <div className="field"><span className="label">{tr('Come lo vedi')}</span>
               <div className="chips">{(Object.keys(NOMI_VIS) as Visibilita[]).map((v) => <button key={v} type="button" className={`chip${b.vis === v ? ' on' : ''}`} onClick={() => setB({ vis: v })}>{NOMI_VIS[v]}</button>)}</div>
             </div>
-            <label className="row" style={{ gap: 10 }}><input type="checkbox" checked={!!b.mobile} onChange={(e) => setB({ mobile: e.target.checked })} /> Bersaglio mobile o attivato</label>
-            <div className="field"><span className="label">Lo ingaggi da</span>
+            <label className="row" style={{ gap: 10 }}><input type="checkbox" checked={!!b.mobile} onChange={(e) => setB({ mobile: e.target.checked })} />{' '}{tr('Bersaglio mobile o attivato')}</label>
+            <div className="field"><span className="label">{tr('Lo ingaggi da')}</span>
               <div className="chips">{schema.posizioni.map((p, pi) => <button key={pi} type="button" className={`chip${pi === sel.p ? ' on' : ''}`} onClick={() => portaIn(pi)}>{p.id}{p.nome ? ` · ${p.nome.slice(0, 18)}` : ''}</button>)}</div>
             </div>
             <div className="row">
-              <button type="button" className="btn" onClick={() => sposta(-1)} disabled={sel.b === 0}><ArrowUp size={16} /> Prima</button>
-              <button type="button" className="btn" onClick={() => sposta(1)} disabled={sel.b === schema.posizioni[sel.p].bersagli.length - 1}><ArrowDown size={16} /> Dopo</button>
+              <button type="button" className="btn" onClick={() => sposta(-1)} disabled={sel.b === 0}><ArrowUp size={16} />{' '}{tr('Prima')}</button>
+              <button type="button" className="btn" onClick={() => sposta(1)} disabled={sel.b === schema.posizioni[sel.p].bersagli.length - 1}><ArrowDown size={16} />{' '}{tr('Dopo')}</button>
               <span className="spacer" />
-              <button type="button" className="btn ghost" onClick={() => { cambia((s) => { s.posizioni[sel.p].bersagli.splice(sel.b, 1); return s }); setSel(null) }}><Trash2 size={16} /> Elimina</button>
+              <button type="button" className="btn ghost" onClick={() => { cambia((s) => { s.posizioni[sel.p].bersagli.splice(sel.b, 1); return s }); setSel(null) }}><Trash2 size={16} />{' '}{tr('Elimina')}</button>
             </div>
-            <button type="button" className="btn primary" onClick={() => setSel(null)}>Fatto</button>
+            <button type="button" className="btn primary" onClick={() => setSel(null)}>{tr('Fatto')}</button>
           </div>
         </Sheet>
       )}

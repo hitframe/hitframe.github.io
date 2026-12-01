@@ -11,6 +11,7 @@ import {
   CATEGORIE, CLASSI, DIVISIONI, FUNZIONAMENTI, RIFERIMENTI_DEFAULT, TEMPI_DEFAULT,
   type DettagliArma, type Funzionamento, type Profilo as P, type RiferimentiGara, type TempiPersonali,
 } from '../db/types'
+import { t as tr } from '../i18n/i18n'
 
 const TEMPI: { k: keyof TempiPersonali; nome: string; desc: string; unita: string }[] = [
   { k: 'estrazione', nome: 'Estrazione', desc: 'Dal beep al primo colpo, bersaglio a 7 m, mani in posizione di resa', unita: 's' },
@@ -63,7 +64,7 @@ export default function Profilo() {
     })
   }, [])
 
-  if (!p) return <div className="page"><PageHeader title="Profilo" /></div>
+  if (!p) return <div className="page"><PageHeader title={tr('Profilo')} /></div>
 
   const set = <K extends keyof P>(k: K, v: P[K]) => { setP({ ...p, [k]: v }); setSporco(true) }
   const setArma = <K extends keyof DettagliArma>(k: K, v: DettagliArma[K]) => {
@@ -117,7 +118,7 @@ export default function Profilo() {
     const attuale = await db.profilo.get('me')
     await db.profilo.put({ ...p, obiettivi: attuale?.obiettivi ?? p.obiettivi, aggiornato: nowIso() })
     setSporco(false)
-    toast('Profilo salvato')
+    toast(tr('Profilo salvato'))
   }
 
   const t = p.tempi
@@ -129,29 +130,29 @@ export default function Profilo() {
   return (
     <div className="page">
       <PageHeader
-        title={TITOLI[parte ?? ''] ?? 'Profilo'}
-        sub={SOTTO[parte ?? ''] ?? 'I tuoi dati e i tuoi tempi: la base di ogni calcolo'}
-        actions={<button className="btn primary" onClick={salva} disabled={!sporco}><Save size={18} /> Salva</button>}
+        title={TITOLI[parte ?? ''] ?? tr('Profilo')}
+        sub={SOTTO[parte ?? ''] ?? tr('I tuoi dati e i tuoi tempi: la base di ogni calcolo')}
+        actions={<button className="btn primary" onClick={salva} disabled={!sporco}><Save size={18} />{' '}{tr('Salva')}</button>}
       />
 
       {vedi('obiettivi') && <SezioneObiettivi />}
 
       {vedi('atleta') && (
       <section className="card form">
-        <div className="card-title" style={{ marginBottom: 0 }}>Atleta</div>
+        <div className="card-title" style={{ marginBottom: 0 }}>{tr('Atleta')}</div>
         <div className="field">
-          <label htmlFor="p-nome">Nome</label>
+          <label htmlFor="p-nome">{tr('Nome')}</label>
           <input id="p-nome" className="input" value={p.nome} onChange={(e) => set('nome', e.target.value)} />
         </div>
         <div className="fields-2">
           <div className="field">
-            <label htmlFor="p-div">Divisione</label>
+            <label htmlFor="p-div">{tr('Divisione')}</label>
             <select id="p-div" className="select" value={p.divisione} onChange={(e) => set('divisione', e.target.value as P['divisione'])}>
               {DIVISIONI.map((d) => <option key={d}>{d}</option>)}
             </select>
           </div>
           <div className="field">
-            <label htmlFor="p-classe">Classe</label>
+            <label htmlFor="p-classe">{tr('Classe')}</label>
             <select id="p-classe" className="select" value={p.classe} onChange={(e) => set('classe', e.target.value as P['classe'])}>
               {CLASSI.map((c) => <option key={c}>{c}</option>)}
             </select>
@@ -159,19 +160,19 @@ export default function Profilo() {
         </div>
         <div className="fields-2">
           <div className="field">
-            <label htmlFor="p-cat">Categoria</label>
+            <label htmlFor="p-cat">{tr('Categoria')}</label>
             <select id="p-cat" className="select" value={p.categoria} onChange={(e) => set('categoria', e.target.value)}>
               {CATEGORIE.map((c) => <option key={c}>{c}</option>)}
             </select>
           </div>
           <div className="field">
-            <label htmlFor="p-club">Club</label>
+            <label htmlFor="p-club">{tr('Club')}</label>
             <input id="p-club" className="input" value={p.club} onChange={(e) => set('club', e.target.value)} />
           </div>
         </div>
         <div className="field">
-          <span className="label">Mano forte</span>
-          <Segmented label="Mano forte" value={p.manoForte} onChange={(v) => set('manoForte', v)}
+          <span className="label">{tr('Mano forte')}</span>
+          <Segmented label={tr('Mano forte')} value={p.manoForte} onChange={(v) => set('manoForte', v)}
             options={[{ value: 'destra', label: 'Destra' }, { value: 'sinistra', label: 'Sinistra' }]} />
         </div>
       </section>
@@ -191,24 +192,22 @@ export default function Profilo() {
         }
         return (
           <section className="card">
-            <div className="card-title"><span><Clapperboard size={18} style={{ verticalAlign: -3 }} /> Abilità dai video</span><Link to="/video">{abilitaVideo.run} run</Link></div>
+            <div className="card-title"><span><Clapperboard size={18} style={{ verticalAlign: -3 }} />{' '}{tr('Abilità dai video')}</span><Link to="/video">{tr('{run} run', { run: abilitaVideo.run })}</Link></div>
             {prop.righe.length === 0 ? (
-              <p className="prose" style={{ margin: 0, fontSize: 13 }}>
-                Servono almeno 5 misure su carta fino a 8 m per un’abilità: salva le run da GDA Split in <Link to="/video">Video</Link> e qui potrai aggiornare i tuoi tempi con un tocco.
-              </p>
+              <p className="prose" style={{ margin: 0, fontSize: 13 }}>{tr('Servono almeno 5 misure su carta fino a 8 m per un’abilità: salva le run da GDA Split in')}{' '}<Link to="/video">{tr('Video')}</Link>{' '}{tr('e qui potrai aggiornare i tuoi tempi con un tocco.')}</p>
             ) : (
               <>
                 <div className="tempo-confronto">
                   {prop.righe.map((r) => (
                     <div key={r.nome} className="tempo-row">
-                      <div><span className="n">{r.nome}</span><div className="d">profilo {f2(r.profilo)} s</div></div>
+                      <div><span className="n">{r.nome}</span><div className="d">{tr('profilo {v1} s', { v1: f2(r.profilo) })}</div></div>
                       <b style={{ color: Math.abs(r.video - r.profilo) < 0.02 ? 'var(--text)' : r.video < r.profilo ? 'var(--ok)' : 'var(--accent)' }}>{f2(r.video)} s</b>
                     </div>
                   ))}
                 </div>
                 <div className="row" style={{ marginTop: 10 }}>
-                  <button className="btn primary" disabled={!prop.voci.length} onClick={aggiornaDaVideo}><RefreshCw size={18} /> Aggiorna</button>
-                  <span className="meta">{prop.voci.length ? `Cambiano: ${prop.voci.join(', ')}` : 'I tempi del profilo sono già allineati ai video.'}</span>
+                  <button className="btn primary" disabled={!prop.voci.length} onClick={aggiornaDaVideo}><RefreshCw size={18} />{' '}{tr('Aggiorna')}</button>
+                  <span className="meta">{prop.voci.length ? `Cambiano: ${prop.voci.join(', ')}` : tr('I tempi del profilo sono già allineati ai video.')}</span>
                 </div>
               </>
             )}
@@ -218,55 +217,53 @@ export default function Profilo() {
 
       {vedi('atleta') && (
       <section className="card form">
-        <div className="card-title" style={{ marginBottom: 0 }}>Arma principale</div>
+        <div className="card-title" style={{ marginBottom: 0 }}>{tr('Arma principale')}</div>
         <div className="field">
-          <label htmlFor="p-arma">Marca e modello</label>
-          <input id="p-arma" className="input" value={p.arma} onChange={(e) => set('arma', e.target.value)} placeholder="Es. Arsenal Firearms Strike One" />
+          <label htmlFor="p-arma">{tr('Marca e modello')}</label>
+          <input id="p-arma" className="input" value={p.arma} onChange={(e) => set('arma', e.target.value)} placeholder={tr('Es. Arsenal Firearms Strike One')} />
         </div>
         <div className="field">
-          <label htmlFor="a-funz">Funzionamento</label>
+          <label htmlFor="a-funz">{tr('Funzionamento')}</label>
           <select id="a-funz" className="select" value={a.funzionamento} onChange={(e) => setArma('funzionamento', e.target.value as Funzionamento)}>
             {(Object.keys(FUNZIONAMENTI) as Funzionamento[]).map((k) => <option key={k} value={k}>{FUNZIONAMENTI[k]}</option>)}
           </select>
           <span className="hint">
-            {a.funzionamento === 'dasa' && 'Le stime aggiungono il primo colpo in doppia azione dalla condizione di pronto.'}
-            {a.funzionamento === 'dao' && 'Le stime considerano uno scatto più lungo su tutti i colpi.'}
-            {a.funzionamento === 'lem' && 'Le stime aggiungono un piccolo margine sul primo colpo.'}
+            {a.funzionamento === 'dasa' && tr('Le stime aggiungono il primo colpo in doppia azione dalla condizione di pronto.')}
+            {a.funzionamento === 'dao' && tr('Le stime considerano uno scatto più lungo su tutti i colpi.')}
+            {a.funzionamento === 'lem' && tr('Le stime aggiungono un piccolo margine sul primo colpo.')}
           </span>
         </div>
         <div className="fields-3">
           <div className="field">
-            <label htmlFor="a-cal">Calibro</label>
+            <label htmlFor="a-cal">{tr('Calibro')}</label>
             <input id="a-cal" className="input" value={a.calibro} onChange={(e) => setArma('calibro', e.target.value)} />
           </div>
           <div className="field">
-            <label htmlFor="a-cap">Colpi nel caricatore</label>
+            <label htmlFor="a-cap">{tr('Colpi nel caricatore')}</label>
             <input id="a-cap" className="input" inputMode="numeric" value={testi['a.capienza'] ?? ''} onChange={(e) => setArmaNum('capienza', e.target.value)} placeholder="15" />
           </div>
           <div className="field">
-            <label htmlFor="a-scatto">Peso scatto (kg)</label>
+            <label htmlFor="a-scatto">{tr('Peso scatto (kg)')}</label>
             <input id="a-scatto" className="input" inputMode="decimal" value={testi['a.pesoScatto'] ?? ''} onChange={(e) => setArmaNum('pesoScatto', e.target.value)} />
           </div>
         </div>
         <div className="fields-2">
           <label className="check">
-            <input type="checkbox" checked={a.ottica} onChange={(e) => setArma('ottica', e.target.checked)} />
-            Ottica (red dot)
-          </label>
+            <input type="checkbox" checked={a.ottica} onChange={(e) => setArma('ottica', e.target.checked)} />{tr('Ottica (red dot)')}</label>
           {a.ottica && (
             <div className="field">
-              <label htmlFor="a-ott">Modello ottica</label>
+              <label htmlFor="a-ott">{tr('Modello ottica')}</label>
               <input id="a-ott" className="input" value={a.modelloOttica} onChange={(e) => setArma('modelloOttica', e.target.value)} />
             </div>
           )}
         </div>
         <div className="field">
-          <label htmlFor="a-canna">Canna</label>
-          <input id="a-canna" className="input" value={a.canna} onChange={(e) => setArma('canna', e.target.value)} placeholder="Lunghezza, marca, data di sostituzione…" />
+          <label htmlFor="a-canna">{tr('Canna')}</label>
+          <input id="a-canna" className="input" value={a.canna} onChange={(e) => setArma('canna', e.target.value)} placeholder={tr('Lunghezza, marca, data di sostituzione…')} />
         </div>
         <div className="field">
-          <label htmlFor="a-note">Note</label>
-          <textarea id="a-note" className="textarea" style={{ minHeight: 80 }} value={a.note} onChange={(e) => setArma('note', e.target.value)} placeholder="Molle, guida, modifiche…" />
+          <label htmlFor="a-note">{tr('Note')}</label>
+          <textarea id="a-note" className="textarea" style={{ minHeight: 80 }} value={a.note} onChange={(e) => setArma('note', e.target.value)} placeholder={tr('Molle, guida, modifiche…')} />
         </div>
       </section>
       )}
@@ -274,17 +271,15 @@ export default function Profilo() {
       {vedi('gara') && (
       <section className="card">
         <div className="card-title">
-          <span>Tempi di riferimento in gara</span>
-          <button className="btn ghost" onClick={ripristinaRif} style={{ minHeight: 36 }}><RotateCcw size={16} /> Predefiniti</button>
+          <span>{tr('Tempi di riferimento in gara')}</span>
+          <button className="btn ghost" onClick={ripristinaRif} style={{ minHeight: 36 }}><RotateCcw size={16} />{' '}{tr('Predefiniti')}</button>
         </div>
-        <p className="prose" style={{ margin: '0 0 10px', fontSize: 13 }}>
-          I tuoi tempi tipici su stage puliti, senza errori. Le stime delle gare partono da qui e si adattano a ogni stage.
-        </p>
+        <p className="prose" style={{ margin: '0 0 10px', fontSize: 13 }}>{tr('I tuoi tempi tipici su stage puliti, senza errori. Le stime delle gare partono da qui e si adattano a ogni stage.')}</p>
         <div className="rif-grid">
           <span />
-          <span className="label">Min (s)</span>
-          <span className="label">Max (s)</span>
-          <span className="label">Colpi</span>
+          <span className="label">{tr('Min (s)')}</span>
+          <span className="label">{tr('Max (s)')}</span>
+          <span className="label">{tr('Colpi')}</span>
           {TIPI.map((k) => (
             <div key={k} style={{ display: 'contents' }}>
               <span className="n">{k}</span>
@@ -302,12 +297,10 @@ export default function Profilo() {
       <div className="grid-2" style={{ alignItems: 'start' }}>
         <section className="card">
           <div className="card-title">
-            <span>Tempi tecnici</span>
-            <button className="btn ghost" onClick={ripristinaTempi} style={{ minHeight: 36 }}><RotateCcw size={16} /> Predefiniti</button>
+            <span>{tr('Tempi tecnici')}</span>
+            <button className="btn ghost" onClick={ripristinaTempi} style={{ minHeight: 36 }}><RotateCcw size={16} />{' '}{tr('Predefiniti')}</button>
           </div>
-          <p className="prose" style={{ margin: '0 0 6px', fontSize: 13 }}>
-            Valori medi, non i migliori: servono per drill e allenamenti. Con il Timer si aggiorneranno da soli.
-          </p>
+          <p className="prose" style={{ margin: '0 0 6px', fontSize: 13 }}>{tr('Valori medi, non i migliori: servono per drill e allenamenti. Con il Timer si aggiorneranno da soli.')}</p>
           {TEMPI.map((x) => (
             <div key={x.k} className="tempo-row">
               <div>
@@ -323,22 +316,20 @@ export default function Profilo() {
         </section>
 
         <section className="card">
-          <div className="card-title">Stime sui drill</div>
-          <p className="prose" style={{ margin: '0 0 12px', fontSize: 13 }}>
-            Calcolate dai tempi tecnici.
-          </p>
+          <div className="card-title">{tr('Stime sui drill')}</div>
+          <p className="prose" style={{ margin: '0 0 12px', fontSize: 13 }}>{tr('Calcolate dai tempi tecnici.')}</p>
           <div className="stats" style={{ gridTemplateColumns: 'repeat(1, minmax(0, 1fr))' }}>
             <div className="stat">
               <div className="v">{f2(billDrill)} s</div>
-              <div className="l">Bill Drill: estrazione e 6 colpi su un bersaglio</div>
+              <div className="l">{tr('Bill Drill: estrazione e 6 colpi su un bersaglio')}</div>
             </div>
             <div className="stat">
               <div className="v">{f2(elPresidente)} s</div>
-              <div className="l">El Presidente: giro, 12 colpi su 3 bersagli, una ricarica</div>
+              <div className="l">{tr('El Presidente: giro, 12 colpi su 3 bersagli, una ricarica')}</div>
             </div>
             <div className="stat">
               <div className="v">{f2(spostamento5m)} s</div>
-              <div className="l">Cambio posizione di 5 m: uscita, movimento ed entrata</div>
+              <div className="l">{tr('Cambio posizione di 5 m: uscita, movimento ed entrata')}</div>
             </div>
           </div>
         </section>
@@ -352,7 +343,7 @@ export default function Profilo() {
 
       {sporco && (
         <div className="row" style={{ position: 'sticky', bottom: 'calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 12px)', justifyContent: 'flex-end' }}>
-          <button className="btn primary" onClick={salva}><Save size={18} /> Salva modifiche</button>
+          <button className="btn primary" onClick={salva}><Save size={18} />{' '}{tr('Salva modifiche')}</button>
         </div>
       )}
     </div>

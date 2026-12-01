@@ -10,6 +10,7 @@ import { abilitaPerAI } from '../video/useAbilita'
 import { trovaDrill } from '../allenamento/servizi'
 import { analizza } from '../risultati/motore'
 import { puntiGara, tipiDaLibretto } from '../statistiche/calcoli'
+import { t } from '../i18n/i18n'
 
 interface Messaggio { ruolo: 'utente' | 'ai'; testo: string }
 const K_STORIA = 'hf-chat-storia'
@@ -82,22 +83,22 @@ export default function ChatAI() {
   return (
     <>
       {!aperta && (
-        <button className="chat-fab" aria-label="Chat con il coach AI" onClick={() => setAperta(true)}><MessageCircle size={24} /></button>
+        <button className="chat-fab" aria-label={t('Chat con il coach AI')} onClick={() => setAperta(true)}><MessageCircle size={24} /></button>
       )}
       {aperta && (
-        <div className="chat-pannello" role="dialog" aria-label="Chat con il coach AI">
+        <div className="chat-pannello" role="dialog" aria-label={t('Chat con il coach AI')}>
           <div className="chat-testa">
             <div>
-              <div style={{ fontWeight: 800 }}>Coach AI</div>
-              <div className="meta">{NOMI_FORNITORI[cfg.fornitore]} · vede i tuoi dati</div>
+              <div style={{ fontWeight: 800 }}>{t('Coach AI')}</div>
+              <div className="meta">{t('{v0} · vede i tuoi dati', { v0: NOMI_FORNITORI[cfg.fornitore] })}</div>
             </div>
-            {storia.length > 0 && <button className="btn icon ghost" aria-label="Nuova conversazione" onClick={() => { setStoria([]); setErrore('') }}><Trash2 size={18} /></button>}
-            <button className="btn icon ghost" aria-label="Chiudi chat" onClick={() => setAperta(false)}><X size={20} /></button>
+            {storia.length > 0 && <button className="btn icon ghost" aria-label={t('Nuova conversazione')} onClick={() => { setStoria([]); setErrore('') }}><Trash2 size={18} /></button>}
+            <button className="btn icon ghost" aria-label={t('Chiudi chat')} onClick={() => setAperta(false)}><X size={20} /></button>
           </div>
           <div className="chat-corpo">
             {storia.length === 0 && (
               <div className="chat-vuota">
-                <p>Chiedimi qualcosa sui tuoi dati. Per esempio:</p>
+                <p>{t('Chiedimi qualcosa sui tuoi dati. Per esempio:')}</p>
                 {['Su cosa dovrei lavorare questo mese?', 'Perché nell’ultima gara ho perso più punti?', 'Sono in linea con l’obiettivo Master?', 'Che drill mi consigli per i miss?'].map((d) => (
                   <button key={d} className="chip" onClick={() => setTesto(d)}>{d}</button>
                 ))}
@@ -109,9 +110,9 @@ export default function ChatAI() {
             <div ref={fondo} />
           </div>
           <form className="chat-piede" onSubmit={(e) => { e.preventDefault(); void invia() }}>
-            <textarea className="input" rows={1} value={testo} placeholder="Scrivi al coach…" onChange={(e) => setTesto(e.target.value)}
+            <textarea className="input" rows={1} value={testo} placeholder={t('Scrivi al coach…')} onChange={(e) => setTesto(e.target.value)}
               onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void invia() } }} />
-            <button className="btn primary icon" type="submit" aria-label="Invia" disabled={occupato || !testo.trim()}><Send size={18} /></button>
+            <button className="btn primary icon" type="submit" aria-label={t('Invia')} disabled={occupato || !testo.trim()}><Send size={18} /></button>
           </form>
         </div>
       )}

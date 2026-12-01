@@ -9,6 +9,7 @@ import type { Corsa } from '../db/types'
 import { fmt } from '../lib/date'
 import { fasciaDi, METRICHE, NOMI_FASCIA, type Campione, type Metrica } from '../video/corse'
 import { useAbilita } from '../video/useAbilita'
+import { t } from '../i18n/i18n'
 
 const f2 = (n: number) => n.toFixed(2).replace('.', ',')
 const CONTESTO = { allenamento: 'Allenamento', gara: 'Gara', libero: 'Altro' } as const
@@ -72,22 +73,22 @@ export default function StoricoMisure() {
     setTimeout(() => URL.revokeObjectURL(url), 2000)
   }
   async function copia() {
-    try { await navigator.clipboard.writeText(csv().replace('﻿', '')); toast('Misure copiate: incollale in un foglio di calcolo') } catch { toast('Copia non riuscita: usa “Scarica CSV”') }
+    try { await navigator.clipboard.writeText(csv().replace('﻿', '')); toast(t('Misure copiate: incollale in un foglio di calcolo')) } catch { toast(t('Copia non riuscita: usa “Scarica CSV”')) }
   }
 
   return (
     <div className="page">
-      <Link to="/video" className="btn ghost" style={{ alignSelf: 'flex-start', marginLeft: -8 }}><ArrowLeft size={18} /> Video</Link>
-      <PageHeader title="Storico misure" sub={`${righe.length} tempi da ${corse.length} run, ognuno con la sua data e la run da cui viene`} />
+      <Link to="/video" className="btn ghost" style={{ alignSelf: 'flex-start', marginLeft: -8 }}><ArrowLeft size={18} />{' '}{t('Video')}</Link>
+      <PageHeader title={t('Storico misure')} sub={`${righe.length} tempi da ${corse.length} run, ognuno con la sua data e la run da cui viene`} />
 
       {daVerificare.length > 0 && (
         <section className="card" style={{ borderColor: "var(--accent-line)" }}>
-          <div className="card-title"><span><AlertTriangle size={18} style={{ verticalAlign: -3, color: 'var(--accent)' }} /> {daVerificare.length === 1 ? '1 run con la data da verificare' : `${daVerificare.length} run con la data da verificare`}</span></div>
-          <p className="prose" style={{ margin: '0 0 8px' }}>Per queste run la data non viene dal video: probabilmente è il giorno in cui le hai salvate. Aprile e scegli il giorno giusto, così lo storico è fedele.</p>
+          <div className="card-title"><span><AlertTriangle size={18} style={{ verticalAlign: -3, color: 'var(--accent)' }} /> {daVerificare.length === 1 ? t('1 run con la data da verificare') : `${daVerificare.length} run con la data da verificare`}</span></div>
+          <p className="prose" style={{ margin: '0 0 8px' }}>{t('Per queste run la data non viene dal video: probabilmente è il giorno in cui le hai salvate. Aprile e scegli il giorno giusto, così lo storico è fedele.')}</p>
           <div className="list">
             {daVerificare.sort((a, b) => b.data.localeCompare(a.data)).map((c) => (
               <Link key={c.id} to={`/video/run/${c.id}`} className="item">
-                <div style={{ flex: 1, minWidth: 0 }}><div className="title">{c.titolo}</div><div className="meta">{fmt(c.data, 'd MMM yyyy')} · {c.file || 'video'}</div></div>
+                <div style={{ flex: 1, minWidth: 0 }}><div className="title">{c.titolo}</div><div className="meta">{fmt(c.data, 'd MMM yyyy')} · {c.file || t('video')}</div></div>
                 <ChevronRight size={18} />
               </Link>
             ))}
@@ -97,22 +98,22 @@ export default function StoricoMisure() {
 
       <section className="card">
         <div className="chips">
-          <button type="button" className={`chip${metrica === 'tutte' ? ' on' : ''}`} aria-pressed={metrica === 'tutte'} onClick={() => setMetrica('tutte')}>Tutte</button>
+          <button type="button" className={`chip${metrica === 'tutte' ? ' on' : ''}`} aria-pressed={metrica === 'tutte'} onClick={() => setMetrica('tutte')}>{t('Tutte')}</button>
           {METRICHE.filter((m) => righe.some((r) => r.k === m.k)).map((m) => (
             <button key={m.k} type="button" className={`chip${metrica === m.k ? ' on' : ''}`} aria-pressed={metrica === m.k} onClick={() => setMetrica(m.k)}>{m.nome}</button>
           ))}
         </div>
         <div className="row" style={{ marginTop: 12 }}>
-          <button className="btn" style={{ flex: 1 }} onClick={scarica} disabled={!righe.length}><Download size={18} /> Scarica CSV</button>
-          <button className="btn" style={{ flex: 1 }} onClick={copia} disabled={!righe.length}><Copy size={18} /> Copia</button>
+          <button className="btn" style={{ flex: 1 }} onClick={scarica} disabled={!righe.length}><Download size={18} />{' '}{t('Scarica CSV')}</button>
+          <button className="btn" style={{ flex: 1 }} onClick={copia} disabled={!righe.length}><Copy size={18} />{' '}{t('Copia')}</button>
         </div>
       </section>
 
       {mesi.length > 0 && (
         <section className="card">
-          <div className="card-title"><span>Mese per mese</span></div>
+          <div className="card-title"><span>{t('Mese per mese')}</span></div>
           <table className="tabella-storico">
-            <thead><tr><th>Mese</th><th>Misure</th><th>Mediana</th><th>Migliore</th></tr></thead>
+            <thead><tr><th>{t('Mese')}</th><th>{t('Misure')}</th><th>{t('Mediana')}</th><th>{t('Migliore')}</th></tr></thead>
             <tbody>
               {mesi.map((m) => (
                 <tr key={m.mese}><td>{fmt(m.mese + '-01', 'MMM yyyy')}</td><td>{m.n}</td><td><b>{f2(m.med)} s</b></td><td>{f2(m.min)} s</td></tr>
@@ -123,9 +124,9 @@ export default function StoricoMisure() {
       )}
 
       <section className="card">
-        <div className="card-title"><span>Run per run</span></div>
+        <div className="card-title"><span>{t('Run per run')}</span></div>
         {perRun.length === 0 ? (
-          <p className="prose" style={{ margin: 0 }}>Nessuna misura ancora. Analizza un video con GDA Split e salvalo in Hitframe: i tempi arrivano qui con la data del video.</p>
+          <p className="prose" style={{ margin: 0 }}>{t('Nessuna misura ancora. Analizza un video con GDA Split e salvalo in Hitframe: i tempi arrivano qui con la data del video.')}</p>
         ) : (
           <div className="list">
             {perRun.map(({ c, v }) => (
@@ -133,7 +134,7 @@ export default function StoricoMisure() {
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div className="title">{c.titolo}</div>
                   <div className="meta">
-                    {fmt(c.data, 'd MMM yyyy')}{!dataSicura(c) && <span style={{ color: 'var(--accent)' }}> · data da verificare</span>} · {CONTESTO[c.contesto]}
+                    {fmt(c.data, 'd MMM yyyy')}{!dataSicura(c) && <span style={{ color: 'var(--accent)' }}>{' '}{t('· data da verificare')}</span>} · {CONTESTO[c.contesto]}
                   </div>
                   <div className="storico-valori">
                     {METRICHE.filter((m) => v.has(m.k)).map((m) => {

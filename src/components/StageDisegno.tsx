@@ -2,6 +2,7 @@ import type React from 'react'
 import type { PDFDocumentProxy } from 'pdfjs-dist'
 import { useEffect, useRef, useState } from 'react'
 import { apriPdf, disegnaStage } from '../analisi/estrai'
+import { t } from '../i18n/i18n'
 
 // Un documento aperto per analisi, riusato da tutti gli stage
 const cache = new Map<number, Promise<PDFDocumentProxy>>()
@@ -40,12 +41,12 @@ export default function StageDisegno({ analisiId, pdf, pagina, tagliaY, cimaY, a
   }, [analisiId, pdf, pagina, tagliaY, cimaY])
 
   if (!pdf) {
-    return <div className="disegno vuoto">{messaggio ?? 'Disegno non disponibile: ricarica il PDF della gara per vederlo.'}</div>
+    return <div className="disegno vuoto">{messaggio ?? t('Disegno non disponibile: ricarica il PDF della gara per vederlo.')}</div>
   }
   return (
     <div ref={box} className="disegno">
-      {stato === 'carico' && <div className="vuoto">Carico il disegno…</div>}
-      {stato === 'errore' && <div className="vuoto">Non riesco a mostrare il disegno.</div>}
+      {stato === 'carico' && <div className="vuoto">{t('Carico il disegno…')}</div>}
+      {stato === 'errore' && <div className="vuoto">{t('Non riesco a mostrare il disegno.')}</div>}
       <canvas ref={canvas} role="img" aria-label={alt} style={{ display: stato === 'ok' ? 'block' : 'none' }} />
     </div>
   )

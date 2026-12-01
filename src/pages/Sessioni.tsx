@@ -9,6 +9,7 @@ import { tuttiDrill } from '../allenamento/servizi'
 import { db } from '../db/db'
 import type { Evento, TipoEvento } from '../db/types'
 import { oggiKey } from '../lib/date'
+import { t } from '../i18n/i18n'
 
 /** Le sessioni di allenamento: in programma e svolte, con i loro drill. */
 export default function Sessioni() {
@@ -36,18 +37,18 @@ export default function Sessioni() {
 
   return (
     <div className="page">
-      <PageHeader title="Sessioni" sub="Allenamenti in programma e svolti"
+      <PageHeader title={t('Sessioni')} sub={t('Allenamenti in programma e svolti')}
         actions={<>
-          <button className="btn primary" onClick={() => setForm({ tipo: 'fuoco' })}><Plus size={18} /> A fuoco</button>
-          <button className="btn" onClick={() => setForm({ tipo: 'bianco' })}><Plus size={18} /> In bianco</button>
+          <button className="btn primary" onClick={() => setForm({ tipo: 'fuoco' })}><Plus size={18} />{' '}{t('A fuoco')}</button>
+          <button className="btn" onClick={() => setForm({ tipo: 'bianco' })}><Plus size={18} />{' '}{t('In bianco')}</button>
         </>} />
       <section className="card">
-        <div className="card-title">In programma</div>
+        <div className="card-title">{t('In programma')}</div>
         {prossime.length ? <div className="list">{prossime.map(riga)}</div> : <Empty text="Nessuna sessione in programma: pianificane una, poi aggiungi i drill dalla scheda di ogni drill o dall’analisi della gara." />}
       </section>
       {passate.length > 0 && (
         <section className="card">
-          <div className="card-title">Svolte e passate</div>
+          <div className="card-title">{t('Svolte e passate')}</div>
           <div className="list">{passate.map(riga)}</div>
         </section>
       )}

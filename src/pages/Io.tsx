@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import { db } from '../db/db'
 import { useAbilita } from '../video/useAbilita'
 import { proposteDaVideo } from '../components/AbilitaMisurate'
+import { t } from '../i18n/i18n'
 
 interface Riga { to: string; titolo: string; sotto?: string; segnale?: string }
 
@@ -42,24 +43,24 @@ export default function Io() {
         <div className="io-avatar" aria-hidden="true">{iniziali || 'IO'}</div>
         <div>
           <h1 className="io-nome">{nome}</h1>
-          <div className="meta">{[profilo?.divisione, profilo?.classe ? `classe ${profilo.classe}` : null].filter(Boolean).join(' · ') || 'Completa il tuo profilo'}</div>
+          <div className="meta">{[profilo?.divisione, profilo?.classe ? `classe ${profilo.classe}` : null].filter(Boolean).join(' · ') || t('Completa il tuo profilo')}</div>
         </div>
       </div>
 
-      <Gruppo titolo="Tiratore" evidenza righe={[
+      <Gruppo titolo={t('Tiratore')} evidenza righe={[
         { to: '/io/atleta', titolo: 'Atleta', sotto: 'Divisione, classe, categoria, mano forte, arma' },
         { to: '/io/tempi', titolo: 'Tempi tecnici', sotto: 'Estrazione, split, transizioni, ricariche, movimento', segnale: prop?.voci.length ? 'Aggiorna' : undefined },
         { to: '/io/abilita', titolo: 'Abilità', sotto: 'Questionario e misure dai video' },
         { to: '/io/gara', titolo: 'Tempi di gara', sotto: 'Short, Medium, Long' },
       ]} />
 
-      <Gruppo titolo="Obiettivi e materiale" righe={[
+      <Gruppo titolo={t('Obiettivi e materiale')} righe={[
         { to: '/io/obiettivi', titolo: 'Obiettivi' },
         { to: '/attrezzatura', titolo: 'Armi', sotto: 'Colpi, manutenzioni, parti' },
         { to: '/munizioni', titolo: 'Munizioni e ricariche', sotto: 'Ricette, cronografo, scorte' },
       ]} />
 
-      <Gruppo titolo="App" righe={[
+      <Gruppo titolo={t('App')} righe={[
         { to: '/impostazioni', titolo: 'Impostazioni', sotto: 'Account e sincronizzazione, intelligenza artificiale, licenza, backup' },
         { to: '/feedback', titolo: 'Invia un feedback', sotto: 'Un problema o un’idea: scrivi a chi sviluppa Hitframe' },
       ]} />

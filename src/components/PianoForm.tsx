@@ -8,6 +8,7 @@ import type { Evento } from '../db/types'
 import { dopoSalvataggio, primaDiEliminare } from '../google/calendar'
 import { fmtMedio, fromKey, toKey } from '../lib/date'
 import { Sheet, useToast } from './ui'
+import { t as tr } from '../i18n/i18n'
 
 const GIORNI = ['Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab', 'Dom'] // indice 0 = lunedì
 
@@ -98,7 +99,7 @@ export default function PianoForm({ analisiId, focus, dataGara, nomeGara, onClos
   async function elimina() {
     setOccupato(true)
     await rimuoviEsistenti()
-    toast('Piano rimosso dal calendario')
+    toast(tr('Piano rimosso dal calendario'))
     onClose()
   }
 
@@ -106,15 +107,13 @@ export default function PianoForm({ analisiId, focus, dataGara, nomeGara, onClos
   const nBianco = sessioni.length - nFuoco
 
   return (
-    <Sheet title="Piano verso la gara" onClose={onClose}>
+    <Sheet title={tr('Piano verso la gara')} onClose={onClose}>
       <div className="form">
-        <p className="prose" style={{ margin: 0 }}>
-          Da domani a {fmtMedio(a)}, il giorno prima di <b>{nomeGara}</b>. Ogni sessione lavora su una delle priorità della gara, a rotazione, con i drill adatti.
-        </p>
-        {a < da && <div className="card avviso">La gara è troppo vicina per un piano.</div>}
+        <p className="prose" style={{ margin: 0 }}>{tr('Da domani a {v1}, il giorno prima di', { v1: fmtMedio(a) })}{' '}<b>{nomeGara}</b>{tr('. Ogni sessione lavora su una delle priorità della gara, a rotazione, con i drill adatti.')}</p>
+        {a < da && <div className="card avviso">{tr('La gara è troppo vicina per un piano.')}</div>}
 
         <div className="field">
-          <span className="label">Giorni a fuoco</span>
+          <span className="label">{tr('Giorni a fuoco')}</span>
           <div className="chips">
             {GIORNI.map((g, i) => (
               <button key={g} type="button" className={`chip-giorno${fuoco.includes(i) ? ' fuoco' : ''}`} aria-pressed={fuoco.includes(i)}
@@ -123,7 +122,7 @@ export default function PianoForm({ analisiId, focus, dataGara, nomeGara, onClos
           </div>
         </div>
         <div className="field">
-          <span className="label">Giorni in bianco</span>
+          <span className="label">{tr('Giorni in bianco')}</span>
           <div className="chips">
             {GIORNI.map((g, i) => (
               <button key={g} type="button" className={`chip-giorno${bianco.includes(i) ? ' bianco' : ''}`} aria-pressed={bianco.includes(i)}
@@ -133,17 +132,17 @@ export default function PianoForm({ analisiId, focus, dataGara, nomeGara, onClos
         </div>
         <div className="fields-2">
           <div className="field">
-            <label htmlFor="pi-of">Ora a fuoco</label>
+            <label htmlFor="pi-of">{tr('Ora a fuoco')}</label>
             <input id="pi-of" type="time" className="input" value={oraFuoco} onChange={(e) => setOraFuoco(e.target.value)} />
           </div>
           <div className="field">
-            <label htmlFor="pi-ob">Ora in bianco</label>
+            <label htmlFor="pi-ob">{tr('Ora in bianco')}</label>
             <input id="pi-ob" type="time" className="input" value={oraBianco} onChange={(e) => setOraBianco(e.target.value)} />
           </div>
         </div>
 
         <div className="card" style={{ background: 'var(--bg)' }}>
-          <div className="title" style={{ fontWeight: 600, marginBottom: 6 }}>{nFuoco} a fuoco · {nBianco} in bianco</div>
+          <div className="title" style={{ fontWeight: 600, marginBottom: 6 }}>{tr('{nFuoco} a fuoco · {nBianco} in bianco', { nFuoco, nBianco })}</div>
           <div className="list" style={{ gap: 4, maxHeight: 220, overflowY: 'auto' }}>
             {sessioni.map((s) => (
               <div key={s.data} className="meta" style={{ fontSize: 13, color: 'var(--muted)' }}>
@@ -155,17 +154,15 @@ export default function PianoForm({ analisiId, focus, dataGara, nomeGara, onClos
         </div>
 
         {esistenti.length > 0 && (
-          <p className="prose" style={{ margin: 0, fontSize: 13 }}>
-            C’è già un piano per questa gara ({esistenti.length} sessioni): verrà sostituito, anche su Google Calendar.
-          </p>
+          <p className="prose" style={{ margin: 0, fontSize: 13 }}>{tr('C’è già un piano per questa gara ({length} sessioni): verrà sostituito, anche su Google Calendar.', { length: esistenti.length })}</p>
         )}
 
         <div className="row">
-          {esistenti.length > 0 && <button className="btn ghost" onClick={elimina} disabled={occupato}>Rimuovi piano</button>}
+          {esistenti.length > 0 && <button className="btn ghost" onClick={elimina} disabled={occupato}>{tr('Rimuovi piano')}</button>}
           <div className="spacer" />
-          <button className="btn" onClick={onClose}>Annulla</button>
+          <button className="btn" onClick={onClose}>{tr('Annulla')}</button>
           <button className="btn primary" onClick={crea} disabled={occupato || !sessioni.length}>
-            {esistenti.length ? 'Sostituisci piano' : 'Crea piano'}
+            {esistenti.length ? tr('Sostituisci piano') : tr('Crea piano')}
           </button>
         </div>
       </div>

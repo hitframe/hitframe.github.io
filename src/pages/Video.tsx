@@ -7,6 +7,7 @@ import { PageHeader, useToast } from '../components/ui'
 import { db } from '../db/db'
 import { fmt } from '../lib/date'
 import { CHIAVE_STORICO_SPLIT, daRunSplit, impronta, sintesiCorsa, valida, type RunSplit } from '../video/corse'
+import { t as tr } from '../i18n/i18n'
 
 // GDA Split è una pagina a sé dentro l'app (public/split): con ?hf=1 mostra il tasto per tornare a Hitframe
 const SPLIT = 'split/index.html?hf=1'
@@ -41,7 +42,7 @@ export default function Video() {
 
   async function importa(lista: ReturnType<typeof daRunSplit>[]) {
     const nuove = lista.filter((c) => !gia.has(impronta(c)) && c.colpi.length)
-    if (!nuove.length) { toast('Niente di nuovo da importare'); return }
+    if (!nuove.length) { toast(tr('Niente di nuovo da importare')); return }
     await db.corse.bulkAdd(nuove)
     toast(`${nuove.length} run importate: aprile per collegarle ad allenamento o gara`)
   }
@@ -54,27 +55,26 @@ export default function Video() {
       if (!lista.length) throw new Error()
       await importa(lista)
     } catch {
-      toast('Non è un file di GDA Split (JSON)')
+      toast(tr('Non è un file di GDA Split (JSON)'))
     }
   }
 
   return (
     <div className="page">
-      <PageHeader title="Video" sub="Analisi dei tuoi video POV con GDA Split" />
+      <PageHeader title={tr('Video')} sub={tr('Analisi dei tuoi video POV con GDA Split')} />
       <section className="card video-hero">
-        <div className="card-title" style={{ marginBottom: 0 }}><span><Clapperboard size={20} style={{ verticalAlign: -3, color: 'var(--accent)' }} /> GDA Split</span></div>
-        <p>Scegli un video di allenamento o di gara: in pochi secondi hai beep, colpi, split e tempo, da correggere a mano dove serve.</p>
-        <a className="btn primary" href={SPLIT}><Clapperboard size={20} /> Analizza un video</a>
+        <div className="card-title" style={{ marginBottom: 0 }}><span><Clapperboard size={20} style={{ verticalAlign: -3, color: 'var(--accent)' }} />{' '}{tr('GDA Split')}</span></div>
+        <p>{tr('Scegli un video di allenamento o di gara: in pochi secondi hai beep, colpi, split e tempo, da correggere a mano dove serve.')}</p>
+        <a className="btn primary" href={SPLIT}><Clapperboard size={20} />{' '}{tr('Analizza un video')}</a>
       </section>
       <section className="card">
-        <div className="card-title"><span><Gauge size={18} style={{ verticalAlign: -3 }} /> Le tue run</span><Link to="/video/storico">Storico misure</Link></div>
+        <div className="card-title"><span><Gauge size={18} style={{ verticalAlign: -3 }} />{' '}{tr('Le tue run')}</span><Link to="/video/storico">{tr('Storico misure')}</Link></div>
         {daImportare.length > 0 && (
           <button className="btn" style={{ marginBottom: 10 }} onClick={() => importa(daImportare)}>
-            <Download size={18} /> Importa {daImportare.length} run dallo storico di GDA Split
-          </button>
+            <Download size={18} />{' '}{tr('Importa {length} run dallo storico di GDA Split', { length: daImportare.length })}</button>
         )}
         {corse.length === 0 ? (
-          <p className="prose" style={{ margin: 0 }}>Analizza un video e tocca <b>“Salva in Hitframe”</b> nella scheda Split: i tempi di estrazione, split, transizioni, ricariche e movimenti finiscono qui e nel tuo quadro.</p>
+          <p className="prose" style={{ margin: 0 }}>{tr('Analizza un video e tocca')}{' '}<b>{tr('“Salva in Hitframe”')}</b>{' '}{tr('nella scheda Split: i tempi di estrazione, split, transizioni, ricariche e movimenti finiscono qui e nel tuo quadro.')}</p>
         ) : (
           <div className="list">
             {corse.map((c) => {
@@ -86,8 +86,7 @@ export default function Video() {
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div className="title">{c.titolo}</div>
                     <div className="meta">
-                      {fmt(c.data, 'd MMM yy')}{c.dataFonte !== 'video' && c.dataFonte !== 'manuale' && c.dataFonte !== 'evento' ? <span className="run-badge"> (data da verificare)</span> : null} · {CONTESTO[c.contesto]}{ev ? ` · ${ev.titolo}` : ''}{c.stage ? ` · stage ${c.stage}` : ''} · {s.colpi} colpi · {f2(c.tempoTimer ?? s.totale)} s
-                      {s.daIndicare > 0 && <span className="run-badge"> · {s.daIndicare} pause da indicare</span>}
+                      {fmt(c.data, 'd MMM yy')}{c.dataFonte !== 'video' && c.dataFonte !== 'manuale' && c.dataFonte !== 'evento' ? <span className="run-badge">{' '}{tr('(data da verificare)')}</span> : null} · {CONTESTO[c.contesto]}{ev ? ` · ${ev.titolo}` : ''}{c.stage ? ` · stage ${c.stage}` : ''}{' '}{tr('· {colpi} colpi · {v3} s', { colpi: s.colpi, v3: f2(c.tempoTimer ?? s.totale) })}{s.daIndicare > 0 && <span className="run-badge">{' '}{tr('· {daIndicare} pause da indicare', { daIndicare: s.daIndicare })}</span>}
                     </div>
                   </div>
                   <ChevronRight size={18} />
@@ -96,7 +95,7 @@ export default function Video() {
             })}
           </div>
         )}
-        <button className="btn ghost" style={{ marginTop: 10 }} onClick={() => file.current?.click()}><Upload size={18} /> Importa un file JSON di GDA Split</button>
+        <button className="btn ghost" style={{ marginTop: 10 }} onClick={() => file.current?.click()}><Upload size={18} />{' '}{tr('Importa un file JSON di GDA Split')}</button>
         <input ref={file} type="file" accept="application/json,.json" hidden onChange={(e) => { void daFile(e.target.files?.[0]); e.target.value = '' }} />
       </section>
 

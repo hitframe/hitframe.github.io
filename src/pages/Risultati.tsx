@@ -12,6 +12,7 @@ import { componiLettura, type Schermata } from '../risultati/schermate'
 import type { EsitoOcr } from '../risultati/ocr'
 import { getImp, setImp } from '../db/db'
 import { Plus, Star, X } from 'lucide-react'
+import { t as tr } from '../i18n/i18n'
 
 const TIPI = { overall: 'Classifica generale', stage: 'Classifiche degli stage', verify: 'Verify (Score Verification)' }
 
@@ -40,7 +41,7 @@ export default function Risultati() {
     const doppia = (await db.risultati.toArray()).find((x) => x.gara === r.gara && x.data === r.data)
     if (doppia) { r.avversari = doppia.avversari; await db.risultati.delete(doppia.id!) }
     const id = (await db.risultati.add(r)) as number
-    if (vai) { toast('Risultati importati'); navigate(`/risultati/${id}`) }
+    if (vai) { toast(tr('Risultati importati')); navigate(`/risultati/${id}`) }
     return id
   }
 
@@ -50,7 +51,7 @@ export default function Risultati() {
     setCoda(altre)
     setScelta(p ?? null)
     setFiltro('')
-    if (!p) toast('Risultati importati')
+    if (!p) toast(tr('Risultati importati'))
   }
 
   /** Screenshot di PractiScore: OCR sul dispositivo, poi un controllo prima di importare. */
@@ -113,11 +114,11 @@ export default function Risultati() {
         else daScegliere.push(lf)
       }
       if (daScegliere.length) prossima(daScegliere)
-      else if (valide.length === 1) { toast('Risultati importati'); navigate(`/risultati/${ultimo}`) }
+      else if (valide.length === 1) { toast(tr('Risultati importati')); navigate(`/risultati/${ultimo}`) }
       else toast(`${valide.length} gare importate`)
     } catch (e) {
       console.error(e)
-      setErrore('Non riesco a leggere questi PDF.')
+      setErrore(tr('Non riesco a leggere questi PDF.'))
     } finally {
       setStato('')
       if (input.current) input.current.value = ''
@@ -126,21 +127,17 @@ export default function Risultati() {
 
   return (
     <div className="page">
-      <PageHeader title="Risultati" sub="Classifiche, errori, avversari e cosa allenare" />
+      <PageHeader title={tr('Risultati')} sub={tr('Classifiche, errori, avversari e cosa allenare')} />
       <SpazioPartner posto="risultati" zona="alto" />
       <section className="card form">
-        <p className="prose" style={{ margin: 0 }}>
-          Carica insieme i PDF dei risultati, anche di più gare in una volta: <b>classifica generale</b> (Overall), <b>classifiche degli stage</b> (Stage Results) e <b>Verify</b> (Score Verification).
-          Oppure gli <b>screenshot di PractiScore</b>: la pagina Match e quella di ogni stage, con la tabella fino alle colonne A, C, D, M.
-          Ti trovo dal nome del profilo e calcolo dove hai perso punti e quanto pesa ogni errore.
-        </p>
+        <p className="prose" style={{ margin: 0 }}>{tr('Carica insieme i PDF dei risultati, anche di più gare in una volta:')}{' '}<b>{tr('classifica generale')}</b>{' '}{tr('(Overall),')}{' '}<b>{tr('classifiche degli stage')}</b>{' '}{tr('(Stage Results) e')}{' '}<b>{tr('Verify')}</b>{' '}{tr('(Score Verification). Oppure gli')}{' '}<b>{tr('screenshot di PractiScore')}</b>{tr(': la pagina Match e quella di ogni stage, con la tabella fino alle colonne A, C, D, M. Ti trovo dal nome del profilo e calcolo dove hai perso punti e quanto pesa ogni errore.')}</p>
         <input ref={input} type="file" accept="application/pdf,image/*" multiple hidden onChange={(e) => carica(e.target.files)} />
         <div className="row">
           <button className="btn primary" onClick={() => input.current?.click()} disabled={stato === 'lettura'}>
-            <FileUp size={18} /> {stato === 'lettura' ? (avanz || 'Leggo…') : 'Carica PDF o screenshot'}
+            <FileUp size={18} /> {stato === 'lettura' ? (avanz || tr('Leggo…')) : tr('Carica PDF o screenshot')}
           </button>
         </div>
-        {stato === 'lettura' && avanz && <p className="prose" style={{ margin: 0, fontSize: 13 }}>La lettura avviene sul telefono: nessun dato esce dal dispositivo.</p>}
+        {stato === 'lettura' && avanz && <p className="prose" style={{ margin: 0, fontSize: 13 }}>{tr('La lettura avviene sul telefono: nessun dato esce dal dispositivo.')}</p>}
         {errore && <div className="card avviso"><AlertTriangle size={18} color="var(--accent)" style={{ flexShrink: 0 }} /> {errore}</div>}
       </section>
 
@@ -168,15 +165,15 @@ export default function Risultati() {
       {revisione && <RevisioneScreenshot rev={revisione} onChange={setRevisione} onClose={() => setRevisione(null)} onImporta={importaScreenshot} />}
 
       {scelta && (
-        <Sheet title="Chi sei in classifica?" onClose={() => prossima(coda)}>
+        <Sheet title={tr('Chi sei in classifica?')} onClose={() => prossima(coda)}>
           <p className="prose" style={{ marginTop: 0 }}><b>{scelta.lettura.gara}</b></p>
           <p className="prose" style={{ marginTop: 0 }}>
-            {profilo?.nome ? `Non trovo “${profilo.nome}”.` : 'Nel profilo manca il nome.'} Scegli il tuo nome: {scelta.lettura.tipi.map((t) => TIPI[t]).join(', ')} letti.
+            {profilo?.nome ? `Non trovo “${profilo.nome}”.` : tr('Nel profilo manca il nome.')}{' '}{tr('Scegli il tuo nome:')}{' '}{scelta.lettura.tipi.map((t) => TIPI[t]).join(', ')} letti.
           </p>
-          <input className="input" placeholder="Cerca cognome" value={filtro} onChange={(e) => setFiltro(e.target.value)} aria-label="Cerca cognome" />
+          <input className="input" placeholder={tr('Cerca cognome')} value={filtro} onChange={(e) => setFiltro(e.target.value)} aria-label={tr('Cerca cognome')} />
           <div className="list" style={{ marginTop: 10, maxHeight: 360, overflow: 'auto' }}>
             {elencoTiratori(scelta.lettura).filter((t) => t.nome.toLowerCase().includes(filtro.toLowerCase())).slice(0, 60).map((t) => (
-              <button key={`${t.divisione}-${t.num}`} className="item" style={{ textAlign: 'left', color: 'var(--text)' }} onClick={async () => { const s = scelta; const id = await salva(s, t.divisione, t.num, false); if (coda.length) prossima(coda); else { setScelta(null); toast('Risultati importati'); navigate(`/risultati/${id}`) } }}>
+              <button key={`${t.divisione}-${t.num}`} className="item" style={{ textAlign: 'left', color: 'var(--text)' }} onClick={async () => { const s = scelta; const id = await salva(s, t.divisione, t.num, false); if (coda.length) prossima(coda); else { setScelta(null); toast(tr('Risultati importati')); navigate(`/risultati/${id}`) } }}>
                 <div className="title">{t.nome}</div>
                 <div className="meta">{t.divisione} · #{t.num}</div>
               </button>
@@ -202,15 +199,12 @@ function Rivali({ risultati }: { risultati: RisultatoGara[] }) {
   }
   return (
     <section className="card form">
-      <div className="card-title" style={{ marginBottom: 0 }}><span><Star size={18} style={{ verticalAlign: -3 }} /> Avversari che segui</span></div>
-      <p className="prose" style={{ margin: 0, fontSize: 13 }}>
-        Scrivi i nomi con cui vuoi il confronto diretto: li ritrovo in ogni gara importata, nella sezione Avversari.
-        Con il mirino scegli il tuo <b>riferimento</b>: un tiratore costante che usi come metro, gara dopo gara, con il Verify stage per stage.
-      </p>
+      <div className="card-title" style={{ marginBottom: 0 }}><span><Star size={18} style={{ verticalAlign: -3 }} />{' '}{tr('Avversari che segui')}</span></div>
+      <p className="prose" style={{ margin: 0, fontSize: 13 }}>{tr('Scrivi i nomi con cui vuoi il confronto diretto: li ritrovo in ogni gara importata, nella sezione Avversari. Con il mirino scegli il tuo')}{' '}<b>{tr('riferimento')}</b>{tr(': un tiratore costante che usi come metro, gara dopo gara, con il Verify stage per stage.')}</p>
       <div className="row">
-        <input className="input" style={{ flex: 1 }} list="nomi-rivali" placeholder="Nome e cognome" aria-label="Nome avversario" value={nome} onChange={(e) => setNome(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && aggiungi()} />
+        <input className="input" style={{ flex: 1 }} list="nomi-rivali" placeholder={tr('Nome e cognome')} aria-label={tr('Nome avversario')} value={nome} onChange={(e) => setNome(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && aggiungi()} />
         <datalist id="nomi-rivali">{nomi.map((n) => <option key={n} value={n} />)}</datalist>
-        <button className="btn" onClick={aggiungi} disabled={!nome.trim()}><Plus size={16} /> Aggiungi</button>
+        <button className="btn" onClick={aggiungi} disabled={!nome.trim()}><Plus size={16} />{' '}{tr('Aggiungi')}</button>
       </div>
       {rivali.length > 0 && (
         <div className="list">
@@ -219,16 +213,16 @@ function Rivali({ risultati }: { risultati: RisultatoGara[] }) {
             return (
               <div key={n} className="item" style={{ display: 'block' }}>
                 <div className="row">
-                  <div className="title" style={{ flex: 1 }}>{n}{riferimento === n && <span className="badge" style={{ marginLeft: 8, color: 'var(--accent)' }}>Riferimento</span>}</div>
+                  <div className="title" style={{ flex: 1 }}>{n}{riferimento === n && <span className="badge" style={{ marginLeft: 8, color: 'var(--accent)' }}>{tr('Riferimento')}</span>}</div>
                   <button className="btn ghost icon" aria-pressed={riferimento === n} aria-label={riferimento === n ? `${n} non è più il riferimento` : `Usa ${n} come riferimento`}
                     onClick={() => setImp('riferimento', riferimento === n ? '' : n)}><Crosshair size={16} color={riferimento === n ? 'var(--accent)' : undefined} /></button>
                   <button className="btn ghost icon" aria-label={`Smetti di seguire ${n}`} onClick={async () => { await setImp('rivali', rivali.filter((x) => x !== n)); if (riferimento === n) await setImp('riferimento', '') }}><X size={16} /></button>
                 </div>
                 <div className="meta">
-                  {gare.length === 0 ? 'Non presente nelle gare importate (stessa divisione).' : gare.map(({ r, c, io }) => {
+                  {gare.length === 0 ? tr('Non presente nelle gare importate (stessa divisione).') : gare.map(({ r, c, io }) => {
                     const d = (io?.punti ?? 0) - c!.punti
                     const pct = c!.punti ? ((io?.punti ?? 0) / c!.punti) * 100 : 0
-                    return <div key={r.id}>{r.gara}: {c!.pos}° · tu {io?.pos}° · {d >= 0 ? `+${d.toFixed(1).replace('.', ',')}` : d.toFixed(1).replace('.', ',')} punti{riferimento === n ? ` · sei al ${pct.toFixed(1).replace('.', ',')}%` : ''}</div>
+                    return <div key={r.id}>{tr('{gara}: {pos}° · tu {pos2}° ·', { gara: r.gara, pos: c!.pos, pos2: io?.pos })}{' '}{d >= 0 ? `+${d.toFixed(1).replace('.', ',')}` : d.toFixed(1).replace('.', ',')}{' '}{tr('punti')}{riferimento === n ? ` · sei al ${pct.toFixed(1).replace('.', ',')}%` : ''}</div>
                   })}
                 </div>
               </div>
@@ -250,21 +244,19 @@ function RevisioneScreenshot({ rev, onChange, onClose, onImporta }: {
   const cambiaStage = (i: number, n: number) => onChange({ ...rev, schermate: rev.schermate.map((x, j): Schermata => (j === i ? { ...x, stage: n, stageDedotto: false } : x)) })
   const doppi = rev.schermate.filter((x) => x.tipo === 'stage').map((x) => x.stage)
   return (
-    <Sheet title="Screenshot letti" onClose={onClose}>
-      <p className="prose" style={{ marginTop: 0 }}>
-        Controlla che ogni screenshot sia lo stage giusto. Più screenshot dello stesso stage (tabella scorsa) si uniscono da soli.
-      </p>
+    <Sheet title={tr('Screenshot letti')} onClose={onClose}>
+      <p className="prose" style={{ marginTop: 0 }}>{tr('Controlla che ogni screenshot sia lo stage giusto. Più screenshot dello stesso stage (tabella scorsa) si uniscono da soli.')}</p>
       <div className="list">
         {rev.schermate.map((x, i) => (
           <div key={x.file + i} className="item" style={{ alignItems: 'center' }}>
             <ImageIcon size={18} color="var(--faint)" />
             <div style={{ flex: 1, minWidth: 0 }}>
-              <div className="title">{x.tipo === 'match' ? 'Classifica generale' : `Stage ${x.stage}`}{x.stageDedotto ? <span className="meta" style={{ color: 'var(--accent)' }}> · numero dedotto, controlla</span> : null}</div>
-              <div className="meta" style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{x.righe.length} tiratori · {x.file}</div>
+              <div className="title">{x.tipo === 'match' ? tr('Classifica generale') : `Stage ${x.stage}`}{x.stageDedotto ? <span className="meta" style={{ color: 'var(--accent)' }}>{' '}{tr('· numero dedotto, controlla')}</span> : null}</div>
+              <div className="meta" style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{tr('{length} tiratori · {file}', { length: x.righe.length, file: x.file })}</div>
             </div>
             {x.tipo === 'stage' && (
               <select className="select" style={{ width: 'auto', minHeight: 36 }} aria-label={`Stage di ${x.file}`} value={String(x.stage)} onChange={(e) => cambiaStage(i, +e.target.value)}>
-                {Array.from({ length: Math.max(12, ...doppi.map((n) => n ?? 0)) }, (_, k) => k + 1).map((n) => <option key={n} value={n}>Stage {n}</option>)}
+                {Array.from({ length: Math.max(12, ...doppi.map((n) => n ?? 0)) }, (_, k) => k + 1).map((n) => <option key={n} value={n}>{tr('Stage {n}', { n })}</option>)}
               </select>
             )}
           </div>
@@ -273,23 +265,23 @@ function RevisioneScreenshot({ rev, onChange, onClose, onImporta }: {
       {riepilogo.dubbi.length > 0 && (
         <div className="card avviso" style={{ marginTop: 10 }}>
           <AlertTriangle size={18} color="var(--accent)" style={{ flexShrink: 0 }} />
-          <div>Da verificare: {riepilogo.dubbi.map((d) => `${d.nome} (stage ${d.stage})`).join(', ')}. Gli altri numeri tornano con l’aritmetica del punteggio.</div>
+          <div>{tr('Da verificare:')}{' '}{riepilogo.dubbi.map((d) => `${d.nome} (stage ${d.stage})`).join(', ')}{tr('. Gli altri numeri tornano con l’aritmetica del punteggio.')}</div>
         </div>
       )}
-      {rev.scartati.length > 0 && <p className="prose" style={{ fontSize: 13 }}>Non riconosciuti: {rev.scartati.join(', ')}.</p>}
-      {!riepilogo.match && <p className="prose" style={{ fontSize: 13 }}>Manca la pagina Match: la classifica finale la ricostruisco dagli stage, con i soli tiratori visibili.</p>}
+      {rev.scartati.length > 0 && <p className="prose" style={{ fontSize: 13 }}>{tr('Non riconosciuti: {v1}.', { v1: rev.scartati.join(', ') })}</p>}
+      {!riepilogo.match && <p className="prose" style={{ fontSize: 13 }}>{tr('Manca la pagina Match: la classifica finale la ricostruisco dagli stage, con i soli tiratori visibili.')}</p>}
       <div className="field" style={{ marginTop: 10 }}>
-        <label htmlFor="rev-gara">Nome della gara</label>
+        <label htmlFor="rev-gara">{tr('Nome della gara')}</label>
         <input id="rev-gara" className="input" value={rev.gara} onChange={(e) => onChange({ ...rev, gara: e.target.value })} />
       </div>
       <div className="field">
-        <label htmlFor="rev-data">Data</label>
+        <label htmlFor="rev-data">{tr('Data')}</label>
         <input id="rev-data" className="input" type="date" value={rev.data ?? ''} onChange={(e) => onChange({ ...rev, data: e.target.value || null })} />
       </div>
       <div className="row" style={{ marginTop: 12 }}>
         <div className="spacer" />
-        <button className="btn" onClick={onClose}>Annulla</button>
-        <button className="btn primary" onClick={() => onImporta(rev)}>Importa</button>
+        <button className="btn" onClick={onClose}>{tr('Annulla')}</button>
+        <button className="btn primary" onClick={() => onImporta(rev)}>{tr('Importa')}</button>
       </div>
     </Sheet>
   )

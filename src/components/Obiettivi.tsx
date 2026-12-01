@@ -7,6 +7,7 @@ import { fmt } from '../lib/date'
 import { ETICHETTE_STATO, nuovoObiettivo, tappeSuggerite, valuta, type DatiAtleta, type Stato } from '../obiettivi/valuta'
 import { puntiGara } from '../statistiche/calcoli'
 import { numOrNull, Segmented, Sheet, useToast } from './ui'
+import { t as tr } from '../i18n/i18n'
 
 export const COLORI_STATO: Record<Stato, string> = {
   raggiunto: 'var(--ok)', 'in-linea': 'var(--ok)', attenzione: 'var(--accent)', 'fuori-strada': 'var(--fuoco)', 'pochi-dati': 'var(--muted)',
@@ -48,11 +49,11 @@ export function CardObiettivo({ o, dati, onModifica, compatta = false }: { o: Ob
       <div className="row" style={{ alignItems: 'flex-start', gap: 10 }}>
         <Flag size={18} color={COLORI_STATO[v.stato]} style={{ marginTop: 3, flexShrink: 0 }} />
         <div style={{ flex: 1, minWidth: 0 }}>
-          <div className="title">{o.titolo || 'Obiettivo'}</div>
-          <div className="meta">{o.orizzonte === 'breve' ? 'Breve termine' : 'Lungo termine'} · entro {fmt(o.entro, 'd MMM yyyy')}{o.classe ? ` · classe ${o.classe}` : ''}</div>
+          <div className="title">{o.titolo || tr('Obiettivo')}</div>
+          <div className="meta">{o.orizzonte === 'breve' ? tr('Breve termine') : tr('Lungo termine')}{' '}{tr('· entro {v1}', { v1: fmt(o.entro, 'd MMM yyyy') })}{o.classe ? ` · classe ${o.classe}` : ''}</div>
           <span className="badge" style={{ color: COLORI_STATO[v.stato], marginTop: 6, display: 'inline-block' }}>{ETICHETTE_STATO[v.stato]}</span>
         </div>
-        {onModifica && <button className="btn icon ghost" style={{ width: 36, minHeight: 36 }} aria-label="Modifica obiettivo" onClick={onModifica}><Pencil size={16} /></button>}
+        {onModifica && <button className="btn icon ghost" style={{ width: 36, minHeight: 36 }} aria-label={tr('Modifica obiettivo')} onClick={onModifica}><Pencil size={16} /></button>}
       </div>
       <div style={{ marginTop: 8, fontWeight: 700 }}>{v.titolo}</div>
       {v.avanzamento !== null && <div className="progresso" style={{ height: 8 }}><span style={{ width: `${v.avanzamento}%`, background: COLORI_STATO[v.stato] }} /></div>}
@@ -61,7 +62,7 @@ export function CardObiettivo({ o, dati, onModifica, compatta = false }: { o: Ob
           <ul className="obiettivo-righe">{v.dettagli.map((d) => <li key={d}>{d}</li>)}</ul>
           {v.azioni.length > 0 && (
             <>
-              <div className="label" style={{ marginTop: 6 }}>Cosa fare</div>
+              <div className="label" style={{ marginTop: 6 }}>{tr('Cosa fare')}</div>
               <ul className="obiettivo-righe azioni">{v.azioni.map((d) => <li key={d}>{d}</li>)}</ul>
             </>
           )}
@@ -100,7 +101,7 @@ function EditorObiettivo({ iniziale, onClose }: { iniziale: Obiettivo; onClose: 
   }
   async function elimina() {
     await salvaObiettivi((l) => l.filter((x) => x.id !== o.id))
-    toast('Obiettivo eliminato')
+    toast(tr('Obiettivo eliminato'))
     onClose()
   }
   const aggiungiTappa = (testo: string) => {
@@ -110,73 +111,73 @@ function EditorObiettivo({ iniziale, onClose }: { iniziale: Obiettivo; onClose: 
   }
 
   return (
-    <Sheet title={esiste ? 'Modifica obiettivo' : 'Nuovo obiettivo'} onClose={onClose}>
+    <Sheet title={esiste ? tr('Modifica obiettivo') : tr('Nuovo obiettivo')} onClose={onClose}>
       <form className="form" onSubmit={salva}>
-        <Segmented<'breve' | 'lungo'> label="Orizzonte" value={o.orizzonte} onChange={(v) => set('orizzonte', v)}
+        <Segmented<'breve' | 'lungo'> label={tr('Orizzonte')} value={o.orizzonte} onChange={(v) => set('orizzonte', v)}
           options={[{ value: 'breve', label: 'Breve termine' }, { value: 'lungo', label: 'Lungo termine' }]} />
         <div className="field">
-          <label htmlFor="ob-titolo">Obiettivo</label>
+          <label htmlFor="ob-titolo">{tr('Obiettivo')}</label>
           <input id="ob-titolo" className="input" value={o.titolo} onChange={(e) => set('titolo', e.target.value)}
-            placeholder={o.orizzonte === 'breve' ? 'Es. Confermare la classe Master nel 2027' : 'Es. Partecipare ai Mondiali Handgun 2029'} required />
+            placeholder={o.orizzonte === 'breve' ? tr('Es. Confermare la classe Master nel 2027') : tr('Es. Partecipare ai Mondiali Handgun 2029')} required />
         </div>
         <div className="fields-2">
           <div className="field">
-            <label htmlFor="ob-entro">Entro</label>
+            <label htmlFor="ob-entro">{tr('Entro')}</label>
             <input id="ob-entro" type="date" className="input" value={o.entro} onChange={(e) => set('entro', e.target.value)} required />
           </div>
           <div className="field">
-            <label htmlFor="ob-classe">Classe collegata</label>
+            <label htmlFor="ob-classe">{tr('Classe collegata')}</label>
             <select id="ob-classe" className="input" value={o.classe ?? ''} onChange={(e) => set('classe', e.target.value || undefined)}>
-              <option value="">Nessuna</option>
+              <option value="">{tr('Nessuna')}</option>
               {['D', 'C', 'B', 'A', 'Master', 'Grand Master'].map((c) => <option key={c}>{c}</option>)}
             </select>
           </div>
         </div>
-        <Segmented<TipoObiettivo> label="Come lo misuro" value={o.tipo} onChange={(v) => set('tipo', v)} options={TIPI} />
+        <Segmented<TipoObiettivo> label={tr('Come lo misuro')} value={o.tipo} onChange={(v) => set('tipo', v)} options={TIPI} />
         {(o.tipo === 'media' || o.tipo === 'reale') && (
           <>
             <div className="fields-2">
               <div className="field">
-                <label htmlFor="ob-min">{o.tipo === 'media' ? 'Media minima %' : 'Reale minimo'}</label>
+                <label htmlFor="ob-min">{o.tipo === 'media' ? tr('Media minima %') : tr('Reale minimo')}</label>
                 <input id="ob-min" className="input" inputMode="decimal" value={testiNum.min} onChange={(e) => setTestiNum((t) => ({ ...t, min: e.target.value }))} placeholder="82" />
               </div>
               <div className="field">
-                <label htmlFor="ob-max">{o.tipo === 'media' ? 'Fino a %' : 'Fino a'}</label>
+                <label htmlFor="ob-max">{o.tipo === 'media' ? tr('Fino a %') : tr('Fino a')}</label>
                 <input id="ob-max" className="input" inputMode="decimal" value={testiNum.max} onChange={(e) => setTestiNum((t) => ({ ...t, max: e.target.value }))} placeholder="89" />
               </div>
             </div>
             <span className="hint" style={{ marginTop: -8 }}>
-              {o.tipo === 'media' ? 'Percentuale in classifica di divisione, come nelle classifiche ufficiali.' : 'Punteggio reale: non dipende da chi c’era in gara (100 = Grand Master in forma).'}
+              {o.tipo === 'media' ? tr('Percentuale in classifica di divisione, come nelle classifiche ufficiali.') : tr('Punteggio reale: non dipende da chi c’era in gara (100 = Grand Master in forma).')}
             </span>
           </>
         )}
         <div className="field">
-          <label htmlFor="ob-tappa">Tappe intermedie</label>
+          <label htmlFor="ob-tappa">{tr('Tappe intermedie')}</label>
           {o.tappe.map((t, i) => (
             <div key={i} className="row" style={{ flexWrap: 'nowrap' }}>
               <span style={{ flex: 1, fontSize: 14 }}>{t.testo}</span>
-              <button type="button" className="btn icon ghost" style={{ width: 36, minHeight: 36 }} aria-label="Togli tappa" onClick={() => set('tappe', o.tappe.filter((_, k) => k !== i))}><Trash2 size={15} /></button>
+              <button type="button" className="btn icon ghost" style={{ width: 36, minHeight: 36 }} aria-label={tr('Togli tappa')} onClick={() => set('tappe', o.tappe.filter((_, k) => k !== i))}><Trash2 size={15} /></button>
             </div>
           ))}
           <div className="row" style={{ flexWrap: 'nowrap' }}>
             <input id="ob-tappa" className="input" style={{ flex: 1 }} value={nuovaTappa} onChange={(e) => setNuovaTappa(e.target.value)}
-              onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); aggiungiTappa(nuovaTappa) } }} placeholder="Es. 3 gare Level III nel 2027" />
+              onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); aggiungiTappa(nuovaTappa) } }} placeholder={tr('Es. 3 gare Level III nel 2027')} />
             <button type="button" className="btn" onClick={() => aggiungiTappa(nuovaTappa)}><Plus size={16} /></button>
           </div>
           {suggerite.length > 0 && (
             <div className="chips" style={{ marginTop: 6 }}>
-              <span className="meta"><Sparkles size={13} style={{ verticalAlign: -2 }} /> Suggerite:</span>
+              <span className="meta"><Sparkles size={13} style={{ verticalAlign: -2 }} />{' '}{tr('Suggerite:')}</span>
               {suggerite.map((s) => <button type="button" key={s} className="chip" onClick={() => aggiungiTappa(s)}>+ {s}</button>)}
             </div>
           )}
         </div>
         <div className="field">
-          <label htmlFor="ob-note">Note</label>
+          <label htmlFor="ob-note">{tr('Note')}</label>
           <textarea id="ob-note" className="input" rows={2} value={o.note} onChange={(e) => set('note', e.target.value)} />
         </div>
         <div className="row">
-          <button type="submit" className="btn primary">Salva</button>
-          {esiste && <button type="button" className="btn ghost danger" onClick={elimina}><Trash2 size={16} /> Elimina</button>}
+          <button type="submit" className="btn primary">{tr('Salva')}</button>
+          {esiste && <button type="button" className="btn ghost danger" onClick={elimina}><Trash2 size={16} />{' '}{tr('Elimina')}</button>}
         </div>
       </form>
     </Sheet>
@@ -193,14 +194,11 @@ export function SezioneObiettivi() {
   return (
     <section className="card">
       <div className="card-title">
-        <span>Obiettivi</span>
-        <button className="btn" style={{ minHeight: 36 }} onClick={() => setModifica(nuovoObiettivo())}><Plus size={16} /> Aggiungi</button>
+        <span>{tr('Obiettivi')}</span>
+        <button className="btn" style={{ minHeight: 36 }} onClick={() => setModifica(nuovoObiettivo())}><Plus size={16} />{' '}{tr('Aggiungi')}</button>
       </div>
       {ordinati.length === 0 ? (
-        <p className="prose" style={{ margin: 0, fontSize: 14 }}>
-          Scrivi dove vuoi arrivare e entro quando: per esempio “confermare la classe Master nel 2027 con una media tra l’82 e l’89%”.
-          Gara dopo gara ti dico se l’andamento basta o cosa correggere.
-        </p>
+        <p className="prose" style={{ margin: 0, fontSize: 14 }}>{tr('Scrivi dove vuoi arrivare e entro quando: per esempio “confermare la classe Master nel 2027 con una media tra l’82 e l’89%”. Gara dopo gara ti dico se l’andamento basta o cosa correggere.')}</p>
       ) : (
         <div className="list">{ordinati.map((o) => <CardObiettivo key={o.id} o={o} dati={dati} onModifica={() => setModifica(o)} />)}</div>
       )}

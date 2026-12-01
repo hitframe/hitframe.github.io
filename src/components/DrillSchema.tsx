@@ -1,6 +1,7 @@
 import { Trash2 } from 'lucide-react'
 import { useRef, useState, type PointerEvent as PE } from 'react'
 import type { ElementoSchema, Schema, TipoElemento } from '../allenamento/schemi'
+import { t as tr } from '../i18n/i18n'
 
 const COL = {
   carta: '#c9a77a', cartaBordo: '#8a6c45', ns: '#f4f4f2', acciaio: '#2f6fd6', acciaioBordo: '#173f80',
@@ -64,7 +65,7 @@ function Elemento({ e, v, sel }: { e: ElementoSchema; v: Vista; sel: boolean }) 
     case 'mini':
       return <g style={evid}><Sagoma cx={x} cy={y} h={e.t === 'mini' ? s * 0.75 : s} fill={COL.carta} stroke={COL.cartaBordo} />{etichetta(s * 0.5 + 11)}</g>
     case 'noshoot':
-      return <g style={evid}><Sagoma cx={x} cy={y} h={s} fill={COL.ns} stroke="#999" zone={false} /><text x={x} y={y + 3} textAnchor="middle" fontSize={8} fontWeight={800} fill="#c33">NS</text></g>
+      return <g style={evid}><Sagoma cx={x} cy={y} h={s} fill={COL.ns} stroke="#999" zone={false} /><text x={x} y={y + 3} textAnchor="middle" fontSize={8} fontWeight={800} fill="#c33">{tr('NS')}</text></g>
     case 'popper':
     case 'miniPopper': {
       // sagoma del popper IPSC: testa tonda, collo stretto, corpo che si allarga, base
@@ -124,8 +125,8 @@ function Elemento({ e, v, sel }: { e: ElementoSchema; v: Vista; sel: boolean }) 
         <g style={evid}>
           <circle cx={x} cy={y} r={r} fill={COL.tiratore} />
           <path d={`M${x - 5},${y + dir * 4} L${x},${y + dir * (r + 7)} L${x + 5},${y + dir * 4}`} fill={COL.tiratore} />
-          <text x={x} y={y + 3.5} textAnchor="middle" fontSize={9} fontWeight={800} fill="var(--accent-ink)">TU</text>
-          {e.verso === 'indietro' && <text x={x} y={y + 26} textAnchor="middle" fontSize={9} fill="var(--muted)">di spalle</text>}
+          <text x={x} y={y + 3.5} textAnchor="middle" fontSize={9} fontWeight={800} fill="var(--accent-ink)">{tr('TU')}</text>
+          {e.verso === 'indietro' && <text x={x} y={y + 26} textAnchor="middle" fontSize={9} fill="var(--muted)">{tr('di spalle')}</text>}
         </g>
       )
     }
@@ -139,7 +140,7 @@ function Elemento({ e, v, sel }: { e: ElementoSchema; v: Vista; sel: boolean }) 
     }
     case 'tavolo': {
       const w = 1.2 * v.sx, h = Math.max(10, 0.5 * v.sy)
-      return <g style={evid}><rect x={x - w / 2} y={y - h / 2} width={w} height={h} rx={2} fill={COL.tavolo} /><text x={x} y={y + 3} textAnchor="middle" fontSize={8} fill="#fff">tavolo</text></g>
+      return <g style={evid}><rect x={x - w / 2} y={y - h / 2} width={w} height={h} rx={2} fill={COL.tavolo} /><text x={x} y={y + 3} textAnchor="middle" fontSize={8} fill="#fff">{tr('tavolo')}</text></g>
     }
     case 'muro':
     case 'freccia':
@@ -308,12 +309,12 @@ export function EditorSchema({ schema, onChange, campo, extra, onSelect, strumen
         ))}
       </div>
       <p className="prose" style={{ margin: 0, fontSize: 12 }}>
-        {strumento === 'sposta' ? 'Trascina un elemento per spostarlo, toccalo per modificarlo.' : LINEARI.includes(strumento as TipoElemento) ? 'Trascina sul disegno per tracciare.' : 'Tocca il disegno per aggiungere. I bersagli in alto, tu in basso.'}
+        {strumento === 'sposta' ? tr('Trascina un elemento per spostarlo, toccalo per modificarlo.') : LINEARI.includes(strumento as TipoElemento) ? tr('Trascina sul disegno per tracciare.') : tr('Tocca il disegno per aggiungere. I bersagli in alto, tu in basso.')}
       </p>
-      <Tela schema={schema} v={v} sel={sel} svgRef={svg} onPointerDown={down} onPointerMove={move} onPointerUp={up} etichetta="Editor del disegno">{extra?.(mappa)}</Tela>
+      <Tela schema={schema} v={v} sel={sel} svgRef={svg} onPointerDown={down} onPointerMove={move} onPointerUp={up} etichetta={tr('Editor del disegno')}>{extra?.(mappa)}</Tela>
       {!campo && (
         <div className="row" style={{ fontSize: 13 }}>
-          <span className="label">Campo</span>
+          <span className="label">{tr('Campo')}</span>
           {CAMPI.map((c) => <button type="button" key={c.nome} className={`chip-giorno${dim.l === c.l && dim.p === c.p ? ' attivo' : ''}`} style={{ minHeight: 30, padding: '0 10px' }} onClick={() => setDim(c)}>{c.nome}</button>)}
         </div>
       )}
@@ -321,31 +322,31 @@ export function EditorSchema({ schema, onChange, campo, extra, onSelect, strumen
         <div className="card" style={{ background: 'var(--bg)', padding: 12 }}>
           <div className="fields-3">
             {['carta', 'mini', 'popper', 'miniPopper', 'piastra', 'box', 'noshoot', 'bobber'].includes(s.t) && (
-              <div className="field"><label htmlFor="se-id">Nome</label><input id="se-id" className="input" value={s.id ?? ''} onChange={(e) => aggiorna(sel, { id: e.target.value })} /></div>
+              <div className="field"><label htmlFor="se-id">{tr('Nome')}</label><input id="se-id" className="input" value={s.id ?? ''} onChange={(e) => aggiorna(sel, { id: e.target.value })} /></div>
             )}
             {['carta', 'mini', 'popper', 'miniPopper', 'bobber'].includes(s.t) && (
-              <div className="field"><label htmlFor="se-nota">Colpi / nota</label><input id="se-nota" className="input" value={s.nota ?? ''} onChange={(e) => aggiorna(sel, { nota: e.target.value })} /></div>
+              <div className="field"><label htmlFor="se-nota">{tr('Colpi / nota')}</label><input id="se-nota" className="input" value={s.nota ?? ''} onChange={(e) => aggiorna(sel, { nota: e.target.value })} /></div>
             )}
             {!LINEARI.includes(s.t) && (
-              <div className="field"><label htmlFor="se-x">Laterale (m)</label><input id="se-x" className="input" inputMode="decimal" value={String(s.x).replace('.', ',')} onChange={(e) => { const n = Number(e.target.value.replace(',', '.')); if (Number.isFinite(n)) aggiorna(sel, { x: n }) }} /></div>
+              <div className="field"><label htmlFor="se-x">{tr('Laterale (m)')}</label><input id="se-x" className="input" inputMode="decimal" value={String(s.x).replace('.', ',')} onChange={(e) => { const n = Number(e.target.value.replace(',', '.')); if (Number.isFinite(n)) aggiorna(sel, { x: n }) }} /></div>
             )}
             {!LINEARI.includes(s.t) && (
-              <div className="field"><label htmlFor="se-y">Distanza (m)</label><input id="se-y" className="input" inputMode="decimal" value={String(s.y).replace('.', ',')} onChange={(e) => { const n = Number(e.target.value.replace(',', '.')); if (Number.isFinite(n)) aggiorna(sel, { y: n }) }} /></div>
+              <div className="field"><label htmlFor="se-y">{tr('Distanza (m)')}</label><input id="se-y" className="input" inputMode="decimal" value={String(s.y).replace('.', ',')} onChange={(e) => { const n = Number(e.target.value.replace(',', '.')); if (Number.isFinite(n)) aggiorna(sel, { y: n }) }} /></div>
             )}
           </div>
           <div className="row" style={{ marginTop: 8 }}>
             {s.t === 'piastra' && (
               <button type="button" className="btn" style={{ minHeight: 36 }} onClick={() => aggiorna(sel, { variante: s.variante === 'terra' ? 'asta' : 'terra' })}>
-                {s.variante === 'terra' ? 'A terra' : 'Su asta da 1 m'}
+                {s.variante === 'terra' ? tr('A terra') : tr('Su asta da 1 m')}
               </button>
             )}
             {s.t === 'tiratore' && (
               <button type="button" className="btn" style={{ minHeight: 36 }} onClick={() => aggiorna(sel, { verso: s.verso === 'indietro' ? 'avanti' : 'indietro' })}>
-                {s.verso === 'indietro' ? 'Di spalle' : 'Fronte ai bersagli'}
+                {s.verso === 'indietro' ? tr('Di spalle') : tr('Fronte ai bersagli')}
               </button>
             )}
             <div className="spacer" />
-            <button type="button" className="btn ghost" style={{ minHeight: 36 }} onClick={() => { onChange({ elementi: el.filter((_, k) => k !== sel) }); setSel(null) }}><Trash2 size={16} /> Togli</button>
+            <button type="button" className="btn ghost" style={{ minHeight: 36 }} onClick={() => { onChange({ elementi: el.filter((_, k) => k !== sel) }); setSel(null) }}><Trash2 size={16} />{' '}{tr('Togli')}</button>
           </div>
         </div>
       )}

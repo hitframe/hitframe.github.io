@@ -5,6 +5,7 @@ import { db } from '../db/db'
 import type { VoceDiario } from '../db/types'
 import { quando } from '../lib/date'
 import DiarioForm from './DiarioForm'
+import { t } from '../i18n/i18n'
 
 /** Le voci del diario legate a un evento o a una data: il diario parla con tutto il resto. */
 export default function DiarioCollegato({ eventoId, date, titolo = 'Dal diario', invito }: { eventoId: number | null; date: string[]; titolo?: string; invito: string }) {
@@ -17,14 +18,14 @@ export default function DiarioCollegato({ eventoId, date, titolo = 'Dal diario',
     <section className="card">
       <div className="card-title">
         <span><BookOpen size={18} style={{ verticalAlign: -3 }} /> {titolo}</span>
-        <button className="btn ghost" style={{ minHeight: 36 }} onClick={() => setForm({})}><PenLine size={16} /> Scrivi</button>
+        <button className="btn ghost" style={{ minHeight: 36 }} onClick={() => setForm({})}><PenLine size={16} />{' '}{t('Scrivi')}</button>
       </div>
       {voci.length === 0 ? <p className="prose" style={{ margin: 0, fontSize: 13 }}>{invito}</p> : (
         <div className="list">
           {voci.map((v) => (
             <button key={v.id} className="item" style={{ display: 'block', textAlign: 'left', color: 'var(--text)' }} onClick={() => setForm({ voce: v })}>
-              <div className="title">{v.titolo || 'Nota'}</div>
-              <div className="meta">{quando(v.data)} · umore {v.umore}/5 · energia {v.energia}/5 · concentrazione {v.concentrazione}/5{v.sonnoOre ? ` · ${v.sonnoOre} h di sonno` : ''}</div>
+              <div className="title">{v.titolo || t('Nota')}</div>
+              <div className="meta">{t('{v0} · umore {umore}/5 · energia {energia}/5 · concentrazione {concentrazione}/5', { v0: quando(v.data), umore: v.umore, energia: v.energia, concentrazione: v.concentrazione })}{v.sonnoOre ? ` · ${v.sonnoOre} h di sonno` : ''}</div>
               {v.testo && <div className="meta" style={{ marginTop: 4, color: 'var(--muted)' }}>{v.testo.length > 220 ? `${v.testo.slice(0, 220)}…` : v.testo}</div>}
             </button>
           ))}

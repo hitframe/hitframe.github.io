@@ -9,6 +9,7 @@ import { useEffect, useState } from 'react'
 import { aggiornaAnnunci, BASE_REMOTA, imposta, POSIZIONI, posizioneDi, POSTI, REPO_ANNUNCI, useAdminAnnunci, useAnnunci, type Annunci, type Annuncio } from '../annunci/annunci'
 import { SchedaAnnuncio } from '../components/Partner'
 import { PageHeader, Segmented, useToast } from '../components/ui'
+import { t as tr } from '../i18n/i18n'
 
 const REPO = REPO_ANNUNCI
 const K_TOKEN = 'hf-gh-token' // solo su questo dispositivo, mai sincronizzato
@@ -69,8 +70,8 @@ export default function GestioneAnnunci() {
   if (!admin) {
     return (
       <div className="page">
-        <PageHeader title="Partner e pubblicità" />
-        <div className="card"><p className="prose" style={{ margin: 0 }}>Questa sezione è riservata all’amministratore di Hitframe.</p></div>
+        <PageHeader title={tr('Partner e pubblicità')} />
+        <div className="card"><p className="prose" style={{ margin: 0 }}>{tr('Questa sezione è riservata all’amministratore di Hitframe.')}</p></div>
       </div>
     )
   }
@@ -81,7 +82,7 @@ export default function GestioneAnnunci() {
   const aggiungi = (tipo: Annuncio['tipo']) => { const x = nuovo(tipo); setModificato(true); setBozza((l) => [...l, x]); setAperto(x.id) }
 
   async function pubblica() {
-    if (!token.trim()) { toast('Serve la chiave GitHub'); return }
+    if (!token.trim()) { toast(tr('Serve la chiave GitHub')); return }
     localStorage.setItem(K_TOKEN, token.trim())
     setOccupato(true)
     try {
@@ -102,7 +103,7 @@ export default function GestioneAnnunci() {
       imposta(dati)
       setModificato(false)
       setStato('Pubblicato. Gli utenti lo vedono entro qualche minuto, alla prossima apertura dell’app.')
-      toast('Annunci pubblicati')
+      toast(tr('Annunci pubblicati'))
     } catch (e) {
       setStato((e as Error).message)
     } finally { setOccupato(false) }
@@ -110,26 +111,26 @@ export default function GestioneAnnunci() {
 
   return (
     <div className="page">
-      <PageHeader title="Partner e pubblicità" sub="Le modifiche arrivano a tutti senza una nuova versione dell’app." />
+      <PageHeader title={tr('Partner e pubblicità')} sub={tr('Le modifiche arrivano a tutti senza una nuova versione dell’app.')} />
 
       {bozza.map((a, i) => (
         <section key={a.id} className="card form" style={{ gap: 10, opacity: a.attivo ? 1 : 0.6 }}>
           <div className="row" style={{ flexWrap: 'nowrap' }}>
             <button className="btn ghost" style={{ flex: 1, justifyContent: 'flex-start', minWidth: 0 }} onClick={() => setAperto(aperto === a.id ? null : a.id)}>
-              <span className="badge">{a.tipo === 'partner' ? 'Partner' : 'Pubblicità'}</span>
-              <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{a.nome || 'Senza nome'}</span>
-              {!a.attivo && <span className="meta">· spento</span>}
+              <span className="badge">{a.tipo === 'partner' ? tr('Partner') : tr('Pubblicità')}</span>
+              <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{a.nome || tr('Senza nome')}</span>
+              {!a.attivo && <span className="meta">{tr('· spento')}</span>}
             </button>
-            <button className="btn icon ghost" aria-label="Su" onClick={() => sposta(i, -1)} disabled={i === 0}><ArrowUp size={18} /></button>
-            <button className="btn icon ghost" aria-label="Giù" onClick={() => sposta(i, 1)} disabled={i === bozza.length - 1}><ArrowDown size={18} /></button>
+            <button className="btn icon ghost" aria-label={tr('Su')} onClick={() => sposta(i, -1)} disabled={i === 0}><ArrowUp size={18} /></button>
+            <button className="btn icon ghost" aria-label={tr('Giù')} onClick={() => sposta(i, 1)} disabled={i === bozza.length - 1}><ArrowDown size={18} /></button>
           </div>
           <SchedaAnnuncio p={{ ...a, logo: a.nuovoLogo ?? a.logo, link: undefined }} />
           {aperto === a.id && (
             <>
-              <label className="check"><input type="checkbox" checked={a.attivo} onChange={(e) => cambia(a.id, { attivo: e.target.checked })} /> Visibile</label>
-              <Segmented label="Tipo" value={a.tipo} onChange={(v) => cambia(a.id, { tipo: v })} options={[{ value: 'partner', label: 'Partner' }, { value: 'pubblicita', label: 'Pubblicità' }]} />
+              <label className="check"><input type="checkbox" checked={a.attivo} onChange={(e) => cambia(a.id, { attivo: e.target.checked })} />{' '}{tr('Visibile')}</label>
+              <Segmented label={tr('Tipo')} value={a.tipo} onChange={(v) => cambia(a.id, { tipo: v })} options={[{ value: 'partner', label: 'Partner' }, { value: 'pubblicita', label: 'Pubblicità' }]} />
               <div className="field">
-                <span className="label">Dove compare</span>
+                <span className="label">{tr('Dove compare')}</span>
                 <div className="chips">
                   {POSTI.map((p) => (
                     <button key={p.id} type="button" className={`chip${a.posti.includes(p.id) ? ' on' : ''}`} aria-pressed={a.posti.includes(p.id)}
@@ -139,54 +140,52 @@ export default function GestioneAnnunci() {
               </div>
               {POSTI.filter((p) => a.posti.includes(p.id) && POSIZIONI[p.id].length > 1).map((p) => (
                 <div key={p.id} className="field">
-                  <span className="label">Dove, in {p.nome}</span>
+                  <span className="label">{tr('Dove, in {nome}', { nome: p.nome })}</span>
                   <Segmented label={`Dove, in ${p.nome}`} value={posizioneDi(a, p.id)}
                     onChange={(v) => cambia(a.id, { posizioni: { ...a.posizioni, [p.id]: v } })}
                     options={POSIZIONI[p.id].map((x) => ({ value: x.id, label: x.nome }))} />
                 </div>
               ))}
-              <div className="field"><label htmlFor={`et-${a.id}`}>Etichetta</label><input id={`et-${a.id}`} className="input" value={a.etichetta} onChange={(e) => cambia(a.id, { etichetta: e.target.value })} /></div>
-              <div className="field"><label htmlFor={`no-${a.id}`}>Nome</label><input id={`no-${a.id}`} className="input" value={a.nome} onChange={(e) => cambia(a.id, { nome: e.target.value })} /></div>
-              <div className="field"><label htmlFor={`me-${a.id}`}>Riga sotto</label><input id={`me-${a.id}`} className="input" value={a.messaggio} onChange={(e) => cambia(a.id, { messaggio: e.target.value })} /></div>
-              <div className="field"><label htmlFor={`li-${a.id}`}>Link (Instagram, sito…)</label><input id={`li-${a.id}`} className="input" type="url" inputMode="url" value={a.link ?? ''} onChange={(e) => cambia(a.id, { link: e.target.value })} /></div>
+              <div className="field"><label htmlFor={`et-${a.id}`}>{tr('Etichetta')}</label><input id={`et-${a.id}`} className="input" value={a.etichetta} onChange={(e) => cambia(a.id, { etichetta: e.target.value })} /></div>
+              <div className="field"><label htmlFor={`no-${a.id}`}>{tr('Nome')}</label><input id={`no-${a.id}`} className="input" value={a.nome} onChange={(e) => cambia(a.id, { nome: e.target.value })} /></div>
+              <div className="field"><label htmlFor={`me-${a.id}`}>{tr('Riga sotto')}</label><input id={`me-${a.id}`} className="input" value={a.messaggio} onChange={(e) => cambia(a.id, { messaggio: e.target.value })} /></div>
+              <div className="field"><label htmlFor={`li-${a.id}`}>{tr('Link (Instagram, sito…)')}</label><input id={`li-${a.id}`} className="input" type="url" inputMode="url" value={a.link ?? ''} onChange={(e) => cambia(a.id, { link: e.target.value })} /></div>
               <div className="field">
-                <span className="label">Logo</span>
+                <span className="label">{tr('Logo')}</span>
                 <label className="btn" style={{ alignSelf: 'flex-start' }}>
-                  <ImagePlus size={18} /> Scegli immagine
-                  <input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden onChange={async (e) => {
+                  <ImagePlus size={18} />{' '}{tr('Scegli immagine')}<input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden onChange={async (e) => {
                     const f = e.target.files?.[0]; if (!f) return
                     cambia(a.id, { nuovoLogo: await preparaLogo(f, a.tipo === 'partner' ? 256 : 800) })
                   }} />
                 </label>
-                <span className="meta" style={{ fontSize: 12 }}>Meglio un PNG trasparente. Un logo bianco si legge bene sullo sfondo scuro dell’app.</span>
+                <span className="meta" style={{ fontSize: 12 }}>{tr('Meglio un PNG trasparente. Un logo bianco si legge bene sullo sfondo scuro dell’app.')}</span>
               </div>
-              <Segmented label="Sfondo del logo" value={a.sfondoLogo} onChange={(v) => cambia(a.id, { sfondoLogo: v })} options={[{ value: 'nessuno', label: 'Trasparente' }, { value: 'tondo', label: 'Cerchio bianco' }]} />
-              <button className="btn ghost danger" style={{ alignSelf: 'flex-start' }} onClick={() => elimina(a.id)}><Trash2 size={18} /> Togli</button>
+              <Segmented label={tr('Sfondo del logo')} value={a.sfondoLogo} onChange={(v) => cambia(a.id, { sfondoLogo: v })} options={[{ value: 'nessuno', label: 'Trasparente' }, { value: 'tondo', label: 'Cerchio bianco' }]} />
+              <button className="btn ghost danger" style={{ alignSelf: 'flex-start' }} onClick={() => elimina(a.id)}><Trash2 size={18} />{' '}{tr('Togli')}</button>
             </>
           )}
         </section>
       ))}
 
       <div className="row">
-        <button className="btn" onClick={() => aggiungi('partner')}><Plus size={18} /> Partner</button>
-        <button className="btn" onClick={() => aggiungi('pubblicita')}><Plus size={18} /> Pubblicità</button>
+        <button className="btn" onClick={() => aggiungi('partner')}><Plus size={18} />{' '}{tr('Partner')}</button>
+        <button className="btn" onClick={() => aggiungi('pubblicita')}><Plus size={18} />{' '}{tr('Pubblicità')}</button>
       </div>
 
       <section className="card form" style={{ gap: 10 }}>
-        <div className="card-title" style={{ marginBottom: 0 }}>Pubblica</div>
+        <div className="card-title" style={{ marginBottom: 0 }}>{tr('Pubblica')}</div>
         <div className="field">
-          <label htmlFor="gh-token">Chiave GitHub</label>
-          <input id="gh-token" className="input" type="password" autoComplete="off" value={token} onChange={(e) => setToken(e.target.value)} placeholder="github_pat_…" />
-          <span className="meta" style={{ fontSize: 12 }}>
-            Resta solo su questo dispositivo. Si crea una volta su GitHub: <b>Fine-grained token</b>, repository <b>{REPO}</b>, permesso <b>Contents: Read and write</b>.{' '}
-            <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noreferrer">Crea la chiave <ExternalLink size={12} style={{ verticalAlign: -1 }} /></a>
+          <label htmlFor="gh-token">{tr('Chiave GitHub')}</label>
+          <input id="gh-token" className="input" type="password" autoComplete="off" value={token} onChange={(e) => setToken(e.target.value)} placeholder={tr('github_pat_…')} />
+          <span className="meta" style={{ fontSize: 12 }}>{tr('Resta solo su questo dispositivo. Si crea una volta su GitHub:')}{' '}<b>{tr('Fine-grained token')}</b>{tr(', repository')}{' '}<b>{REPO}</b>{tr(', permesso')}{' '}<b>{tr('Contents: Read and write')}</b>.{' '}
+            <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noreferrer">{tr('Crea la chiave')}{' '}<ExternalLink size={12} style={{ verticalAlign: -1 }} /></a>
           </span>
         </div>
         <button className="btn primary" onClick={pubblica} disabled={occupato || !modificato}>
-          <UploadCloud size={18} /> {modificato ? 'Pubblica le modifiche' : 'Nessuna modifica da pubblicare'}
+          <UploadCloud size={18} /> {modificato ? tr('Pubblica le modifiche') : tr('Nessuna modifica da pubblicare')}
         </button>
         {stato && <p className="prose" style={{ margin: 0, fontSize: 13 }}>{stato}</p>}
-        {modificato && <button className="btn ghost" style={{ alignSelf: 'flex-start' }} onClick={() => { setModificato(false); setBozza(pubblicati.spazi) }}>Annulla le modifiche</button>}
+        {modificato && <button className="btn ghost" style={{ alignSelf: 'flex-start' }} onClick={() => { setModificato(false); setBozza(pubblicati.spazi) }}>{tr('Annulla le modifiche')}</button>}
       </section>
     </div>
   )

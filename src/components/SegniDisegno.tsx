@@ -6,6 +6,7 @@ import { Maximize2, Minimize2, Move, Trash2, Undo2 } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { TIPI_BERSAGLIO, type TipoBersaglio } from '../analisi/mappa'
 import { DISTANZE, etichetteSegni, NOMI_MOV, NOMI_VIS, type Movimento, type Segno, type Visibilita } from '../analisi/schema'
+import { t as tr } from '../i18n/i18n'
 
 type Modo = 'P' | 'pos' | 'carta' | 'metallo' | 'modifica'
 const TIPI: TipoBersaglio[] = ['carta', 'mini', 'popper', 'miniPopper', 'piastra']
@@ -102,18 +103,18 @@ export default function SegniDisegno({ img, segni, distanze, profondita, onChang
 
   return (
     <div className="segni">
-      <div className="segni-barra" role="toolbar" aria-label="Cosa segni">
+      <div className="segni-barra" role="toolbar" aria-label={tr('Cosa segni')}>
         {([['P', 'P'], ['pos', '+ Posizione'], ['carta', 'Carta'], ['metallo', 'Metallo'], ['modifica', 'Modifica']] as [Modo, string][]).map(([m, l]) => (
           <button key={m} type="button" className={`chip${modo === m && !sposta ? ' on' : ''}`} aria-pressed={modo === m} onClick={() => { setModo(m); setSel(null); setSposta(false) }}>{l}</button>
         ))}
         <span className="spacer" />
-        <button type="button" className="btn ghost icon" onClick={annulla} disabled={!storia.current.length} aria-label="Annulla l’ultimo segno"><Undo2 size={18} /></button>
+        <button type="button" className="btn ghost icon" onClick={annulla} disabled={!storia.current.length} aria-label={tr('Annulla l’ultimo segno')}><Undo2 size={18} /></button>
       </div>
       <p className="segni-guida" aria-live="polite">{guida}</p>
 
       <div className={`segni-scroll${grande ? ' grande' : ''}${modo === 'modifica' ? ' modifica' : ''}`}>
         <div className="segni-box" ref={box} onClick={tocca} style={{ aspectRatio: `${img.w} / ${img.h}` }}>
-          <img src={img.url} alt="Disegno dello stage" draggable={false} />
+          <img src={img.url} alt={tr('Disegno dello stage')} draggable={false} />
           <svg viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
             {linee.map((l, i) => <line key={i} x1={l.a.x} y1={l.a.y} x2={l.b.x} y2={l.b.y} className="segni-mira" />)}
             {punti.length > 1 && <polyline points={punti.map((p) => `${p.x},${p.y}`).join(' ')} className="segni-percorso" />}
@@ -123,32 +124,32 @@ export default function SegniDisegno({ img, segni, distanze, profondita, onChang
               className={`segno ${x.k}${x.k === 'bers' && TIPI_BERSAGLIO[x.tipo ?? 'carta'].metallo ? ' metallo' : ''}${x.vis && x.vis !== 'piena' ? ' parz' : ''}${x.mov ? ' mov' : ''}${sel === i ? ' sel' : ''}${attiva === i ? ' attiva' : ''}`}
               style={{ left: `${x.x / 10}%`, top: `${x.y / 10}%` }}
               onClick={(e) => scegli(i, e)}
-              aria-label={x.k === 'P' ? 'Partenza' : x.k === 'pos' ? `Posizione ${etichette[i]}` : `Bersaglio ${etichette[i]}`}>
+              aria-label={x.k === 'P' ? tr('Partenza') : x.k === 'pos' ? `Posizione ${etichette[i]}` : `Bersaglio ${etichette[i]}`}>
               {etichette[i]}
             </button>
           ))}
         </div>
       </div>
       <div className="row" style={{ justifyContent: 'space-between' }}>
-        <div className="chips" aria-label="Profondità dello stage">
+        <div className="chips" aria-label={tr('Profondità dello stage')}>
           {[15, 20, 25, 30].map((m) => <button key={m} type="button" className={`chip${profondita === m ? ' on' : ''}`} onClick={() => onProfondita(m)}>{m} m</button>)}
         </div>
-        <button type="button" className="btn ghost icon" onClick={() => setGrande(!grande)} aria-label={grande ? 'Rimpicciolisci' : 'Ingrandisci'}>{grande ? <Minimize2 size={18} /> : <Maximize2 size={18} />}</button>
+        <button type="button" className="btn ghost icon" onClick={() => setGrande(!grande)} aria-label={grande ? tr('Rimpicciolisci') : tr('Ingrandisci')}>{grande ? <Minimize2 size={18} /> : <Maximize2 size={18} />}</button>
       </div>
-      <p className="meta" style={{ margin: 0 }}>Profondità dalla fault line più bassa al parapalle: serve per i metri. Level II fino a 20 m, Level III fino a 30 m.</p>
+      <p className="meta" style={{ margin: 0 }}>{tr('Profondità dalla fault line più bassa al parapalle: serve per i metri. Level II fino a 20 m, Level III fino a 30 m.')}</p>
 
       {s && sel != null && (
         <div className="segni-pannello">
           <div className="row">
-            <b style={{ fontSize: 15 }}>{s.k === 'P' ? 'Partenza' : s.k === 'pos' ? `Posizione ${etichette[sel]}` : `Bersaglio ${etichette[sel]}`}</b>
+            <b style={{ fontSize: 15 }}>{s.k === 'P' ? tr('Partenza') : s.k === 'pos' ? `Posizione ${etichette[sel]}` : `Bersaglio ${etichette[sel]}`}</b>
             <span className="spacer" />
-            <button type="button" className={`btn${sposta ? ' primary' : ''}`} onClick={() => setSposta(!sposta)}><Move size={16} /> Sposta</button>
-            <button type="button" className="btn ghost icon" onClick={togli} aria-label="Togli"><Trash2 size={18} /></button>
+            <button type="button" className={`btn${sposta ? ' primary' : ''}`} onClick={() => setSposta(!sposta)}><Move size={16} />{' '}{tr('Sposta')}</button>
+            <button type="button" className="btn ghost icon" onClick={togli} aria-label={tr('Togli')}><Trash2 size={18} /></button>
           </div>
           {s.k === 'pos' && (
             <>
-              <input className="input" value={s.nome ?? ''} placeholder="Nome (es. dietro i barili)" onChange={(e) => onChange(segni.map((x, i) => (i === sel ? { ...x, nome: e.target.value } : x)))} />
-              <button type="button" className="btn" onClick={() => { setModo('carta'); setAttiva(sel); setSel(null) }}>Aggiungi bersagli da {etichette[sel]}</button>
+              <input className="input" value={s.nome ?? ''} placeholder={tr('Nome (es. dietro i barili)')} onChange={(e) => onChange(segni.map((x, i) => (i === sel ? { ...x, nome: e.target.value } : x)))} />
+              <button type="button" className="btn" onClick={() => { setModo('carta'); setAttiva(sel); setSel(null) }}>{tr('Aggiungi bersagli da {v1}', { v1: etichette[sel] })}</button>
             </>
           )}
           {s.k === 'bers' && (
@@ -157,13 +158,13 @@ export default function SegniDisegno({ img, segni, distanze, profondita, onChang
               <div className="chips">{(Object.keys(NOMI_VIS) as Visibilita[]).map((v) => <button key={v} type="button" className={`chip${(s.vis ?? 'piena') === v ? ' on' : ''}`} onClick={() => aggiorna({ vis: v })}>{NOMI_VIS[v]}</button>)}</div>
               <div className="chips">{(Object.keys(NOMI_MOV) as Movimento[]).map((m) => <button key={m} type="button" className={`chip${(s.mov ?? 'fermo') === m ? ' on' : ''}`} onClick={() => aggiorna({ mov: m === 'fermo' ? undefined : m })}>{NOMI_MOV[m]}</button>)}</div>
               <div className="chips">
-                <button type="button" className={`chip${s.d == null ? ' on' : ''}`} onClick={() => aggiorna({ d: undefined })}>Dal disegno{distanze[sel] != null ? ` · ${distanze[sel]} m` : ''}</button>
+                <button type="button" className={`chip${s.d == null ? ' on' : ''}`} onClick={() => aggiorna({ d: undefined })}>{tr('Dal disegno')}{distanze[sel] != null ? ` · ${distanze[sel]} m` : ''}</button>
                 {DISTANZE.map((d) => <button key={d} type="button" className={`chip${s.d === d ? ' on' : ''}`} onClick={() => aggiorna({ d })}>{d} m</button>)}
               </div>
-              <label className="row" style={{ gap: 10 }}><input type="checkbox" checked={!!s.mobile} onChange={(e) => aggiorna({ mobile: e.target.checked })} /> Mobile o attivato</label>
+              <label className="row" style={{ gap: 10 }}><input type="checkbox" checked={!!s.mobile} onChange={(e) => aggiorna({ mobile: e.target.checked })} />{' '}{tr('Mobile o attivato')}</label>
             </>
           )}
-          <button type="button" className="btn primary" onClick={() => { setSel(null); setSposta(false) }}>Fatto</button>
+          <button type="button" className="btn primary" onClick={() => { setSel(null); setSposta(false) }}>{tr('Fatto')}</button>
         </div>
       )}
     </div>

@@ -14,6 +14,7 @@ import { CLASSE_A_OBIETTIVO, obiettivoPer, type ClasseObiettivo } from '../allen
 import { fmt2, statistiche, trovaDrill } from '../allenamento/servizi'
 import { db, normalizzaProfilo } from '../db/db'
 import { quando } from '../lib/date'
+import { t } from '../i18n/i18n'
 
 const CLASSI_OB: ClasseObiettivo[] = ['C', 'B', 'A', 'M', 'GM']
 
@@ -54,8 +55,8 @@ export default function DrillDettaglio() {
   if (!d) {
     return (
       <div className="page">
-        <Link to="/allenamento" className="btn ghost" style={{ alignSelf: 'flex-start' }}><ArrowLeft size={18} /> Allenamento</Link>
-        <div className="card">Drill non trovato.</div>
+        <Link to="/allenamento" className="btn ghost" style={{ alignSelf: 'flex-start' }}><ArrowLeft size={18} />{' '}{t('Allenamento')}</Link>
+        <div className="card">{t('Drill non trovato.')}</div>
       </div>
     )
   }
@@ -66,7 +67,7 @@ export default function DrillDettaglio() {
 
   return (
     <div className="page">
-      <Link to="/allenamento" className="btn ghost" style={{ alignSelf: 'flex-start', marginLeft: -8 }}><ArrowLeft size={18} /> Allenamento</Link>
+      <Link to="/allenamento" className="btn ghost" style={{ alignSelf: 'flex-start', marginLeft: -8 }}><ArrowLeft size={18} />{' '}{t('Allenamento')}</Link>
       {sessione && (() => {
         const lista = sessione.drill ?? []
         const i = lista.indexOf(d.id)
@@ -75,40 +76,39 @@ export default function DrillDettaglio() {
         const fatte = prove.filter((p) => p.eventoId === sessione.id).length
         return (
           <div className="sessione-banner">
-            <span style={{ flex: 1, minWidth: 160 }}>
-              Sessione <b>{sessione.titolo}</b>{i >= 0 ? ` · drill ${i + 1} di ${lista.length}` : ''}{fatte ? ` · ${fatte} ${fatte === 1 ? 'prova registrata' : 'prove registrate'} qui` : ''}
+            <span style={{ flex: 1, minWidth: 160 }}>{t('Sessione')}{' '}<b>{sessione.titolo}</b>{i >= 0 ? ` · drill ${i + 1} di ${lista.length}` : ''}{fatte ? ` · ${fatte} ${fatte === 1 ? 'prova registrata' : 'prove registrate'} qui` : ''}
             </span>
-            {prec && <Link className="btn ghost" style={{ minHeight: 34 }} to={`/allenamento/${prec}?evento=${sessione.id}`}><ChevronLeft size={16} /> Prec.</Link>}
-            {succ && <Link className="btn ghost" style={{ minHeight: 34 }} to={`/allenamento/${succ}?evento=${sessione.id}`}>Succ. <ChevronRight size={16} /></Link>}
+            {prec && <Link className="btn ghost" style={{ minHeight: 34 }} to={`/allenamento/${prec}?evento=${sessione.id}`}><ChevronLeft size={16} />{' '}{t('Prec.')}</Link>}
+            {succ && <Link className="btn ghost" style={{ minHeight: 34 }} to={`/allenamento/${succ}?evento=${sessione.id}`}>{t('Succ.')}{' '}<ChevronRight size={16} /></Link>}
           </div>
         )
       })()}
       <header className="page-header">
         <div>
           <h1>{d.nome}</h1>
-          <div className="sub">{d.categoria} · {d.modalita === 'fuoco' ? 'a fuoco' : 'in bianco'}{d.personale ? ' · personale' : ''}</div>
+          <div className="sub">{d.categoria} · {d.modalita === 'fuoco' ? t('a fuoco') : t('in bianco')}{d.personale ? t(' · personale') : ''}</div>
         </div>
         <div className="row">
-          <button className="btn icon ghost" aria-label={isPreferito(d.id) ? 'Togli dai preferiti' : 'Aggiungi ai preferiti'} aria-pressed={isPreferito(d.id)} onClick={() => commuta(d.id)}>
+          <button className="btn icon ghost" aria-label={isPreferito(d.id) ? t('Togli dai preferiti') : t('Aggiungi ai preferiti')} aria-pressed={isPreferito(d.id)} onClick={() => commuta(d.id)}>
             <Star size={20} color={isPreferito(d.id) ? 'var(--accent)' : undefined} fill={isPreferito(d.id) ? 'var(--accent)' : 'none'} />
           </button>
-          <button className="btn" onClick={() => setEsporta(true)}><Share2 size={16} /> Esporta</button>
-          {personale && <button className="btn" onClick={() => setModifica(true)}><Pencil size={16} /> Modifica</button>}
+          <button className="btn" onClick={() => setEsporta(true)}><Share2 size={16} />{' '}{t('Esporta')}</button>
+          {personale && <button className="btn" onClick={() => setModifica(true)}><Pencil size={16} />{' '}{t('Modifica')}</button>}
         </div>
       </header>
 
       <div className="row">
-        <Link to={`/timer?drill=${d.id}`} className="btn primary"><Play size={18} /> Avvia con il timer</Link>
-        <button className="btn" onClick={() => setProva(true)}><Plus size={18} /> Registra a mano</button>
+        <Link to={`/timer?drill=${d.id}`} className="btn primary"><Play size={18} />{' '}{t('Avvia con il timer')}</Link>
+        <button className="btn" onClick={() => setProva(true)}><Plus size={18} />{' '}{t('Registra a mano')}</button>
       </div>
 
       <section className="card">
         {d.descrizione && <p style={{ margin: '0 0 12px' }}>{d.descrizione}</p>}
         <dl className="dettagli">
-          <dt>Distanza</dt><dd>{d.distanza || '—'}</dd>
-          <dt>Bersagli</dt><dd>{d.bersagli || '—'}</dd>
-          <dt>{d.modalita === 'bianco' ? 'Azioni' : 'Colpi'}</dt><dd>{d.colpi}</dd>
-          <dt>Partenza</dt><dd>{d.partenza || '—'}</dd>
+          <dt>{t('Distanza')}</dt><dd>{d.distanza || '—'}</dd>
+          <dt>{t('Bersagli')}</dt><dd>{d.bersagli || '—'}</dd>
+          <dt>{d.modalita === 'bianco' ? t('Azioni') : t('Colpi')}</dt><dd>{d.colpi}</dd>
+          <dt>{t('Partenza')}</dt><dd>{d.partenza || '—'}</dd>
         </dl>
       </section>
 
@@ -117,7 +117,7 @@ export default function DrillDettaglio() {
 
       {!d.personale && (
         <section className="card">
-          <div className="card-title">Obiettivi per classe</div>
+          <div className="card-title">{t('Obiettivi per classe')}</div>
           <div className="obiettivi">
             {CLASSI_OB.map((c) => (
               <div key={c} className={`ob${c === miaClasse ? ' mio' : ''}`}>
@@ -126,16 +126,16 @@ export default function DrillDettaglio() {
               </div>
             ))}
           </div>
-          <p className="prose" style={{ fontSize: 12, margin: '10px 0 0' }}>Tempi indicativi su esecuzione pulita, in secondi. Evidenziata la tua classe ({profilo.classe}).</p>
+          <p className="prose" style={{ fontSize: 12, margin: '10px 0 0' }}>{t('Tempi indicativi su esecuzione pulita, in secondi. Evidenziata la tua classe ({classe}).', { classe: profilo.classe })}</p>
         </section>
       )}
 
       <section className="card">
-        <div className="card-title">I tuoi risultati</div>
+        <div className="card-title">{t('I tuoi risultati')}</div>
         <div className="stats">
-          <div className="stat"><div className="v">{st.n}</div><div className="l">Prove</div></div>
-          <div className="stat"><div className="v" style={{ color: st.migliore !== null && st.migliore <= ob ? 'var(--accent)' : undefined }}>{fmt2(st.migliore)}</div><div className="l">Record (s)</div></div>
-          <div className="stat"><div className="v">{fmt2(st.media)}</div><div className="l">Media ultime 10</div></div>
+          <div className="stat"><div className="v">{st.n}</div><div className="l">{t('Prove')}</div></div>
+          <div className="stat"><div className="v" style={{ color: st.migliore !== null && st.migliore <= ob ? 'var(--accent)' : undefined }}>{fmt2(st.migliore)}</div><div className="l">{t('Record (s)')}</div></div>
+          <div className="stat"><div className="v">{fmt2(st.media)}</div><div className="l">{t('Media ultime 10')}</div></div>
         </div>
         <div style={{ marginTop: 12 }}>
           <Andamento valori={st.ultime} obiettivo={ob || null} />
@@ -143,7 +143,7 @@ export default function DrillDettaglio() {
       </section>
 
       <section className="card">
-        <div className="card-title">Prove</div>
+        <div className="card-title">{t('Prove')}</div>
         {prove.length ? (
           <div className="list">
             {prove.map((p) => (
@@ -157,7 +157,7 @@ export default function DrillDettaglio() {
                     {p.note ? ` · ${p.note}` : ''}
                   </div>
                 </div>
-                <button className="btn icon ghost" aria-label="Elimina prova" onClick={async () => { await db.prove.delete(p.id!); toast('Prova eliminata') }}><Trash2 size={16} /></button>
+                <button className="btn icon ghost" aria-label={t('Elimina prova')} onClick={async () => { await db.prove.delete(p.id!); toast(t('Prova eliminata')) }}><Trash2 size={16} /></button>
               </div>
             ))}
           </div>

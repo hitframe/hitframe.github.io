@@ -11,6 +11,7 @@ import type { BersaglioColpo, Corsa, TipoBersaglioColpo, TipoIntervallo } from '
 import { trovaDrill, tuttiDrill, majorDiDefault } from '../allenamento/servizi'
 import { fmt } from '../lib/date'
 import { CHIAVE_ARRIVO, daRunSplit, metriDa, NOMI_TIPO, provaDaCorsa, sintesiCorsa, valida } from '../video/corse'
+import { t as tr } from '../i18n/i18n'
 
 const f2 = (n: number | null | undefined) => (n == null ? '—' : n.toFixed(2).replace('.', ','))
 const TIPI_SCELTA: TipoIntervallo[] = ['split', 'transizione', 'ricarica', 'movimento', 'ricaricaMov', 'lungo']
@@ -81,10 +82,10 @@ function VideoRun({ id }: { id?: string }) {
   if (!c) {
     return (
       <div className="page">
-        <PageHeader title="Run" />
+        <PageHeader title={tr('Run')} />
         <div className="card">
-          {nuova ? <p>Non ci sono dati in arrivo da GDA Split. Analizza un video e tocca “Salva in Hitframe”.</p> : <p>Carico…</p>}
-          <Link to="/video" className="btn">Torna a Video</Link>
+          {nuova ? <p>{tr('Non ci sono dati in arrivo da GDA Split. Analizza un video e tocca “Salva in Hitframe”.')}</p> : <p>{tr('Carico…')}</p>}
+          <Link to="/video" className="btn">{tr('Torna a Video')}</Link>
         </div>
       </div>
     )
@@ -131,11 +132,11 @@ function VideoRun({ id }: { id?: string }) {
       if (nuova) {
         const nid = (await db.corse.add(dati as Corsa)) as number
         try { localStorage.removeItem(CHIAVE_ARRIVO) } catch { /* niente */ }
-        toast('Run salvata: i tempi entrano nelle tue abilità')
+        toast(tr('Run salvata: i tempi entrano nelle tue abilità'))
         navigate(`/video/run/${nid}`, { replace: true })
       } else {
         await db.corse.update(Number(id), dati)
-        toast('Run aggiornata')
+        toast(tr('Run aggiornata'))
       }
     } catch (e) {
       toast(e instanceof Error ? e.message : 'Salvataggio non riuscito')
@@ -143,112 +144,105 @@ function VideoRun({ id }: { id?: string }) {
   }
 
   async function elimina() {
-    if (!id || !confirm('Eliminare questa run? I tempi escono dalle tue abilità.')) return
+    if (!id || !confirm(tr('Eliminare questa run? I tempi escono dalle tue abilità.'))) return
     await db.corse.delete(Number(id))
-    toast('Run eliminata')
+    toast(tr('Run eliminata'))
     navigate('/video')
   }
 
   return (
     <div className="page">
-      <Link to="/video" className="btn ghost" style={{ alignSelf: 'flex-start', marginLeft: -8 }}><ArrowLeft size={18} /> Video</Link>
-      <PageHeader title={nuova ? 'Salva la run' : c.titolo} sub={`${fmt(c.data, 'd MMM yyyy')}${c.file ? ` · ${c.file}` : ''}`} />
+      <Link to="/video" className="btn ghost" style={{ alignSelf: 'flex-start', marginLeft: -8 }}><ArrowLeft size={18} />{' '}{tr('Video')}</Link>
+      <PageHeader title={nuova ? tr('Salva la run') : c.titolo} sub={`${fmt(c.data, 'd MMM yyyy')}${c.file ? ` · ${c.file}` : ''}`} />
 
       <div className="stats zone" style={{ gridTemplateColumns: 'repeat(4, minmax(0, 1fr))' }}>
-        <div className="stat"><div className="v">{s.colpi}</div><div className="l">Colpi</div></div>
-        <div className="stat"><div className="v">{f2(c.tempoTimer ?? s.totale)}</div><div className="l">Tempo</div></div>
-        <div className="stat"><div className="v">{f2(s.primo)}</div><div className="l">Primo colpo</div></div>
-        <div className="stat"><div className="v">{f2(s.split)}</div><div className="l">Split medio</div></div>
+        <div className="stat"><div className="v">{s.colpi}</div><div className="l">{tr('Colpi')}</div></div>
+        <div className="stat"><div className="v">{f2(c.tempoTimer ?? s.totale)}</div><div className="l">{tr('Tempo')}</div></div>
+        <div className="stat"><div className="v">{f2(s.primo)}</div><div className="l">{tr('Primo colpo')}</div></div>
+        <div className="stat"><div className="v">{f2(s.split)}</div><div className="l">{tr('Split medio')}</div></div>
       </div>
 
       <section className="card form">
-        <label className="field"><span>Nome</span><input className="input" value={c.titolo} onChange={(e) => set('titolo', e.target.value)} /></label>
-        <label className="field"><span>Data della run</span>
+        <label className="field"><span>{tr('Nome')}</span><input className="input" value={c.titolo} onChange={(e) => set('titolo', e.target.value)} /></label>
+        <label className="field"><span>{tr('Data della run')}</span>
           <input className="input" type="date" value={c.data} onChange={(e) => setC((o) => o && { ...o, data: e.target.value, dataFonte: 'manuale' })} />
           <span className="meta" style={{ color: dataSicura(c) ? undefined : 'var(--accent)' }}>{FONTE_DATA[c.dataFonte ?? 'oggi']}</span>
         </label>
         <div className="field">
-          <span>È di</span>
-          <Segmented label="Contesto della run" value={c.contesto} onChange={(v) => set('contesto', v)}
+          <span>{tr('È di')}</span>
+          <Segmented label={tr('Contesto della run')} value={c.contesto} onChange={(v) => set('contesto', v)}
             options={[{ value: 'allenamento', label: 'Allenamento' }, { value: 'gara', label: 'Gara' }, { value: 'libero', label: 'Altro' }]} />
         </div>
 
         {c.contesto === 'allenamento' && (
           <>
-            <label className="field"><span>Sessione</span>
+            <label className="field"><span>{tr('Sessione')}</span>
               <select className="select" value={c.eventoId ?? ''} onChange={(e) => scegliEvento(e.target.value ? Number(e.target.value) : null)}>
-                <option value="">Nessuna sessione in calendario</option>
+                <option value="">{tr('Nessuna sessione in calendario')}</option>
                 {eventi.filter((e) => e.tipo === 'fuoco').map((e) => <option key={e.id} value={e.id}>{fmt(e.data, 'd MMM')} · {e.titolo}</option>)}
               </select>
             </label>
-            <label className="field"><span>Drill</span>
+            <label className="field"><span>{tr('Drill')}</span>
               <select className="select" value={c.drillId ?? ''} onChange={(e) => sceltaDrill(e.target.value)}>
-                <option value="">Nessun drill (es. stage di allenamento)</option>
-                {drillSessione.length > 0 && <optgroup label="Della sessione">{drillSessione.map((d) => <option key={d.id} value={d.id}>{d.nome}</option>)}</optgroup>}
-                <optgroup label="Tutti i drill a fuoco">{drillFuoco.map((d) => <option key={d.id} value={d.id}>{d.nome}</option>)}</optgroup>
+                <option value="">{tr('Nessun drill (es. stage di allenamento)')}</option>
+                {drillSessione.length > 0 && <optgroup label={tr('Della sessione')}>{drillSessione.map((d) => <option key={d.id} value={d.id}>{d.nome}</option>)}</optgroup>}
+                <optgroup label={tr('Tutti i drill a fuoco')}>{drillFuoco.map((d) => <option key={d.id} value={d.id}>{d.nome}</option>)}</optgroup>
               </select>
             </label>
             {drill && (
               <p className="prose" style={{ margin: 0, fontSize: 13 }}>
                 {drill.misure?.length && c.colpi.length === drill.colpi
-                  ? <>I tempi si misurano con le regole del drill ({drill.colpi} colpi): sono i dati più precisi.</>
-                  : <><AlertTriangle size={14} style={{ verticalAlign: -2 }} /> Il drill prevede {drill.colpi} colpi, qui ne ho {c.colpi.length}: uso i tipi qui sotto.</>}
+                  ? <>{tr('I tempi si misurano con le regole del drill ({colpi} colpi): sono i dati più precisi.', { colpi: drill.colpi })}</>
+                  : <><AlertTriangle size={14} style={{ verticalAlign: -2 }} />{' '}{tr('Il drill prevede {colpi} colpi, qui ne ho {length}: uso i tipi qui sotto.', { colpi: drill.colpi, length: c.colpi.length })}</>}
               </p>
             )}
             {drill && nuova && (
-              <label className="check"><input type="checkbox" checked={comeProva} onChange={(e) => setComeProva(e.target.checked)} /> Aggiungi anche come prova del drill</label>
+              <label className="check"><input type="checkbox" checked={comeProva} onChange={(e) => setComeProva(e.target.checked)} />{' '}{tr('Aggiungi anche come prova del drill')}</label>
             )}
           </>
         )}
 
         {c.contesto === 'gara' && (
           <>
-            <label className="field"><span>Gara</span>
+            <label className="field"><span>{tr('Gara')}</span>
               <select className="select" value={c.eventoId ?? ''} onChange={(e) => scegliEvento(e.target.value ? Number(e.target.value) : null)}>
-                <option value="">Scegli la gara</option>
+                <option value="">{tr('Scegli la gara')}</option>
                 {eventi.filter((e) => e.tipo === 'gara').map((e) => <option key={e.id} value={e.id}>{fmt(e.data, 'd MMM yyyy')} · {e.titolo}</option>)}
               </select>
             </label>
-            <label className="field"><span>Stage</span>
+            <label className="field"><span>{tr('Stage')}</span>
               {numeriStage.length ? (
                 <select className="select" value={c.stage ?? ''} onChange={(e) => set('stage', e.target.value ? Number(e.target.value) : null)}>
-                  <option value="">Quale stage?</option>
+                  <option value="">{tr('Quale stage?')}</option>
                   {numeriStage.map((n) => {
                     const nL = sullaLocandina(ordine, n)
                     const st = analisi?.lettura.sezioni[analisi.sezione]?.stages.find((x) => x.numero === nL)
-                    return <option key={n} value={n}>Stage {n}{nL !== n ? ` (n.${nL} locandina)` : ''}{st ? ` · ${st.tipo} ${st.colpi} colpi` : ''}</option>
+                    return <option key={n} value={n}>{tr('Stage {n}', { n })}{nL !== n ? ` (n.${nL} locandina)` : ''}{st ? ` · ${st.tipo} ${st.colpi} colpi` : ''}</option>
                   })}
                 </select>
               ) : (
-                <input className="input" inputMode="numeric" placeholder="numero dello stage" value={c.stage ?? ''} onChange={(e) => set('stage', Number(e.target.value) || null)} />
+                <input className="input" inputMode="numeric" placeholder={tr('numero dello stage')} value={c.stage ?? ''} onChange={(e) => set('stage', Number(e.target.value) || null)} />
               )}
             </label>
             {mioStage && (
-              <p className="prose" style={{ margin: 0, fontSize: 13 }}>
-                Dal Verify: {f2(mioStage.tempo)} s, HF {mioStage.hf.toFixed(4).replace('.', ',')}.
-                {c.tempoTimer == null && <> <button type="button" className="btn ghost" onClick={() => set('tempoTimer', mioStage.tempo)}>Usa il tempo ufficiale</button></>}
+              <p className="prose" style={{ margin: 0, fontSize: 13 }}>{tr('Dal Verify: {v1} s, HF {v3}.', { v1: f2(mioStage.tempo), v3: mioStage.hf.toFixed(4).replace('.', ',') })}{c.tempoTimer == null && <> <button type="button" className="btn ghost" onClick={() => set('tempoTimer', mioStage.tempo)}>{tr('Usa il tempo ufficiale')}</button></>}
               </p>
             )}
           </>
         )}
 
-        <label className="field"><span>Distanza tipica dei bersagli (m)</span>
-          <input className="input" inputMode="numeric" placeholder="es. 7" value={c.distanzaTipica ?? ''} onChange={(e) => set('distanzaTipica', Number(e.target.value.replace(',', '.')) || null)} />
+        <label className="field"><span>{tr('Distanza tipica dei bersagli (m)')}</span>
+          <input className="input" inputMode="numeric" placeholder={tr('es. 7')} value={c.distanzaTipica ?? ''} onChange={(e) => set('distanzaTipica', Number(e.target.value.replace(',', '.')) || null)} />
         </label>
         <label className="check">
-          <input type="checkbox" checked={c.partenzaStandard} onChange={(e) => set('partenzaStandard', e.target.checked)} />
-          Partenza da mani in resa e arma in fondina: il primo colpo vale come estrazione
-        </label>
+          <input type="checkbox" checked={c.partenzaStandard} onChange={(e) => set('partenzaStandard', e.target.checked)} />{tr('Partenza da mani in resa e arma in fondina: il primo colpo vale come estrazione')}</label>
       </section>
 
       {c.contesto === 'gara' && analisi?.id && c.stage != null && <ConfrontoStage c={{ ...(c as Corsa), analisiId: analisi.id }} />}
 
       <section className="card">
-        <div className="card-title" style={{ marginBottom: 4 }}><span>Colpi e intervalli</span></div>
-        <p className="prose" style={{ margin: '0 0 10px', fontSize: 13 }}>
-          Sotto 0,5 s è uno split, fino a 1 s una transizione. Le pause più lunghe dimmi tu se sono una ricarica o un movimento: senza, restano fuori dalle statistiche.
-          Per ogni colpo puoi indicare se il bersaglio è un ferro, un mini o è più lontano: i tempi finiscono nella fascia giusta e lo split a 15 m non sporca quello a 5 m.
-        </p>
+        <div className="card-title" style={{ marginBottom: 4 }}><span>{tr('Colpi e intervalli')}</span></div>
+        <p className="prose" style={{ margin: '0 0 10px', fontSize: 13 }}>{tr('Sotto 0,5 s è uno split, fino a 1 s una transizione. Le pause più lunghe dimmi tu se sono una ricarica o un movimento: senza, restano fuori dalle statistiche. Per ogni colpo puoi indicare se il bersaglio è un ferro, un mini o è più lontano: i tempi finiscono nella fascia giusta e lo split a 15 m non sporca quello a 5 m.')}</p>
         <div className="run-tabella">
           {c.colpi.map((t, i) => {
             const gap = i ? t - c.colpi[i - 1] : t
@@ -258,7 +252,7 @@ function VideoRun({ id }: { id?: string }) {
                 <span className="run-n">{i + 1}</span>
                 <span className="run-t">{f2(t)}</span>
                 <span className="run-g">{i ? `+${f2(gap)}` : f2(gap)}</span>
-                {i === 0 ? <span className="run-tipo">{c.partenzaStandard ? 'Estrazione' : NOMI_TIPO.primo}</span> : (
+                {i === 0 ? <span className="run-tipo">{c.partenzaStandard ? tr('Estrazione') : NOMI_TIPO.primo}</span> : (
                   <select className="select run-tipo" aria-label={`Tipo dell'intervallo prima del colpo ${i + 1}`} value={c.tipi[i]}
                     onChange={(e) => set('tipi', c.tipi.map((x, j) => (j === i ? (e.target.value as TipoIntervallo) : x)))}>
                     {TIPI_SCELTA.map((k) => <option key={k} value={k}>{NOMI_TIPO[k]}</option>)}
@@ -267,19 +261,18 @@ function VideoRun({ id }: { id?: string }) {
                 <div className="run-bers">
                   <select className="select" aria-label={`Bersaglio del colpo ${i + 1}`} value={bers(i)?.tipo ?? 'carta'}
                     onChange={(e) => setBers(i, { tipo: e.target.value as TipoBersaglioColpo })}>
-                    <option value="carta">Carta</option>
-                    <option value="mini">Mini</option>
-                    <option value="ferro">Ferro</option>
+                    <option value="carta">{tr('Carta')}</option>
+                    <option value="mini">{tr('Mini')}</option>
+                    <option value="ferro">{tr('Ferro')}</option>
                   </select>
                   <input className="input" inputMode="numeric" aria-label={`Distanza del colpo ${i + 1} in metri`}
                     placeholder={c.distanzaTipica ? `${c.distanzaTipica} m` : 'm'} value={distanzaShot(i) ?? ''}
                     onChange={(e) => setBers(i, { distanza: Number(e.target.value.replace(',', '.')) || null })} />
                 </div>
                 {dubbio && (
-                  <button type="button" className="btn ghost run-dubbio" title="GDA Split l'aveva segnato da verificare: escluso dalle statistiche"
+                  <button type="button" className="btn ghost run-dubbio" title={tr('GDA Split l\'aveva segnato da verificare: escluso dalle statistiche')}
                     onClick={() => set('daVerificare', c.daVerificare.filter((x) => x !== i))}>
-                    <AlertTriangle size={15} /> Da verificare: tocca se il colpo è giusto
-                  </button>
+                    <AlertTriangle size={15} />{' '}{tr('Da verificare: tocca se il colpo è giusto')}</button>
                 )}
               </div>
             )
@@ -288,21 +281,21 @@ function VideoRun({ id }: { id?: string }) {
       </section>
 
       <section className="card form">
-        <label className="field"><span><Link2 size={14} style={{ verticalAlign: -2 }} /> Link al video (facoltativo)</span>
-          <input className="input" type="url" placeholder="YouTube, Instagram, Drive…" value={c.link} onChange={(e) => set('link', e.target.value)} />
+        <label className="field"><span><Link2 size={14} style={{ verticalAlign: -2 }} />{' '}{tr('Link al video (facoltativo)')}</span>
+          <input className="input" type="url" placeholder={tr('YouTube, Instagram, Drive…')} value={c.link} onChange={(e) => set('link', e.target.value)} />
         </label>
-        <label className="field"><span>Note</span><textarea className="input" rows={2} value={c.note} onChange={(e) => set('note', e.target.value)} /></label>
-        <p className="prose" style={{ margin: 0, fontSize: 12.5 }}>Il video non viene salvato in Hitframe: restano solo i tempi dei colpi, che si sincronizzano tra i tuoi dispositivi.</p>
+        <label className="field"><span>{tr('Note')}</span><textarea className="input" rows={2} value={c.note} onChange={(e) => set('note', e.target.value)} /></label>
+        <p className="prose" style={{ margin: 0, fontSize: 12.5 }}>{tr('Il video non viene salvato in Hitframe: restano solo i tempi dei colpi, che si sincronizzano tra i tuoi dispositivi.')}</p>
       </section>
 
       <div className="row">
-        {!nuova && <button className="btn ghost" onClick={elimina}><Trash2 size={18} /> Elimina</button>}
+        {!nuova && <button className="btn ghost" onClick={elimina}><Trash2 size={18} />{' '}{tr('Elimina')}</button>}
         <div className="spacer" />
-        <Link to="/video" className="btn">Annulla</Link>
-        <button className="btn primary" onClick={salva}><Check size={18} /> {nuova ? 'Salva in Hitframe' : 'Salva modifiche'}</button>
+        <Link to="/video" className="btn">{tr('Annulla')}</Link>
+        <button className="btn primary" onClick={salva}><Check size={18} /> {nuova ? tr('Salva in Hitframe') : tr('Salva modifiche')}</button>
       </div>
       {!nuova && c.provaId && c.drillId && (
-        <Link to={`/allenamento/${c.drillId}`} className="item"><Clapperboard size={18} /> <span>Vedi la prova nel drill {drill?.nome}</span></Link>
+        <Link to={`/allenamento/${c.drillId}`} className="item"><Clapperboard size={18} /> <span>{tr('Vedi la prova nel drill {nome}', { nome: drill?.nome })}</span></Link>
       )}
     </div>
   )

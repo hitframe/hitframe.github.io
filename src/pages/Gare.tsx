@@ -10,6 +10,7 @@ import type { Evento } from '../db/types'
 import { capitalize, fmtLungo, giorniDa, oggiKey } from '../lib/date'
 import { MARE_URL, linkIscrizione } from '../lib/mare'
 import { ExternalLink } from 'lucide-react'
+import { t } from '../i18n/i18n'
 
 /** Una gara è una scheda sola: prima (libretto, studio) e dopo (risultati). */
 export default function Gare() {
@@ -41,17 +42,17 @@ export default function Gare() {
               <div className="title" style={{ fontWeight: 700 }}>{titoloPulito(g.titolo)}</div>
               <div className="meta" style={{ color: 'var(--muted)', fontSize: 13 }}>{capitalize(fmtLungo(g.data))}{g.luogo ? ` · ${g.luogo}` : ''}</div>
             </div>
-            {futura && <span className="badge" style={{ color: gg <= 7 ? 'var(--accent)' : undefined }}>{gg === 0 ? 'oggi' : `tra ${gg} g`}</span>}
+            {futura && <span className="badge" style={{ color: gg <= 7 ? 'var(--accent)' : undefined }}>{gg === 0 ? t('oggi') : `tra ${gg} g`}</span>}
           </div>
         </button>
         <div className="chips" style={{ marginTop: 10 }}>
-          {g.gara?.iscritto ? <span className="badge" style={{ color: 'var(--ok)' }}><Check size={12} /> iscritto</span> : futura ? (
-            <a href={linkIscrizione(g.gara?.iscrizioneUrl)} target="_blank" rel="noreferrer" className="badge" style={{ color: 'var(--accent)', padding: '6px 10px' }}><ExternalLink size={12} /> Iscriviti su MA.RE.</a>
+          {g.gara?.iscritto ? <span className="badge" style={{ color: 'var(--ok)' }}><Check size={12} />{' '}{t('iscritto')}</span> : futura ? (
+            <a href={linkIscrizione(g.gara?.iscrizioneUrl)} target="_blank" rel="noreferrer" className="badge" style={{ color: 'var(--accent)', padding: '6px 10px' }}><ExternalLink size={12} />{' '}{t('Iscriviti su MA.RE.')}</a>
           ) : null}
-          {an ? <Link to={`/analisi-gara/${an.id}`} className="badge" style={{ padding: '6px 10px' }}><FileSearch size={12} /> Locandina e studio</Link>
-            : <Link to="/analisi-gara" className="badge" style={{ padding: '6px 10px' }}><Plus size={12} /> Carica la locandina</Link>}
-          {ri ? <Link to={`/risultati/${ri.id}`} className="badge" style={{ padding: '6px 10px', color: 'var(--accent)' }}><Medal size={12} /> {me ? `${me.pos}° · ${me.pct.toFixed(1).replace('.', ',')}%` : 'Risultati'}</Link>
-            : !futura ? <Link to="/risultati" className="badge" style={{ padding: '6px 10px' }}><Plus size={12} /> Carica i risultati</Link> : null}
+          {an ? <Link to={`/analisi-gara/${an.id}`} className="badge" style={{ padding: '6px 10px' }}><FileSearch size={12} />{' '}{t('Locandina e studio')}</Link>
+            : <Link to="/analisi-gara" className="badge" style={{ padding: '6px 10px' }}><Plus size={12} />{' '}{t('Carica la locandina')}</Link>}
+          {ri ? <Link to={`/risultati/${ri.id}`} className="badge" style={{ padding: '6px 10px', color: 'var(--accent)' }}><Medal size={12} /> {me ? `${me.pos}° · ${me.pct.toFixed(1).replace('.', ',')}%` : t('Risultati')}</Link>
+            : !futura ? <Link to="/risultati" className="badge" style={{ padding: '6px 10px' }}><Plus size={12} />{' '}{t('Carica i risultati')}</Link> : null}
         </div>
       </div>
     )
@@ -59,24 +60,24 @@ export default function Gare() {
 
   return (
     <div className="page">
-      <PageHeader title="Le mie gare" sub="Prima della gara la locandina e lo studio, dopo i risultati"
+      <PageHeader title={t('Le mie gare')} sub={t('Prima della gara la locandina e lo studio, dopo i risultati')}
         actions={<>
-          <button className="btn primary" onClick={() => setForm({})}><Plus size={18} /> Gara</button>
-          <a className="btn" href={MARE_URL} target="_blank" rel="noreferrer"><ExternalLink size={16} /> MA.RE.</a>
+          <button className="btn primary" onClick={() => setForm({})}><Plus size={18} />{' '}{t('Gara')}</button>
+          <a className="btn" href={MARE_URL} target="_blank" rel="noreferrer"><ExternalLink size={16} />{' '}{t('MA.RE.')}</a>
         </>} />
-      <div className="card-title" style={{ marginBottom: -8 }}>In arrivo</div>
-      {prossime.length ? prossime.map((g) => scheda(g, true)) : <div className="card"><Empty text="Nessuna gara in calendario." action={<Link to="/analisi-gara" className="btn"><FileSearch size={18} /> Crea dal PDF della locandina</Link>} /></div>}
-      {passate.length > 0 && <><div className="card-title" style={{ marginBottom: -8 }}>Disputate</div>{passate.map((g) => scheda(g, false))}</>}
+      <div className="card-title" style={{ marginBottom: -8 }}>{t('In arrivo')}</div>
+      {prossime.length ? prossime.map((g) => scheda(g, true)) : <div className="card"><Empty text="Nessuna gara in calendario." action={<Link to="/analisi-gara" className="btn"><FileSearch size={18} />{' '}{t('Crea dal PDF della locandina')}</Link>} /></div>}
+      {passate.length > 0 && <><div className="card-title" style={{ marginBottom: -8 }}>{t('Disputate')}</div>{passate.map((g) => scheda(g, false))}</>}
       {sciolti.length > 0 && (
         <section className="card">
-          <div className="card-title">Risultati non collegati al calendario</div>
+          <div className="card-title">{t('Risultati non collegati al calendario')}</div>
           <div className="list">
             {sciolti.sort((a, b) => b.data.localeCompare(a.data)).map((r) => {
               const me = r.concorrenti.find((c) => c.num === r.mioNum)
               return (
                 <Link key={r.id} to={`/risultati/${r.id}`} className="item">
                   <Medal size={18} color="var(--accent)" />
-                  <div style={{ flex: 1 }}><div className="title">{r.gara}</div><div className="meta">{r.data.split('-').reverse().join('/')} · {me?.pos}° su {r.concorrenti.length}</div></div>
+                  <div style={{ flex: 1 }}><div className="title">{r.gara}</div><div className="meta">{t('{v0} · {pos}° su {length}', { v0: r.data.split('-').reverse().join('/'), pos: me?.pos, length: r.concorrenti.length })}</div></div>
                 </Link>
               )
             })}

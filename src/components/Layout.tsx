@@ -12,6 +12,7 @@ import ChatAI from './ChatAI'
 import { BannerLicenza, GestoreLicenza } from '../licenza/ui'
 import { aggiornamentoDesktop } from '../lib/desktop'
 import { useToast, Wordmark } from './ui'
+import { t, tn } from '../i18n/i18n'
 
 export default function Layout() {
   const { pathname } = useLocation()
@@ -25,7 +26,7 @@ export default function Layout() {
     if (getAccount()) avviaSincronizzazione()
   }, [])
   useEffect(() => {
-    void aggiornamentoDesktop().then((a) => a && toast(`Nuova versione di Hitframe per computer (${a.nuova}): la trovi in Impostazioni`))
+    void aggiornamentoDesktop().then((a) => a && toast(t('Nuova versione di Hitframe per computer ({v}): la trovi in Impostazioni', { v: a.nuova })))
   }, [toast])
   useEffect(() => {
     const msg = sessionStorage.getItem('hf-msg')
@@ -35,18 +36,18 @@ export default function Layout() {
     if (msg) toast(msg)
     if (dopo === 'calendario') {
       sincronizzaTutto()
-        .then((r) => toast(`Google Calendar aggiornato (${r.inviati + r.eliminati} modifiche)`))
-        .catch(() => toast('Calendario non aggiornato: riprova da Impostazioni'))
+        .then((r) => toast(t('Google Calendar aggiornato ({n} modifiche)', { n: r.inviati + r.eliminati })))
+        .catch(() => toast(t('Calendario non aggiornato: riprova da Impostazioni')))
     }
     const ricevute = (e: Event) => {
       const n = (e as CustomEvent<number>).detail
-      toast(n === 1 ? '1 modifica arrivata dagli altri dispositivi' : `${n} modifiche arrivate dagli altri dispositivi`)
+      toast(tn(n, '1 modifica arrivata dagli altri dispositivi', '{n} modifiche arrivate dagli altri dispositivi'))
     }
     window.addEventListener('hf-sync-ricevute', ricevute)
     // una scrittura rifiutata perché la prova è finita: lo diciamo invece di fallire in silenzio
     const rifiuto = (e: PromiseRejectionEvent) => {
       const m = String((e.reason as Error)?.message ?? e.reason ?? '')
-      if (/sola lettura/i.test(m)) { e.preventDefault(); toast('Sola lettura: inserisci una licenza in Impostazioni per salvare') }
+      if (/sola lettura/i.test(m)) { e.preventDefault(); toast(t('Sola lettura: inserisci una licenza in Impostazioni per salvare')) }
     }
     window.addEventListener('unhandledrejection', rifiuto)
     return () => { window.removeEventListener('hf-sync-ricevute', ricevute); window.removeEventListener('unhandledrejection', rifiuto) }
@@ -59,7 +60,7 @@ export default function Layout() {
 
   return (
     <div className="app">
-      <aside className="sidebar" aria-label="Menu principale">
+      <aside className="sidebar" aria-label={t('Menu principale')}>
         <div className="brand"><Link to="/" style={{ textDecoration: 'none' }}><Wordmark size={30} /></Link></div>
         {AREE.map((a) => (
           <div key={a.id}>
@@ -85,7 +86,7 @@ export default function Layout() {
 
       <main className="main">
         <header className="topbar">
-          <Link to="/" style={{ textDecoration: 'none' }} aria-label="Oggi"><Wordmark size={24} /></Link>
+          <Link to="/" style={{ textDecoration: 'none' }} aria-label={t('Oggi')}><Wordmark size={24} /></Link>
           <div className="row" style={{ gap: 4 }}>
             <NuvolaSync />
             <CalcoloHF />
@@ -97,7 +98,7 @@ export default function Layout() {
           </div>
         </header>
         {area && area.sezioni.length > 1 && (
-          <nav className="sottomenu" aria-label={`Sezioni di ${area.label}`}>
+          <nav className="sottomenu" aria-label={t('Sezioni di {x}', { x: area.label })}>
             {area.sezioni.map((s) => (
               <Link key={s.path} to={s.path} className={`sottomenu-voce${attivaSez(s) ? ' attiva' : ''}`} aria-current={attivaSez(s) ? 'page' : undefined}>
                 <s.icon size={15} /> {s.label}
@@ -106,20 +107,20 @@ export default function Layout() {
           </nav>
         )}
         {sezione?.figli && (
-          <nav className="sottomenu sottomenu-2" aria-label={`Sezioni di ${sezione.label}`}>
+          <nav className="sottomenu sottomenu-2" aria-label={t('Sezioni di {x}', { x: sezione.label })}>
             {sezione.figli.map((f) => (
               <Link key={f.path} to={f.path} className={`sottomenu-voce2${attiva(f.path) ? ' attiva' : ''}`} aria-current={attiva(f.path) ? 'page' : undefined}>{f.label}</Link>
             ))}
           </nav>
         )}
         {area?.id === 'io' && pathname !== '/io' && (
-          <div className="sottomenu"><Link to="/io" className="btn ghost" style={{ marginLeft: -8 }}><ArrowLeft size={18} /> Io</Link></div>
+          <div className="sottomenu"><Link to="/io" className="btn ghost" style={{ marginLeft: -8 }}><ArrowLeft size={18} /> {t('Io')}</Link></div>
         )}
         <BannerLicenza />
         <RetePerErrori key={pathname}><Outlet /></RetePerErrori>
       </main>
 
-      <nav className="tabbar" aria-label="Navigazione">
+      <nav className="tabbar" aria-label={t('Navigazione')}>
         {AREE.map((a) => (
           <NavLink key={a.id} to={a.path} end={a.path === '/'} className={() => `tab${area?.id === a.id ? ' active' : ''}`}>
             <a.icon size={22} />

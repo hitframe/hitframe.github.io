@@ -15,6 +15,7 @@ import { condividiOScarica, jpegDaNodo, nomeFileDa, pdfDaNodo } from '../lib/esp
 import { titoloPulito } from '../lib/testo'
 import StageScheda, { type DatiScheda } from './StageScheda'
 import { Sheet, useToast } from './ui'
+import { t } from '../i18n/i18n'
 
 const etichettaProfilo = (p: { divisione: string; classe: string }) => `${p.divisione} · classe ${p.classe}`
 
@@ -32,15 +33,15 @@ export function EsportaStage({ d, onClose }: { d: DatiScheda; onClose: () => voi
       const blob = tipo === 'jpg' ? await jpegDaNodo(nodo.current) : await pdfDaNodo(nodo.current, { classe: 'per-pdf' })
       const esito = await condividiOScarica(new File([blob], `${nome}.${tipo}`, { type: tipo === 'jpg' ? 'image/jpeg' : 'application/pdf' }), `Stage ${d.nGara}`)
       if (esito === 'scaricato') toast(tipo === 'jpg' ? 'Immagine salvata' : 'PDF salvato')
-    } catch { toast('Non riesco a creare il file') } finally { setLavoro('') }
+    } catch { toast(t('Non riesco a creare il file')) } finally { setLavoro('') }
   }
 
   return (
     <Sheet title={`Condividi lo stage ${d.nGara}`} onClose={onClose}>
       <div className="form">
         <div className="row">
-          <button className="btn primary" onClick={() => esegui('jpg')} disabled={!!lavoro}><Share2 size={18} /> Immagine</button>
-          <button className="btn" onClick={() => esegui('pdf')} disabled={!!lavoro}><FileText size={18} /> PDF</button>
+          <button className="btn primary" onClick={() => esegui('jpg')} disabled={!!lavoro}><Share2 size={18} />{' '}{t('Immagine')}</button>
+          <button className="btn" onClick={() => esegui('pdf')} disabled={!!lavoro}><FileText size={18} />{' '}{t('PDF')}</button>
         </div>
         {lavoro && <p className="meta" style={{ margin: 0 }}><Loader2 size={14} className="spin" style={{ verticalAlign: -2 }} /> {lavoro}</p>}
         <div ref={nodo}><StageScheda d={d} /></div>
@@ -87,8 +88,8 @@ export function EsportaGara({ a, onClose }: { a: AnalisiGara; onClose: () => voi
     try {
       const blob = await pdfDaNodo(nodo.current, { nuovaPagina: true, classe: 'per-pdf' })
       const esito = await condividiOScarica(new File([blob], `${nomeFileDa(gara)}-strategia.pdf`, { type: 'application/pdf' }), gara)
-      if (esito === 'scaricato') toast('PDF salvato')
-    } catch { toast('Non riesco a creare il PDF') } finally { setLavoro('') }
+      if (esito === 'scaricato') toast(t('PDF salvato'))
+    } catch { toast(t('Non riesco a creare il PDF')) } finally { setLavoro('') }
   }
 
   async function file() {
@@ -97,27 +98,24 @@ export function EsportaGara({ a, onClose }: { a: AnalisiGara; onClose: () => voi
       const p = await creaPacchetto(a, profilo?.nome ?? '')
       const blob = new Blob([JSON.stringify(p)], { type: 'application/json' })
       const esito = await condividiOScarica(new File([blob], `${nomeFileDa(gara)}-strategia.json`, { type: 'application/json' }), gara)
-      if (esito === 'scaricato') toast('File salvato')
-    } catch { toast('Non riesco a creare il file') } finally { setLavoro('') }
+      if (esito === 'scaricato') toast(t('File salvato'))
+    } catch { toast(t('Non riesco a creare il file')) } finally { setLavoro('') }
   }
 
   return (
-    <Sheet title="Condividi la strategia di gara" onClose={onClose}>
+    <Sheet title={t('Condividi la strategia di gara')} onClose={onClose}>
       <div className="form">
         <p className="prose" style={{ margin: 0, fontSize: 14 }}>
-          {studiati} stage studiati su {sez.stages.length}. Gli stage senza segni compaiono solo con il disegno.
-        </p>
+          {t('{studiati} stage studiati su {length}. Gli stage senza segni compaiono solo con il disegno.', { studiati, length: sez.stages.length })}</p>
         <div className="card" style={{ background: 'var(--bg)' }}>
-          <div className="title" style={{ fontWeight: 700 }}><FileText size={16} style={{ verticalAlign: -3 }} /> PDF di tutta la gara</div>
-          <p className="prose" style={{ margin: '4px 0 10px', fontSize: 13 }}>Uno stage per pagina: disegno con il percorso, strategia consigliata, passo per passo e consigli del coach. Si legge con qualsiasi telefono.</p>
-          <button className="btn primary" onClick={pdf} disabled={!schede || !!lavoro}>{schede ? 'Crea il PDF' : 'Preparo gli stage…'}</button>
+          <div className="title" style={{ fontWeight: 700 }}><FileText size={16} style={{ verticalAlign: -3 }} />{' '}{t('PDF di tutta la gara')}</div>
+          <p className="prose" style={{ margin: '4px 0 10px', fontSize: 13 }}>{t('Uno stage per pagina: disegno con il percorso, strategia consigliata, passo per passo e consigli del coach. Si legge con qualsiasi telefono.')}</p>
+          <button className="btn primary" onClick={pdf} disabled={!schede || !!lavoro}>{schede ? t('Crea il PDF') : t('Preparo gli stage…')}</button>
         </div>
         <div className="card" style={{ background: 'var(--bg)' }}>
-          <div className="title" style={{ fontWeight: 700 }}><FileJson size={16} style={{ verticalAlign: -3 }} /> File per chi usa Hitframe</div>
-          <p className="prose" style={{ margin: '4px 0 10px', fontSize: 13 }}>
-            Con locandina, segni degli stage, consigli del coach e ordine in gara. Chi lo apre in <b>Gare → Locandine → Importa dal team</b> ritrova tutto, con i tempi calcolati sul proprio profilo.
-          </p>
-          <button className="btn" onClick={file} disabled={!!lavoro}>Crea il file</button>
+          <div className="title" style={{ fontWeight: 700 }}><FileJson size={16} style={{ verticalAlign: -3 }} />{' '}{t('File per chi usa Hitframe')}</div>
+          <p className="prose" style={{ margin: '4px 0 10px', fontSize: 13 }}>{t('Con locandina, segni degli stage, consigli del coach e ordine in gara. Chi lo apre in')}{' '}<b>{t('Gare → Locandine → Importa dal team')}</b>{' '}{t('ritrova tutto, con i tempi calcolati sul proprio profilo.')}</p>
+          <button className="btn" onClick={file} disabled={!!lavoro}>{t('Crea il file')}</button>
         </div>
         {lavoro && <p className="meta" style={{ margin: 0 }}><Loader2 size={14} className="spin" style={{ verticalAlign: -2 }} /> {lavoro}</p>}
         {/* le schede da catturare per il PDF: una per pagina */}

@@ -6,6 +6,7 @@ import { tuttiDrill } from '../allenamento/servizi'
 import { db } from '../db/db'
 import { TIPI_EVENTO, type Evento } from '../db/types'
 import { fmt, quando } from '../lib/date'
+import { t } from '../i18n/i18n'
 
 export function eventoMeta(e: Evento): string {
   const parti: string[] = []
@@ -55,9 +56,9 @@ export default function EventoItem({ e, onClick, conData = true }: { e: Evento; 
         <div className="title">{titoloPulito(e.titolo)}</div>
         <div className="meta">{conData ? `${quando(e.data)} · ` : ''}{eventoMeta(e)}</div>
       </div>
-      {e.completato && <CheckCircle2 size={20} color="var(--ok)" aria-label="Completato" />}
+      {e.completato && <CheckCircle2 size={20} color="var(--ok)" aria-label={t('Completato')} />}
       {e.tipo === 'gara' && !e.completato && (
-        <span className={`badge ${e.gara?.iscritto ? 'gara' : ''}`}>{e.gara?.iscritto ? 'Iscritto' : 'Da iscrivere'}</span>
+        <span className={`badge ${e.gara?.iscritto ? 'gara' : ''}`}>{e.gara?.iscritto ? t('Iscritto') : t('Da iscrivere')}</span>
       )}
     </button>
     {!e.completato && <DrillSessione e={e} />}

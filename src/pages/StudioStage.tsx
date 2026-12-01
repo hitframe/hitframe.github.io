@@ -19,6 +19,7 @@ import {
   type Domanda, type SchemaStage, type Segno, type Stile, type Strategia,
 } from '../analisi/schema'
 import { db, normalizzaProfilo, nowIso } from '../db/db'
+import { t } from '../i18n/i18n'
 
 export default function StudioStage() {
   const { id, n } = useParams()
@@ -69,8 +70,8 @@ export default function StudioStage() {
   if (!a || !sez || !s) {
     return (
       <div className="page">
-        <Link to="/analisi-gara" className="btn ghost" style={{ alignSelf: 'flex-start' }}><ArrowLeft size={18} /> Locandine</Link>
-        <div className="card">Stage non trovato.</div>
+        <Link to="/analisi-gara" className="btn ghost" style={{ alignSelf: 'flex-start' }}><ArrowLeft size={18} />{' '}{t('Locandine')}</Link>
+        <div className="card">{t('Stage non trovato.')}</div>
       </div>
     )
   }
@@ -103,7 +104,7 @@ export default function StudioStage() {
 
   async function leggiConAI() {
     if (!img || !profilo) return
-    if (segni.length && !confirm('L’AI rifà tutti i segni da capo. Continuare?')) return
+    if (segni.length && !confirm(t('L’AI rifà tutti i segni da capo. Continuare?'))) return
     setErroreAi('')
     setAiInCorso('L’AI sta leggendo il disegno…')
     try {
@@ -111,7 +112,7 @@ export default function StudioStage() {
       await salva(r.schema)
       setRisposte({}); setPasso(0)
       setDomande(r.domande.length ? r.domande : null)
-      if (!r.domande.length) toast('Schema pronto: controllalo')
+      if (!r.domande.length) toast(t('Schema pronto: controllalo'))
     } catch (e) {
       setErroreAi(e instanceof Error ? e.message : 'Lettura non riuscita')
     } finally { setAiInCorso(null) }
@@ -132,7 +133,7 @@ export default function StudioStage() {
     if (!date.length) return
     // le risposte vanno al coach; i segni li sistemi tu sul disegno
     await salva({ ...schema, risposte: [...(schema.risposte ?? []), ...date] })
-    toast('Risposte salvate: il coach ne terrà conto')
+    toast(t('Risposte salvate: il coach ne terrà conto'))
   }
 
   async function coach(p: Strategia) {
@@ -179,20 +180,20 @@ export default function StudioStage() {
     if (sessione?.id) {
       await db.eventi.update(sessione.id, { drill: [...(sessione.drill ?? []), idDrill], note: `${sessione.note}\n• Stage ${s!.numero} (${NOMI_STILE[p.stile].toLowerCase()})`.trim() })
       toast(`Drill creato e aggiunto alla sessione del ${sessione.data.split('-').reverse().slice(0, 2).join('/')}`)
-    } else toast('Drill creato in Allenamento')
+    } else toast(t('Drill creato in Allenamento'))
   }
 
 
   return (
     <div className="page">
-      <Link to={`/analisi-gara/${analisiId}`} className="btn ghost" style={{ alignSelf: 'flex-start', marginLeft: -8 }}><ArrowLeft size={18} /> {sez.info.nome || 'Locandina'}</Link>
+      <Link to={`/analisi-gara/${analisiId}`} className="btn ghost" style={{ alignSelf: 'flex-start', marginLeft: -8 }}><ArrowLeft size={18} /> {sez.info.nome || t('Locandina')}</Link>
       <header className="page-header">
         <div>
-          <h1>Stage {s.numero}</h1>
-          {inGara(a, s.numero) !== s.numero && <div className="sub" style={{ color: 'var(--accent)', fontWeight: 600 }}>In gara è lo stage {inGara(a, s.numero)}</div>}
-          <div className="sub">{s.tipo} course · {s.colpi} colpi · {s.puntiMax} punti · stima {fmtS(stima.obiettivo)} ({fmtS(stima.min)}–{fmtS(stima.max)})</div>
+          <h1>{t('Stage {numero}', { numero: s.numero })}</h1>
+          {inGara(a, s.numero) !== s.numero && <div className="sub" style={{ color: 'var(--accent)', fontWeight: 600 }}>{t('In gara è lo stage {v1}', { v1: inGara(a, s.numero) })}</div>}
+          <div className="sub">{t('{tipo} course · {colpi} colpi · {puntiMax} punti · stima {v6} ({v8}–{v10})', { tipo: s.tipo, colpi: s.colpi, puntiMax: s.puntiMax, v6: fmtS(stima.obiettivo), v8: fmtS(stima.min), v10: fmtS(stima.max) })}</div>
         </div>
-        <button className="btn" onClick={() => setCondividi(true)}><Share2 size={18} /> Condividi</button>
+        <button className="btn" onClick={() => setCondividi(true)}><Share2 size={18} />{' '}{t('Condividi')}</button>
       </header>
       {condividi && (
         <EsportaStage onClose={() => setCondividi(false)} d={{
@@ -202,19 +203,19 @@ export default function StudioStage() {
       )}
 
       <div className="chips">
-        {s.flag.mobili && <span className="badge gara"><Zap size={12} /> attivazioni</span>}
-        {(s.flag.manoForte || s.flag.manoDebole) && <span className="badge fuoco"><Hand size={12} /> {s.flag.manoDebole ? 'mano debole' : 'mano forte'}</span>}
+        {s.flag.mobili && <span className="badge gara"><Zap size={12} />{' '}{t('attivazioni')}</span>}
+        {(s.flag.manoForte || s.flag.manoDebole) && <span className="badge fuoco"><Hand size={12} /> {s.flag.manoDebole ? t('mano debole') : t('mano forte')}</span>}
         {partenzaSpeciale(s).map((x) => <span key={x} className="badge bianco">{x}</span>)}
       </div>
 
       <details className="guida">
-        <summary>Briefing</summary>
+        <summary>{t('Briefing')}</summary>
         <dl className="dettagli" style={{ marginTop: 10 }}>
-          {s.posizionePartenza && <><dt>Partenza</dt><dd>{s.posizionePartenza}</dd></>}
-          {s.prontoTiratore && <><dt>Pronto tiratore</dt><dd>{s.prontoTiratore}</dd></>}
-          {s.prontoArma && <><dt>Pronto arma</dt><dd>{s.prontoArma}</dd></>}
-          {s.procedura && <><dt>Procedura</dt><dd>{s.procedura}</dd></>}
-          {s.note && <><dt>Note</dt><dd>{s.note}</dd></>}
+          {s.posizionePartenza && <><dt>{t('Partenza')}</dt><dd>{s.posizionePartenza}</dd></>}
+          {s.prontoTiratore && <><dt>{t('Pronto tiratore')}</dt><dd>{s.prontoTiratore}</dd></>}
+          {s.prontoArma && <><dt>{t('Pronto arma')}</dt><dd>{s.prontoArma}</dd></>}
+          {s.procedura && <><dt>{t('Procedura')}</dt><dd>{s.procedura}</dd></>}
+          {s.note && <><dt>{t('Note')}</dt><dd>{s.note}</dd></>}
         </dl>
       </details>
 
@@ -222,53 +223,50 @@ export default function StudioStage() {
         <Link to="/io/abilita" className="item" style={{ borderColor: 'var(--accent)' }}>
           <ClipboardCheck size={20} color="var(--accent)" />
           <div style={{ flex: 1 }}>
-            <div className="title">Compila il questionario delle abilità</div>
-            <div className="meta">Senza, la strategia usa un livello medio: con le tue risposte diventa su misura.</div>
+            <div className="title">{t('Compila il questionario delle abilità')}</div>
+            <div className="meta">{t('Senza, la strategia usa un livello medio: con le tue risposte diventa su misura.')}</div>
           </div>
         </Link>
       )}
 
       {!a.pdf ? (
-        <div className="card">{statoPdf === 'pronto' ? 'Carico il disegno…' : <AvvisoPdf stato={statoPdf} a={a} />}</div>
+        <div className="card">{statoPdf === 'pronto' ? t('Carico il disegno…') : <AvvisoPdf stato={statoPdf} a={a} />}</div>
       ) : erroreImg ? (
-        <div className="card">Non riesco a mostrare il disegno.</div>
+        <div className="card">{t('Non riesco a mostrare il disegno.')}</div>
       ) : !img ? (
-        <div className="card">Carico il disegno…</div>
+        <div className="card">{t('Carico il disegno…')}</div>
       ) : (
         <section className="card form">
-          <div className="card-title" style={{ marginBottom: 0 }}><span>Segna lo stage</span></div>
+          <div className="card-title" style={{ marginBottom: 0 }}><span>{t('Segna lo stage')}</span></div>
           {!segni.length && (
-            <p className="prose" style={{ margin: 0, fontSize: 14 }}>
-              Come a penna: <b>P</b> dove parti, <b>A, B, C…</b> dove ti fermi, <b>1, 2, 3…</b> i bersagli nell’ordine in cui li spari.
-              Il disegno si legge dal basso (partenza) verso il parapalle. Le stringhe e il cambio caricatore li calcolo io.
-            </p>
+            <p className="prose" style={{ margin: 0, fontSize: 14 }}>{t('Come a penna:')}{' '}<b>P</b>{' '}{t('dove parti,')}{' '}<b>A, B, C…</b>{' '}{t('dove ti fermi,')}{' '}<b>1, 2, 3…</b>{' '}{t('i bersagli nell’ordine in cui li spari. Il disegno si legge dal basso (partenza) verso il parapalle. Le stringhe e il cambio caricatore li calcolo io.')}</p>
           )}
           {ai?.chiave && (
             <button className={`btn${segni.length ? '' : ' primary'}`} onClick={leggiConAI} disabled={!!aiInCorso}>
-              <Sparkles size={18} className={aiInCorso ? 'spin' : ''} /> {aiInCorso ? 'L’AI sta leggendo…' : segni.length ? 'Rifai i segni con l’AI' : 'Fai una proposta con l’AI'}
+              <Sparkles size={18} className={aiInCorso ? 'spin' : ''} /> {aiInCorso ? t('L’AI sta leggendo…') : segni.length ? t('Rifai i segni con l’AI') : t('Fai una proposta con l’AI')}
             </button>
           )}
           {schema && !schema.segni?.length && schema.posizioni.some((p) => p.bersagli.length) && (
-            <p className="meta" style={{ margin: 0 }}>Questo stage ha uno schema della versione precedente: rifallo con i segni sul disegno.</p>
+            <p className="meta" style={{ margin: 0 }}>{t('Questo stage ha uno schema della versione precedente: rifallo con i segni sul disegno.')}</p>
           )}
           <SegniDisegno img={img} segni={segni} distanze={distanze} profondita={profondita}
             onChange={(n) => cambiaSegni(n)} onProfondita={(m) => cambiaSegni(segni, m)} />
           {schema?.segni?.length ? (
             <div className="stringhe">
               {schema.posizioni.filter((p) => p.bersagli.length).map((p) => (
-                <div key={p.id} className="stringa"><b>{p.id}</b><span>{p.bersagli.map((b) => b.id).join(', ')}{p.nome ? ` · ${p.nome}` : ''}</span><i>{colpiPosizione(p)} colpi · {p.metri} m</i></div>
+                <div key={p.id} className="stringa"><b>{p.id}</b><span>{p.bersagli.map((b) => b.id).join(', ')}{p.nome ? ` · ${p.nome}` : ''}</span><i>{t('{v0} colpi · {metri} m', { v0: colpiPosizione(p), metri: p.metri })}</i></div>
               ))}
             </div>
           ) : null}
           {avvisi.length > 0 && <div role="status" className="schema-avviso"><AlertTriangle size={16} /> <span>{avvisi.join(' ')}</span></div>}
-          {schema?.lettura && <p className="prose" style={{ margin: 0, fontSize: 13.5 }}><b>Lettura dell’AI:</b> {schema.lettura}</p>}
+          {schema?.lettura && <p className="prose" style={{ margin: 0, fontSize: 13.5 }}><b>{t('Lettura dell’AI:')}</b> {schema.lettura}</p>}
           {schema?.risposte?.length ? (
-            <details className="guida"><summary>Le tue risposte all’AI ({schema.risposte.length})</summary>
+            <details className="guida"><summary>{t('Le tue risposte all’AI ({length})', { length: schema.risposte.length })}</summary>
               <ul className="drill" style={{ marginLeft: 0 }}>{schema.risposte.map((r, i) => <li key={i}>{r.domanda} <b>{r.risposta}</b></li>)}</ul>
             </details>
           ) : null}
           {segni.length > 0 && (
-            <div className="row"><span className="spacer" /><button className="btn ghost" onClick={() => { if (confirm('Cancellare tutti i segni di questo stage?')) void salva(null) }}>Ricomincia</button></div>
+            <div className="row"><span className="spacer" /><button className="btn ghost" onClick={() => { if (confirm(t('Cancellare tutti i segni di questo stage?'))) void salva(null) }}>{t('Ricomincia')}</button></div>
           )}
           {erroreAi && <div role="alert" className="schema-avviso"><AlertTriangle size={16} /> <span>{erroreAi}</span></div>}
         </section>
@@ -278,36 +276,34 @@ export default function StudioStage() {
       {piani && piano && (
         <>
           <section className="card">
-            <div className="card-title"><span>Strategia</span></div>
-            <Segmented<Stile> label="Strategia" value={scelto} onChange={setStile}
+            <div className="card-title"><span>{t('Strategia')}</span></div>
+            <Segmented<Stile> label={t('Strategia')} value={scelto} onChange={setStile}
               options={piani.tutte.map((p) => ({ value: p.stile, label: `${NOMI_STILE[p.stile]}${p.stile === piani.consigliata ? ' ★' : ''}` }))} />
             <div className="stats" style={{ gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', marginTop: 12 }}>
-              <div className="stat"><div className="v">{fmtS(piano.tempo)}</div><div className="l">tempo stimato</div></div>
-              <div className="stat"><div className="v">{fmtHf(piano.hf)}</div><div className="l">hit factor</div></div>
-              <div className="stat"><div className="v">{piano.ricariche.length}</div><div className="l">{piano.ricariche.length === 1 ? 'ricarica' : 'ricariche'}{piano.ricariche.some((r) => !r.inMovimento) ? ' (una da fermo)' : ''}</div></div>
+              <div className="stat"><div className="v">{fmtS(piano.tempo)}</div><div className="l">{t('tempo stimato')}</div></div>
+              <div className="stat"><div className="v">{fmtHf(piano.hf)}</div><div className="l">{t('hit factor')}</div></div>
+              <div className="stat"><div className="v">{piano.ricariche.length}</div><div className="l">{piano.ricariche.length === 1 ? t('ricarica') : t('ricariche')}{piano.ricariche.some((r) => !r.inMovimento) ? t(' (una da fermo)') : ''}</div></div>
             </div>
             <p className="prose" style={{ margin: '10px 0 0', fontSize: 13 }}>
-              {correzione.n > 0 && <>Stime corrette con {correzione.n} {correzione.n === 1 ? 'video' : 'video'} di gara ({correzione.fattore >= 1 ? '+' : ''}{Math.round((correzione.fattore - 1) * 100)}%). </>}
-              ★ = consigliata per te ({profilo.classe}, {profilo.divisione}): il miglior hit factor atteso tenendo conto di quanto rischi in punti.
-              {classic && classic.ricariche.length !== piano.ricariche.length ? ` Con ${piano.capienza} colpi ti ${piano.ricariche.length === 1 ? 'serve 1 ricarica' : `servono ${piano.ricariche.length} ricariche`}; un Classic (10 colpi) ne fa ${classic.ricariche.length}.` : ''}
+              {correzione.n > 0 && <>{t('Stime corrette con {n}', { n: correzione.n })} {correzione.n === 1 ? t('video') : t('video')}{' '}{t('di gara (')}{correzione.fattore >= 1 ? '+' : ''}{Math.round((correzione.fattore - 1) * 100)}%). </>}{t('★ = consigliata per te ({classe}, {divisione}): il miglior hit factor atteso tenendo conto di quanto rischi in punti.', { classe: profilo.classe, divisione: profilo.divisione })}{classic && classic.ricariche.length !== piano.ricariche.length ? ` Con ${piano.capienza} colpi ti ${piano.ricariche.length === 1 ? 'serve 1 ricarica' : `servono ${piano.ricariche.length} ricariche`}; un Classic (10 colpi) ne fa ${classic.ricariche.length}.` : ''}
             </p>
 
             <div className="field" style={{ marginTop: 12 }}>
-              <span className="label">Colpi di scorta per i makeup</span>
-              <div className="chips">{(['auto', 0, 1, 2, 3] as const).map((n) => <button key={n} type="button" className={`chip${scorta === n ? ' on' : ''}`} onClick={() => { setScorta(n); try { localStorage.setItem('hf-colpi-scorta', String(n)) } catch { /* ignore */ } }}>{n === 'auto' ? 'Auto' : n}</button>)}</div>
+              <span className="label">{t('Colpi di scorta per i makeup')}</span>
+              <div className="chips">{(['auto', 0, 1, 2, 3] as const).map((n) => <button key={n} type="button" className={`chip${scorta === n ? ' on' : ''}`} onClick={() => { setScorta(n); try { localStorage.setItem('hf-colpi-scorta', String(n)) } catch { /* ignore */ } }}>{n === 'auto' ? t('Auto') : n}</button>)}</div>
               <span className="meta">{piano.scorta === 0
-                ? 'Strategia al limite: puoi usare anche l’ultimo colpo e ricaricare a slide aperto.'
+                ? t('Strategia al limite: puoi usare anche l’ultimo colpo e ricaricare a slide aperto.')
                 : `Il cambio caricatore è pianificato con almeno ${piano.scorta} ${piano.scorta === 1 ? 'colpo' : 'colpi'} in più per le ribattute: niente arma aperta, niente cambio d’emergenza.`}
-                {scorta === 'auto' ? ' Auto: aggressiva 0, equilibrata 1, prudente 2, più 1 ogni 3 ferri.' : ''}</span>
+                {scorta === 'auto' ? t(' Auto: aggressiva 0, equilibrata 1, prudente 2, più 1 ogni 3 ferri.') : ''}</span>
             </div>
-            <div className="label" style={{ marginTop: 14 }}>Stringhe</div>
+            <div className="label" style={{ marginTop: 14 }}>{t('Stringhe')}</div>
             <div className="stringhe">
               {piano.stringhe.map((x) => (
-                <div key={x.n} className="stringa"><b>{x.n}</b><span>{x.testo}</span><i>{x.colpi} colpi</i></div>
+                <div key={x.n} className="stringa"><b>{x.n}</b><span>{x.testo}</span><i>{t('{colpi} colpi', { colpi: x.colpi })}</i></div>
               ))}
             </div>
 
-            <div className="label" style={{ marginTop: 14 }}>Passo per passo</div>
+            <div className="label" style={{ marginTop: 14 }}>{t('Passo per passo')}</div>
             <div className="piano-passi">
               {piano.passi.map((x, i) => (
                 <div key={i} className={`passo ${x.tipo}`}>
@@ -323,29 +319,26 @@ export default function StudioStage() {
           </section>
 
           <section className="card">
-            <div className="card-title"><span><Sparkles size={18} style={{ verticalAlign: -3, color: 'var(--accent)' }} /> Il coach su questo stage</span></div>
+            <div className="card-title"><span><Sparkles size={18} style={{ verticalAlign: -3, color: 'var(--accent)' }} />{' '}{t('Il coach su questo stage')}</span></div>
             {schema?.coach?.[scelto]?.length ? (
               <ol className="coach-lista">{schema.coach[scelto]!.map((c, i) => <li key={i}>{c}</li>)}</ol>
             ) : (
-              <p className="prose" style={{ margin: 0 }}>Consigli su misura per la strategia {NOMI_STILE[scelto].toLowerCase()}: dove guadagnare tempo, dove non rischiare, cosa provare nel walkthrough.</p>
+              <p className="prose" style={{ margin: 0 }}>{t('Consigli su misura per la strategia {v1}: dove guadagnare tempo, dove non rischiare, cosa provare nel walkthrough.', { v1: NOMI_STILE[scelto].toLowerCase() })}</p>
             )}
             <div className="row" style={{ marginTop: 12 }}>
-              {ai?.chiave && <button className="btn" onClick={() => coach(piano)} disabled={!!aiInCorso}><Sparkles size={18} /> {schema?.coach?.[scelto]?.length ? 'Rifai i consigli' : 'Chiedi al coach'}</button>}
-              <button className="btn" onClick={() => portaInAllenamento(piano)}><Dumbbell size={18} /> Porta in allenamento</button>
+              {ai?.chiave && <button className="btn" onClick={() => coach(piano)} disabled={!!aiInCorso}><Sparkles size={18} /> {schema?.coach?.[scelto]?.length ? t('Rifai i consigli') : t('Chiedi al coach')}</button>}
+              <button className="btn" onClick={() => portaInAllenamento(piano)}><Dumbbell size={18} />{' '}{t('Porta in allenamento')}</button>
             </div>
-            <p className="prose" style={{ margin: '10px 0 0', fontSize: 12 }}>Tempi dai tuoi tempi tecnici; distanze e metri dallo schema. Conta la differenza tra le strategie più del valore assoluto.</p>
+            <p className="prose" style={{ margin: '10px 0 0', fontSize: 12 }}>{t('Tempi dai tuoi tempi tecnici; distanze e metri dallo schema. Conta la differenza tra le strategie più del valore assoluto.')}</p>
           </section>
         </>
       )}
 
       {!schema?.segni?.length ? null : video.length > 0 ? video.map((v) => <ConfrontoStage key={v.id} c={v} mostraRun />) : (
         <section className="card">
-          <div className="card-title"><span>Dopo la gara</span></div>
-          <p className="prose" style={{ margin: 0 }}>
-            Analizza il video di questo stage con GDA Split e salvalo in Hitframe: se la data è quella della gara la run si collega da sola,
-            tu scegli lo stage {inGara(a, s.numero)}. Qui vedrai tempo stimato e reale, posizione per posizione, e le stime dei prossimi stage si correggeranno sui tuoi tempi veri.
-          </p>
-          <Link to="/video" className="btn" style={{ marginTop: 10 }}>Vai ai video</Link>
+          <div className="card-title"><span>{t('Dopo la gara')}</span></div>
+          <p className="prose" style={{ margin: 0 }}>{t('Analizza il video di questo stage con GDA Split e salvalo in Hitframe: se la data è quella della gara la run si collega da sola, tu scegli lo stage {v1}. Qui vedrai tempo stimato e reale, posizione per posizione, e le stime dei prossimi stage si correggeranno sui tuoi tempi veri.', { v1: inGara(a, s.numero) })}</p>
+          <Link to="/video" className="btn" style={{ marginTop: 10 }}>{t('Vai ai video')}</Link>
         </section>
       )}
 
@@ -359,7 +352,7 @@ export default function StudioStage() {
             <div className="dubbi-attesa"><Sparkles size={28} className="spin" color="var(--accent)" /><div className="title">{aiInCorso}</div></div>
           ) : (
             <div className="form">
-              <div className="dubbi-passo">Domanda {passo + 1} di {domande.length}</div>
+              <div className="dubbi-passo">{t('Domanda {v1} di {length}', { v1: passo + 1, length: domande.length })}</div>
               <p className="dubbi-domanda">{domande[passo].domanda}</p>
               <div className="dubbi-opzioni">
                 {[...domande[passo].opzioni, 'Non so'].map((o) => (
@@ -367,11 +360,11 @@ export default function StudioStage() {
                     aria-pressed={risposte[domande[passo].id] === o} onClick={() => rispondi(domande[passo], o)}>{o}</button>
                 ))}
               </div>
-              <p className="prose" style={{ margin: 0, fontSize: 13 }}>Il disegno non ha misure: le tue risposte valgono più di qualsiasi lettura automatica.</p>
+              <p className="prose" style={{ margin: 0, fontSize: 13 }}>{t('Il disegno non ha misure: le tue risposte valgono più di qualsiasi lettura automatica.')}</p>
               <div className="row">
-                {passo > 0 && <button className="btn ghost" onClick={() => setPasso(passo - 1)}>Indietro</button>}
+                {passo > 0 && <button className="btn ghost" onClick={() => setPasso(passo - 1)}>{t('Indietro')}</button>}
                 <div className="spacer" />
-                <button className="btn ghost" onClick={() => setDomande(null)}>Salta</button>
+                <button className="btn ghost" onClick={() => setDomande(null)}>{t('Salta')}</button>
               </div>
             </div>
           )}

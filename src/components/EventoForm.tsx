@@ -12,6 +12,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { capitalize, fmt, oggiKey, toKey, fromKey } from '../lib/date'
 import { addDays } from 'date-fns'
 import { numOrNull, Segmented, Sheet, useToast } from './ui'
+import { t as tr } from '../i18n/i18n'
 
 const TITOLI_DEFAULT: Record<TipoEvento, string> = {
   fuoco: 'Allenamento a fuoco',
@@ -104,68 +105,68 @@ export default function EventoForm({
     onSalvato?.(id)
     toast(evento?.id ? 'Evento aggiornato' : 'Evento aggiunto')
     onClose()
-    dopoSalvataggio(id).then((r) => r === 'ok' && toast('Inviato a Google Calendar'))
+    dopoSalvataggio(id).then((r) => r === 'ok' && toast(tr('Inviato a Google Calendar')))
   }
 
   async function elimina() {
     if (!e.id) return
     await primaDiEliminare(e)
     await db.eventi.delete(e.id)
-    toast('Evento eliminato')
+    toast(tr('Evento eliminato'))
     onClose()
   }
 
   return (
-    <Sheet title={evento?.id ? 'Modifica evento' : 'Nuovo evento'} onClose={onClose}>
+    <Sheet title={evento?.id ? tr('Modifica evento') : tr('Nuovo evento')} onClose={onClose}>
       <form className="form" onSubmit={salva}>
         <Segmented
-          label="Tipo di evento"
+          label={tr('Tipo di evento')}
           value={e.tipo}
           onChange={cambiaTipo}
           options={(Object.keys(TIPI_EVENTO) as TipoEvento[]).map((t) => ({ value: t, label: TIPI_EVENTO[t].breve }))}
         />
 
         <div className="field">
-          <label htmlFor="ev-titolo">{e.tipo === 'gara' ? 'Nome della gara' : 'Titolo'}</label>
+          <label htmlFor="ev-titolo">{e.tipo === 'gara' ? tr('Nome della gara') : tr('Titolo')}</label>
           <input id="ev-titolo" className="input" value={e.titolo} onChange={(x) => set('titolo', x.target.value)}
-            placeholder={e.tipo === 'gara' ? 'Es. 3ª prova Campionato Italiano' : ''} required />
+            placeholder={e.tipo === 'gara' ? tr('Es. 3ª prova Campionato Italiano') : ''} required />
         </div>
 
         <div className="fields-2">
           <div className="field">
-            <label htmlFor="ev-data">{e.tipo === 'gara' ? 'Dal' : 'Data'}</label>
+            <label htmlFor="ev-data">{e.tipo === 'gara' ? tr('Dal') : tr('Data')}</label>
             <input id="ev-data" type="date" className="input" value={e.data}
               onChange={(x) => setE((p) => ({ ...p, data: x.target.value, dataFine: p.dataFine < x.target.value ? x.target.value : p.dataFine }))} required />
           </div>
           {e.tipo === 'gara' ? (
             <div className="field">
-              <label htmlFor="ev-fine">Al</label>
+              <label htmlFor="ev-fine">{tr('Al')}</label>
               <input id="ev-fine" type="date" className="input" min={e.data} value={e.dataFine} onChange={(x) => set('dataFine', x.target.value)} />
             </div>
           ) : (
             <div className="field">
-              <label htmlFor="ev-ora">Ora</label>
+              <label htmlFor="ev-ora">{tr('Ora')}</label>
               <input id="ev-ora" type="time" className="input" value={e.ora} onChange={(x) => set('ora', x.target.value)} />
             </div>
           )}
         </div>
 
         <div className="field">
-          <label htmlFor="ev-luogo">{e.tipo === 'gara' ? 'Campo di tiro' : 'Luogo'}</label>
+          <label htmlFor="ev-luogo">{e.tipo === 'gara' ? tr('Campo di tiro') : tr('Luogo')}</label>
           <input id="ev-luogo" className="input" value={e.luogo} onChange={(x) => set('luogo', x.target.value)}
-            placeholder={e.tipo === 'bianco' ? 'Casa' : 'Poligono'} />
+            placeholder={e.tipo === 'bianco' ? tr('Casa') : tr('Poligono')} />
         </div>
         {e.tipo !== 'bianco' && (
           <div className="field">
-            <label htmlFor="ev-maps">Posizione su Google Maps</label>
+            <label htmlFor="ev-maps">{tr('Posizione su Google Maps')}</label>
             <div className="row" style={{ flexWrap: 'nowrap' }}>
               <input id="ev-maps" type="url" className="input" value={e.mapsUrl ?? ''} onChange={(x) => set('mapsUrl', x.target.value)}
-                placeholder={e.luogo ? 'Automatico dal luogo, oppure incolla il link del pin' : 'Incolla un link di Google Maps'} />
+                placeholder={e.luogo ? tr('Automatico dal luogo, oppure incolla il link del pin') : tr('Incolla un link di Google Maps')} />
               {linkMaps(e) && (
-                <a className="btn icon" href={linkMaps(e)} target="_blank" rel="noreferrer" aria-label="Apri in Google Maps"><MapPin size={20} /></a>
+                <a className="btn icon" href={linkMaps(e)} target="_blank" rel="noreferrer" aria-label={tr('Apri in Google Maps')}><MapPin size={20} /></a>
               )}
             </div>
-            <span className="hint">{e.mapsUrl ? 'Uso il link che hai incollato.' : e.luogo ? 'Link creato dal nome del luogo: finisce anche su Google Calendar.' : ''}</span>
+            <span className="hint">{e.mapsUrl ? tr('Uso il link che hai incollato.') : e.luogo ? tr('Link creato dal nome del luogo: finisce anche su Google Calendar.') : ''}</span>
           </div>
         )}
 
@@ -173,81 +174,79 @@ export default function EventoForm({
           <>
             <div className="fields-2">
               <div className="field">
-                <label htmlFor="ev-livello">Livello</label>
+                <label htmlFor="ev-livello">{tr('Livello')}</label>
                 <select id="ev-livello" className="select" value={gara.livello} onChange={(x) => setGara('livello', x.target.value)}>
                   {LIVELLI_GARA.map((l) => <option key={l}>{l}</option>)}
                 </select>
               </div>
               <div className="field">
-                <label htmlFor="ev-org">Organizzatore</label>
+                <label htmlFor="ev-org">{tr('Organizzatore')}</label>
                 <input id="ev-org" className="input" value={gara.organizzatore} onChange={(x) => setGara('organizzatore', x.target.value)} />
               </div>
             </div>
             <div className="fields-2">
               <div className="field">
-                <label htmlFor="ev-stage">Stage</label>
+                <label htmlFor="ev-stage">{tr('Stage')}</label>
                 <input id="ev-stage" inputMode="numeric" className="input" value={gara.numeroStage ?? ''} onChange={(x) => setGara('numeroStage', numOrNull(x.target.value))} />
               </div>
               <div className="field">
-                <label htmlFor="ev-colpitot">Colpi minimi</label>
+                <label htmlFor="ev-colpitot">{tr('Colpi minimi')}</label>
                 <input id="ev-colpitot" inputMode="numeric" className="input" value={gara.colpiTotali ?? ''} onChange={(x) => setGara('colpiTotali', numOrNull(x.target.value))} />
               </div>
             </div>
             <div className="fields-2">
               <div className="field">
-                <label htmlFor="ev-apre">Apertura iscrizioni</label>
+                <label htmlFor="ev-apre">{tr('Apertura iscrizioni')}</label>
                 <input id="ev-apre" type="date" className="input" value={gara.aperturaIscrizione ?? ''} onChange={(x) => setGara('aperturaIscrizione', x.target.value)} />
               </div>
               <div className="field">
-                <label htmlFor="ev-scad">Scadenza iscrizione</label>
+                <label htmlFor="ev-scad">{tr('Scadenza iscrizione')}</label>
                 <input id="ev-scad" type="date" className="input" min={gara.aperturaIscrizione || undefined} value={gara.scadenzaIscrizione} onChange={(x) => setGara('scadenzaIscrizione', x.target.value)} />
               </div>
             </div>
             <label className="check">
-              <input type="checkbox" checked={gara.iscritto} onChange={(x) => setGara('iscritto', x.target.checked)} />
-              Iscritto
-            </label>
+              <input type="checkbox" checked={gara.iscritto} onChange={(x) => setGara('iscritto', x.target.checked)} />{tr('Iscritto')}</label>
             {gara.iscritto && (
               <div className="fields-2">
                 {e.dataFine > e.data && (
                   <div className="field">
-                    <label htmlFor="ev-giorno">Il tuo giorno</label>
+                    <label htmlFor="ev-giorno">{tr('Il tuo giorno')}</label>
                     <select id="ev-giorno" className="input" value={gara.giornoGara ?? ''} onChange={(x) => setGara('giornoGara', x.target.value || undefined)}>
-                      <option value="">Tutti i giorni</option>
+                      <option value="">{tr('Tutti i giorni')}</option>
                       {giorniTra(e.data, e.dataFine).map((g) => <option key={g} value={g}>{capitalize(fmt(g, 'EEEE d MMMM'))}</option>)}
                     </select>
                   </div>
                 )}
                 <div className="field">
-                  <label htmlFor="ev-turno">Turno o squadra</label>
-                  <input id="ev-turno" className="input" value={gara.turno ?? ''} onChange={(x) => setGara('turno', x.target.value)} placeholder="Es. Squadra 4, mattina" />
+                  <label htmlFor="ev-turno">{tr('Turno o squadra')}</label>
+                  <input id="ev-turno" className="input" value={gara.turno ?? ''} onChange={(x) => setGara('turno', x.target.value)} placeholder={tr('Es. Squadra 4, mattina')} />
                 </div>
               </div>
             )}
             {gara.iscritto && e.dataFine > e.data && gara.giornoGara && (
-              <span className="hint" style={{ marginTop: -8 }}>In calendario resta solo il tuo giorno; le date complete restano salvate nella gara.</span>
+              <span className="hint" style={{ marginTop: -8 }}>{tr('In calendario resta solo il tuo giorno; le date complete restano salvate nella gara.')}</span>
             )}
             {(gara.aperturaIscrizione || gara.scadenzaIscrizione) && !gara.iscritto && (
-              <span className="hint" style={{ marginTop: -8 }}>Promemoria in Home e, se collegato, su Google Calendar con notifica.</span>
+              <span className="hint" style={{ marginTop: -8 }}>{tr('Promemoria in Home e, se collegato, su Google Calendar con notifica.')}</span>
             )}
             <div className="field">
-              <label htmlFor="ev-url">Link iscrizione</label>
+              <label htmlFor="ev-url">{tr('Link iscrizione')}</label>
               <div className="row" style={{ flexWrap: 'nowrap' }}>
                 <input id="ev-url" type="url" className="input" style={{ flex: 1 }} value={gara.iscrizioneUrl} onChange={(x) => setGara('iscrizioneUrl', x.target.value)} placeholder="https://mare2.fitds.it/" />
-                <a className="btn" href={linkIscrizione(gara.iscrizioneUrl)} target="_blank" rel="noreferrer">MA.RE.</a>
+                <a className="btn" href={linkIscrizione(gara.iscrizioneUrl)} target="_blank" rel="noreferrer">{tr('MA.RE.')}</a>
               </div>
-              <span className="hint">Vuoto: si apre il portale MA.RE. della FITDS.</span>
+              <span className="hint">{tr('Vuoto: si apre il portale MA.RE. della FITDS.')}</span>
             </div>
           </>
         ) : (
           <div className="fields-2">
             <div className="field">
-              <label htmlFor="ev-durata">Durata (minuti)</label>
+              <label htmlFor="ev-durata">{tr('Durata (minuti)')}</label>
               <input id="ev-durata" inputMode="numeric" className="input" value={e.durataMin ?? ''} onChange={(x) => set('durataMin', numOrNull(x.target.value))} />
             </div>
             {e.tipo === 'fuoco' && (
               <div className="field">
-                <label htmlFor="ev-colpi">Colpi pianificati</label>
+                <label htmlFor="ev-colpi">{tr('Colpi pianificati')}</label>
                 <input id="ev-colpi" inputMode="numeric" className="input" value={e.colpiPianificati ?? ''} onChange={(x) => set('colpiPianificati', numOrNull(x.target.value))} />
               </div>
             )}
@@ -258,11 +257,11 @@ export default function EventoForm({
           <div className="fields-2">
             <label className="check">
               <input type="checkbox" checked={e.completato} onChange={(x) => set('completato', x.target.checked)} />
-              {e.tipo === 'gara' ? 'Gara disputata' : 'Svolto'}
+              {e.tipo === 'gara' ? tr('Gara disputata') : tr('Svolto')}
             </label>
             {e.tipo !== 'bianco' && (
               <div className="field">
-                <label htmlFor="ev-sparati">Colpi sparati</label>
+                <label htmlFor="ev-sparati">{tr('Colpi sparati')}</label>
                 <input id="ev-sparati" inputMode="numeric" className="input" value={e.colpiSparati ?? ''} onChange={(x) => set('colpiSparati', numOrNull(x.target.value))} />
               </div>
             )}
@@ -271,9 +270,9 @@ export default function EventoForm({
 
         {armi.length > 1 && (e.tipo === 'fuoco' || e.tipo === 'gara') && (
           <div className="field">
-            <label htmlFor="ev-arma">Arma</label>
+            <label htmlFor="ev-arma">{tr('Arma')}</label>
             <select id="ev-arma" className="select" value={e.armaId ?? ''} onChange={(x) => set('armaId', x.target.value ? Number(x.target.value) : null)}>
-              <option value="">{armi.find((a) => a.principale)?.nome ?? 'Principale'} (principale)</option>
+              <option value="">{armi.find((a) => a.principale)?.nome ?? tr('Principale')}{' '}{tr('(principale)')}</option>
               {armi.filter((a) => !a.principale).map((a) => <option key={a.id} value={a.id}>{a.nome}</option>)}
             </select>
           </div>
@@ -281,7 +280,7 @@ export default function EventoForm({
 
         {(e.tipo === 'fuoco' || e.tipo === 'bianco' || (e.drill?.length ?? 0) > 0) && (
           <div className="field">
-            <span className="label">Drill e stage della sessione</span>
+            <span className="label">{tr('Drill e stage della sessione')}</span>
             {(e.drill?.length ?? 0) > 0 && (
               <div className="list" style={{ gap: 6 }}>
                 {e.drill!.map((id, i) => {
@@ -290,9 +289,9 @@ export default function EventoForm({
                     <div key={id} className="row" style={{ flexWrap: 'nowrap', gap: 6 }}>
                       <span className="badge" style={{ minWidth: 26, textAlign: 'center' }}>{i + 1}</span>
                       {evento?.id
-                        ? <Link to={`/allenamento/${id}?evento=${evento.id}`} style={{ flex: 1, fontWeight: 600 }} onClick={onClose}>{d?.nome ?? 'Drill eliminato'}</Link>
-                        : <span style={{ flex: 1, fontWeight: 600 }}>{d?.nome ?? 'Drill eliminato'}</span>}
-                      <button type="button" className="btn icon ghost" style={{ width: 34, minHeight: 34 }} aria-label="Togli dalla sessione"
+                        ? <Link to={`/allenamento/${id}?evento=${evento.id}`} style={{ flex: 1, fontWeight: 600 }} onClick={onClose}>{d?.nome ?? tr('Drill eliminato')}</Link>
+                        : <span style={{ flex: 1, fontWeight: 600 }}>{d?.nome ?? tr('Drill eliminato')}</span>}
+                      <button type="button" className="btn icon ghost" style={{ width: 34, minHeight: 34 }} aria-label={tr('Togli dalla sessione')}
                         onClick={() => set('drill', e.drill!.filter((x) => x !== id))}><X size={15} /></button>
                     </div>
                   )
@@ -300,28 +299,28 @@ export default function EventoForm({
               </div>
             )}
             <button type="button" className="btn" style={{ alignSelf: 'flex-start' }} onClick={() => setSceltaDrill(true)}>
-              <Plus size={16} /> {(e.drill?.length ?? 0) ? 'Modifica elenco' : 'Aggiungi drill o stage'}
+              <Plus size={16} /> {(e.drill?.length ?? 0) ? tr('Modifica elenco') : tr('Aggiungi drill o stage')}
             </button>
-            {!evento?.id && (e.drill?.length ?? 0) > 0 && <span className="hint">Dopo il salvataggio i drill diventano cliccabili: al poligono li apri e registri le prove nella sessione.</span>}
+            {!evento?.id && (e.drill?.length ?? 0) > 0 && <span className="hint">{tr('Dopo il salvataggio i drill diventano cliccabili: al poligono li apri e registri le prove nella sessione.')}</span>}
           </div>
         )}
         {sceltaDrill && <SceltaDrill scelti={e.drill ?? []} modalita={e.tipo === 'bianco' ? 'bianco' : 'fuoco'} onConferma={(ids) => set('drill', ids)} onClose={() => setSceltaDrill(false)} />}
 
         <div className="field">
-          <label htmlFor="ev-note">Note</label>
+          <label htmlFor="ev-note">{tr('Note')}</label>
           <textarea id="ev-note" className="textarea" style={{ minHeight: 90 }} value={e.note} onChange={(x) => set('note', x.target.value)}
-            placeholder={e.tipo === 'gara' ? 'Squad, orari, obiettivi…' : 'Cosa allenare, drill, obiettivi…'} />
+            placeholder={e.tipo === 'gara' ? tr('Squad, orari, obiettivi…') : tr('Cosa allenare, drill, obiettivi…')} />
         </div>
 
         <div className="row">
           {evento?.id && (confermaElimina ? (
-            <button type="button" className="btn danger" onClick={elimina}>Conferma eliminazione</button>
+            <button type="button" className="btn danger" onClick={elimina}>{tr('Conferma eliminazione')}</button>
           ) : (
-            <button type="button" className="btn ghost" onClick={() => setConfermaElimina(true)}>Elimina</button>
+            <button type="button" className="btn ghost" onClick={() => setConfermaElimina(true)}>{tr('Elimina')}</button>
           ))}
           <div className="spacer" />
-          <button type="button" className="btn" onClick={onClose}>Annulla</button>
-          <button type="submit" className="btn primary" disabled={!valido}>Salva</button>
+          <button type="button" className="btn" onClick={onClose}>{tr('Annulla')}</button>
+          <button type="submit" className="btn primary" disabled={!valido}>{tr('Salva')}</button>
         </div>
       </form>
     </Sheet>

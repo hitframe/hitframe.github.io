@@ -8,6 +8,7 @@ import { livelloDi, METRICHE, NOMI_FASCIA, RIFERIMENTI, serieSettimanale, type M
 import { useAbilita, type Abilita } from '../video/useAbilita'
 import { GraficoLinee } from './Grafici'
 import { useToast } from './ui'
+import { t } from '../i18n/i18n'
 
 const f2 = (n: number) => n.toFixed(2).replace('.', ',')
 const MIN_PROFILO = 5
@@ -26,16 +27,14 @@ export default function AbilitaMisurate({ profilo }: { profilo: Profilo | undefi
   async function aggiorna() {
     if (!profilo || !voci.length) return
     await db.profilo.update('me', { tempi: { ...profilo.tempi, ...tempi }, ...(pendenza != null ? { pendenzaDistanza: pendenza } : {}) })
-    toast('Profilo aggiornato: i piani degli stage ora usano i tuoi tempi veri')
+    toast(t('Profilo aggiornato: i piani degli stage ora usano i tuoi tempi veri'))
   }
 
   return (
     <section className="card" id="abilita">
-      <div className="card-title"><span><Gauge size={18} style={{ verticalAlign: -3 }} /> Abilità misurate dai video</span><Link to="/video/storico">{a.run} run · storico</Link></div>
+      <div className="card-title"><span><Gauge size={18} style={{ verticalAlign: -3 }} />{' '}{t('Abilità misurate dai video')}</span><Link to="/video/storico">{t('{run} run · storico', { run: a.run })}</Link></div>
       {conDati.length === 0 ? (
-        <p className="prose" style={{ margin: 0 }}>
-          Qui finiscono i tempi veri delle tue run: analizza i video POV con GDA Split e salvali in Hitframe. Estrazione, split, transizioni, ricariche e movimenti si aggiornano da soli.
-          {' '}<Link to="/video">Vai a Video</Link>
+        <p className="prose" style={{ margin: 0 }}>{t('Qui finiscono i tempi veri delle tue run: analizza i video POV con GDA Split e salvali in Hitframe. Estrazione, split, transizioni, ricariche e movimenti si aggiornano da soli.')}{' '}<Link to="/video">{t('Vai a Video')}</Link>
         </p>
       ) : (
         <>
@@ -50,17 +49,17 @@ export default function AbilitaMisurate({ profilo }: { profilo: Profilo | undefi
                   <button type="button" className="abilita-riga" aria-expanded={su} onClick={() => setAperta(su ? null : s.k)}>
                     <div className="abilita-nome">
                       <b>{m.nome}</b>
-                      <span>{s.k === 'ricarica' || s.k === 'movimento' || s.k === 'ricaricaMov' ? m.desc : s.nBase ? `Su ${NOMI_FASCIA.base}` : 'Nessuna misura su carta entro 8 m: valore su tutte'}</span>
+                      <span>{s.k === 'ricarica' || s.k === 'movimento' || s.k === 'ricaricaMov' ? m.desc : s.nBase ? `Su ${NOMI_FASCIA.base}` : t('Nessuna misura su carta entro 8 m: valore su tutte')}</span>
                     </div>
                     <div className="abilita-val">
                       <b>{f2(s.mediana)}<small> s</small></b>
-                      <span>migliore {f2(s.migliore)} · ±{f2(s.costanza)} · {s.nBase && s.nBase < s.n ? `${s.nBase} misure (${s.n} in tutto)` : `${s.n} ${s.n === 1 ? 'misura' : 'misure'}`}</span>
-                      {rif != null && <span>nel profilo {f2(rif)}</span>}
+                      <span>{t('migliore {v1} · ±{v3} ·', { v1: f2(s.migliore), v3: f2(s.costanza) })}{' '}{s.nBase && s.nBase < s.n ? `${s.nBase} misure (${s.n} in tutto)` : `${s.n} ${s.n === 1 ? 'misura' : 'misure'}`}</span>
+                      {rif != null && <span>{t('nel profilo {v1}', { v1: f2(rif) })}</span>}
                     </div>
                     <div className="abilita-extra">
-                      {liv && <span className="badge">livello {SIGLA[liv]}</span>}
+                      {liv && <span className="badge">{t('livello {v1}', { v1: SIGLA[liv] })}</span>}
                       {s.tendenza != null && Math.abs(s.tendenza) >= 0.01 && (
-                        <span className={`abilita-trend ${s.tendenza < 0 ? 'meglio' : 'peggio'}`} title="Ultimi 30 giorni rispetto ai 3 mesi prima">
+                        <span className={`abilita-trend ${s.tendenza < 0 ? 'meglio' : 'peggio'}`} title={t('Ultimi 30 giorni rispetto ai 3 mesi prima')}>
                           {s.tendenza < 0 ? <TrendingDown size={15} /> : <TrendingUp size={15} />} {s.tendenza > 0 ? '+' : '−'}{f2(Math.abs(s.tendenza))}
                         </span>
                       )}
@@ -75,16 +74,13 @@ export default function AbilitaMisurate({ profilo }: { profilo: Profilo | undefi
           </div>
 
           {a.pendenza ? (
-            <p className="prose abilita-dist"><Ruler size={15} /> <span><b>Costo della distanza:</b> ogni metro oltre i 7 m ti costa il <b>{(a.pendenza.pendenza * 100).toFixed(1).replace('.', ',')}%</b> di tempo in più sugli split
-              ({a.pendenza.n} misure tra {a.pendenza.da} e {a.pendenza.a} m). Nei piani degli stage {profilo?.pendenzaDistanza != null ? 'si usa già il tuo valore' : `si usa il valore standard del ${(PENDENZA_STANDARD * 100).toFixed(1).replace('.', ',')}%`}.</span></p>
+            <p className="prose abilita-dist"><Ruler size={15} /> <span><b>{t('Costo della distanza:')}</b>{' '}{t('ogni metro oltre i 7 m ti costa il')}{' '}<b>{(a.pendenza.pendenza * 100).toFixed(1).replace('.', ',')}%</b>{' '}{t('di tempo in più sugli split ({n} misure tra {da} e {a} m). Nei piani degli stage', { n: a.pendenza.n, da: a.pendenza.da, a: a.pendenza.a })}{' '}{profilo?.pendenzaDistanza != null ? t('si usa già il tuo valore') : `si usa il valore standard del ${(PENDENZA_STANDARD * 100).toFixed(1).replace('.', ',')}%`}.</span></p>
           ) : (
-            <p className="prose abilita-dist"><Ruler size={15} /> <span>Indica le distanze dei bersagli nelle run (anche solo la distanza tipica): con almeno 8 split a distanze diverse calcolo quanto ti costa ogni metro in più.</span></p>
+            <p className="prose abilita-dist"><Ruler size={15} /> <span>{t('Indica le distanze dei bersagli nelle run (anche solo la distanza tipica): con almeno 8 split a distanze diverse calcolo quanto ti costa ogni metro in più.')}</span></p>
           )}
-          <p className="prose" style={{ margin: '8px 0 0', fontSize: 12.5 }}>
-            Valore principale: la mediana su carta fino a 8 m, come i tempi del profilo. ± è la costanza (più è bassa, più sei regolare). Il livello è un riferimento indicativo per classe, non ufficiale. Tocca un’abilità per la crescita nel tempo.
-          </p>
+          <p className="prose" style={{ margin: '8px 0 0', fontSize: 12.5 }}>{t('Valore principale: la mediana su carta fino a 8 m, come i tempi del profilo. ± è la costanza (più è bassa, più sei regolare). Il livello è un riferimento indicativo per classe, non ufficiale. Tocca un’abilità per la crescita nel tempo.')}</p>
           {voci.length > 0 && (
-            <button className="btn primary" style={{ marginTop: 10 }} onClick={aggiorna}>Usa questi valori nel profilo ({voci.join(', ')})</button>
+            <button className="btn primary" style={{ marginTop: 10 }} onClick={aggiorna}>{t('Usa questi valori nel profilo ({v1})', { v1: voci.join(', ') })}</button>
           )}
         </>
       )}
@@ -95,7 +91,7 @@ export default function AbilitaMisurate({ profilo }: { profilo: Profilo | undefi
 function Crescita({ a, k, classe }: { a: Abilita; k: Metrica; classe: Classe | undefined }) {
   const { etichette, valori } = serieSettimanale(a.camp[k], k)
   const rif = RIFERIMENTI[k]
-  if (etichette.length < 2) return <p className="prose" style={{ margin: '6px 4px 0', fontSize: 13 }}>Servono misure in almeno due settimane diverse per vedere la crescita.</p>
+  if (etichette.length < 2) return <p className="prose" style={{ margin: '6px 4px 0', fontSize: 13 }}>{t('Servono misure in almeno due settimane diverse per vedere la crescita.')}</p>
   const i = classe ? ORDINE_CLASSI.indexOf(classe) : -1
   const prossima = i >= 0 && i < ORDINE_CLASSI.length - 1 ? ORDINE_CLASSI[i + 1] : null
   const serie = [

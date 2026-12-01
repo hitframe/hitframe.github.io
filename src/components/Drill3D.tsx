@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { ElementoSchema, Schema } from '../allenamento/schemi'
 import type * as T3 from 'three'
+import { t as tr } from '../i18n/i18n'
 
 type Vista = 'tiratore' | 'alto' | 'lato'
 
@@ -227,16 +228,16 @@ export default function Drill3D({ schema, altezza = 360 }: { schema: Schema; alt
     return () => { fermo = true; pulisci() }
   }, [schema, altezza])
 
-  if (errore) return <p className="prose" style={{ margin: 0 }}>La vista 3D non è disponibile su questo dispositivo.</p>
+  if (errore) return <p className="prose" style={{ margin: 0 }}>{tr('La vista 3D non è disponibile su questo dispositivo.')}</p>
   return (
     <div className="form" style={{ gap: 8 }}>
-      <div ref={box} className="vista-3d" style={{ height: altezza }} aria-label="Vista 3D del drill: trascina per ruotare, pizzica per lo zoom" />
+      <div ref={box} className="vista-3d" style={{ height: altezza }} aria-label={tr('Vista 3D del drill: trascina per ruotare, pizzica per lo zoom')} />
       <div className="row">
         {([['tiratore', 'Occhi del tiratore'], ['alto', 'Dall’alto'], ['lato', 'Di lato']] as [Vista, string][]).map(([v, l]) => (
           <button key={v} type="button" className={`chip-giorno${vista === v ? ' attivo' : ''}`} style={{ padding: '0 12px', minHeight: 34 }} onClick={() => { setVista(v); imposta.current?.(v) }}>{l}</button>
         ))}
       </div>
-      <p className="prose" style={{ margin: 0, fontSize: 12 }}>Trascina con un dito per ruotare, due dita per zoom e spostamento.</p>
+      <p className="prose" style={{ margin: 0, fontSize: 12 }}>{tr('Trascina con un dito per ruotare, due dita per zoom e spostamento.')}</p>
     </div>
   )
 }

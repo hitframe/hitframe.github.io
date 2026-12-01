@@ -4,6 +4,7 @@ import { DOMANDE, ETICHETTE_LIVELLO, puntiForzaDeboli, type Abilita } from '../a
 import { db, getProfilo, nowIso } from '../db/db'
 import { fmtMedio, giorniDa, oggiKey } from '../lib/date'
 import { Sheet, useToast } from './ui'
+import { t } from '../i18n/i18n'
 
 export function QuestionarioAbilita({ iniziale, onClose, onSalvato }: {
   iniziale?: Abilita; onClose: () => void; onSalvato: (a: Abilita) => void
@@ -23,22 +24,22 @@ export function QuestionarioAbilita({ iniziale, onClose, onSalvato }: {
     const p = await getProfilo()
     const storico = [...(p.storicoAbilita ?? []), { data: oggiKey(), valori: nuove }].slice(-24)
     await db.profilo.put({ ...p, abilita: nuove, storicoAbilita: storico, aggiornato: nowIso() })
-    toast('Abilità salvate')
+    toast(t('Abilità salvate'))
     onSalvato(nuove)
     onClose()
   }
 
   return (
-    <Sheet title="Le tue abilità" onClose={onClose}>
+    <Sheet title={t('Le tue abilità')} onClose={onClose}>
       <div className="form">
         <div className="row" style={{ flexWrap: 'nowrap' }}>
-          {i > 0 && <button className="btn icon ghost" onClick={() => setI(i - 1)} aria-label="Domanda precedente"><ChevronLeft size={20} /></button>}
+          {i > 0 && <button className="btn icon ghost" onClick={() => setI(i - 1)} aria-label={t('Domanda precedente')}><ChevronLeft size={20} /></button>}
           <div className="meter" style={{ flex: 1, margin: 0 }} aria-hidden="true"><span style={{ width: `${((i + 1) / DOMANDE.length) * 100}%` }} /></div>
           <span className="meta" style={{ color: 'var(--muted)', fontSize: 13 }}>{i + 1}/{DOMANDE.length}</span>
         </div>
         <div className="label" style={{ textTransform: 'uppercase', letterSpacing: 1 }}>{d.titolo}</div>
         <div style={{ fontSize: 18, fontWeight: 600 }}>{d.testo}</div>
-        <p className="prose" style={{ margin: 0, fontSize: 13 }}>Rispondi pensando a come vai davvero in gara, non nel tuo giorno migliore.</p>
+        <p className="prose" style={{ margin: 0, fontSize: 13 }}>{t('Rispondi pensando a come vai davvero in gara, non nel tuo giorno migliore.')}</p>
         <div className="list">
           {d.opzioni.map((o) => (
             <button key={o.testo} className="item" onClick={() => scegli(o.livello)}
@@ -60,11 +61,10 @@ export function RiepilogoAbilita({ abilita, storico, onQuestionario }: {
   if (!abilita || !Object.keys(abilita).length) {
     return (
       <section className="card form">
-        <div className="card-title" style={{ marginBottom: 0 }}>Abilità</div>
+        <div className="card-title" style={{ marginBottom: 0 }}>{t('Abilità')}</div>
         <p className="prose" style={{ margin: 0 }}>
-          {DOMANDE.length} domande, circa 3 minuti. Servono a Hitframe per scegliere i piani di stage adatti a te: dove osare e dove andare sul sicuro.
-        </p>
-        <div className="row"><button className="btn primary" onClick={onQuestionario}><ClipboardCheck size={18} /> Fai il questionario</button></div>
+          {t('{length} domande, circa 3 minuti. Servono a Hitframe per scegliere i piani di stage adatti a te: dove osare e dove andare sul sicuro.', { length: DOMANDE.length })}</p>
+        <div className="row"><button className="btn primary" onClick={onQuestionario}><ClipboardCheck size={18} />{' '}{t('Fai il questionario')}</button></div>
       </section>
     )
   }
@@ -72,10 +72,10 @@ export function RiepilogoAbilita({ abilita, storico, onQuestionario }: {
   return (
     <section className="card">
       <div className="card-title">
-        <span>Abilità</span>
-        <button className="btn ghost" style={{ minHeight: 36 }} onClick={onQuestionario}><ClipboardCheck size={16} /> Rifai</button>
+        <span>{t('Abilità')}</span>
+        <button className="btn ghost" style={{ minHeight: 36 }} onClick={onQuestionario}><ClipboardCheck size={16} />{' '}{t('Rifai')}</button>
       </div>
-      {ultimo && <p className="prose" style={{ margin: '0 0 10px', fontSize: 13 }}>Aggiornate il {fmtMedio(ultimo)}{vecchio ? ': rifai il questionario, sono passati più di due mesi.' : '.'}</p>}
+      {ultimo && <p className="prose" style={{ margin: '0 0 10px', fontSize: 13 }}>{t('Aggiornate il {v1}', { v1: fmtMedio(ultimo) })}{vecchio ? t(': rifai il questionario, sono passati più di due mesi.') : '.'}</p>}
       <div className="abilita-lista">
         {DOMANDE.map((d) => {
           const v = abilita[d.area]
@@ -92,8 +92,8 @@ export function RiepilogoAbilita({ abilita, storico, onQuestionario }: {
       </div>
       {(forti.length > 0 || deboli.length > 0) && (
         <div className="row" style={{ marginTop: 12, alignItems: 'flex-start' }}>
-          {forti.length > 0 && <div style={{ flex: 1, minWidth: 180 }}><div className="label">Punti di forza</div><div className="meta" style={{ color: 'var(--text)' }}>{forti.map((x) => x.titolo).join(', ')}</div></div>}
-          {deboli.length > 0 && <div style={{ flex: 1, minWidth: 180 }}><div className="label">Da allenare</div><div className="meta" style={{ color: 'var(--text)' }}>{deboli.map((x) => x.titolo).join(', ')}</div></div>}
+          {forti.length > 0 && <div style={{ flex: 1, minWidth: 180 }}><div className="label">{t('Punti di forza')}</div><div className="meta" style={{ color: 'var(--text)' }}>{forti.map((x) => x.titolo).join(', ')}</div></div>}
+          {deboli.length > 0 && <div style={{ flex: 1, minWidth: 180 }}><div className="label">{t('Da allenare')}</div><div className="meta" style={{ color: 'var(--text)' }}>{deboli.map((x) => x.titolo).join(', ')}</div></div>}
         </div>
       )}
     </section>

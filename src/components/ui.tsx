@@ -1,6 +1,7 @@
 import { X } from 'lucide-react'
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
+import { t as tr } from '../i18n/i18n'
 
 /** Il marchio: sagoma IPSC ottagonale "a mirino" (staffe inclinate in avanti) con il punto in zona A, dritto. */
 export function Mark({ size = 32 }: { size?: number }) {
@@ -23,7 +24,7 @@ export function Wordmark({ size = 28 }: { size?: number }) {
   return (
     <span className="wordmark" style={{ fontSize: size }}>
       <Mark size={size + 4} />
-      <span><span className="hit">Hit</span>frame</span>
+      <span><span className="hit">{tr('Hit')}</span>{tr('frame')}</span>
     </span>
   )
 }
@@ -83,7 +84,7 @@ export function Sheet({ title, onClose, children }: { title: string; onClose: ()
       <div className="sheet" role="dialog" aria-modal="true" aria-label={title} ref={ref}>
         <div className="sheet-head">
           <h2>{title}</h2>
-          <button className="btn icon ghost" onClick={onClose} aria-label="Chiudi">
+          <button className="btn icon ghost" onClick={onClose} aria-label={tr('Chiudi')}>
             <X size={22} />
           </button>
         </div>

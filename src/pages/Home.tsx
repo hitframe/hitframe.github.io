@@ -18,6 +18,7 @@ import { profiloGara } from '../analisi/motore'
 import type { Evento, VoceDiario } from '../db/types'
 import { capitalize, fmtLungo, giorniDa, oggiKey, quando, toKey } from '../lib/date'
 import { RigaProva } from '../licenza/ui'
+import { t } from '../i18n/i18n'
 
 export default function Home() {
   const oggi = oggiKey()
@@ -71,7 +72,7 @@ export default function Home() {
 
       <header className="page-header">
         <div>
-          <h1>{nome ? `Ciao ${nome}` : 'Benvenuto'}</h1>
+          <h1>{nome ? t('Ciao {nome}', { nome }) : t('Benvenuto')}</h1>
           <div className="sub">{capitalize(fmtLungo(oggi))}</div>
           <RigaProva />
         </div>
@@ -82,8 +83,8 @@ export default function Home() {
         <Link to="/io/atleta" className="item" style={{ borderColor: 'var(--accent)' }}>
           <UserRound size={22} color="var(--accent)" />
           <div style={{ flex: 1 }}>
-            <div className="title">Completa il tuo profilo</div>
-            <div className="meta">Divisione, classe e tempi personali: servono per stime e piani di allenamento.</div>
+            <div className="title">{t('Completa il tuo profilo')}</div>
+            <div className="meta">{t('Divisione, classe e tempi personali: servono per stime e piani di allenamento.')}</div>
           </div>
         </Link>
       )}
@@ -93,75 +94,75 @@ export default function Home() {
       <section className="hero">
         {prossimaGara ? (
           <button onClick={() => setEventoAperto(prossimaGara)} style={{ all: 'unset', cursor: 'pointer', display: 'block', width: '100%' }}>
-            <div className="kicker"><Trophy size={14} style={{ verticalAlign: -2 }} /> Prossima gara</div>
+            <div className="kicker"><Trophy size={14} style={{ verticalAlign: -2 }} />{' '}{t('Prossima gara')}</div>
             <h2>{titoloPulito(prossimaGara.titolo)}</h2>
             <div className="meta" style={{ color: 'var(--muted)', marginTop: 4 }}>
               {capitalize(fmtLungo(prossimaGara.data))}{prossimaGara.luogo ? ` · ${prossimaGara.luogo}` : ''}
             </div>
             <div className="countdown">
-              {giorniGara === 0 ? <span className="n">Oggi</span> : (
+              {giorniGara === 0 ? <span className="n">{t('Oggi')}</span> : (
                 <>
                   <span className="n">{giorniGara}</span>
-                  <span className="u">{giorniGara === 1 ? 'giorno' : 'giorni'}</span>
+                  <span className="u">{giorniGara === 1 ? t('giorno') : t('giorni')}</span>
                 </>
               )}
               <span className="spacer" />
-              {prossimaGara.gara && !prossimaGara.gara.iscritto && <span className="badge">Da iscrivere</span>}
+              {prossimaGara.gara && !prossimaGara.gara.iscritto && <span className="badge">{t('Da iscrivere')}</span>}
             </div>
           </button>
         ) : null}
         {prossimaGara && (
           <div className="row" style={{ marginTop: 14 }}>
             {analisiGara ? (
-              <Link to={`/analisi-gara/${analisiGara.id}`} className="btn"><FileSearch size={18} /> Apri analisi gara</Link>
+              <Link to={`/analisi-gara/${analisiGara.id}`} className="btn"><FileSearch size={18} />{' '}{t('Apri analisi gara')}</Link>
             ) : (
-              <Link to={`/analisi-gara?evento=${prossimaGara.id}`} className="btn"><FileSearch size={18} /> Carica il PDF della gara</Link>
+              <Link to={`/analisi-gara?evento=${prossimaGara.id}`} className="btn"><FileSearch size={18} />{' '}{t('Carica il PDF della gara')}</Link>
             )}
           </div>
         )}
         {!prossimaGara && (
           <>
-            <div className="kicker">Obiettivo</div>
-            <h2>Nessuna gara in calendario</h2>
-            <p className="prose" style={{ margin: '8px 0 14px' }}>Aggiungi la prossima gara: Hitframe conterà i giorni e, nelle prossime fasi, costruirà il piano di allenamento attorno a lei.</p>
+            <div className="kicker">{t('Obiettivo')}</div>
+            <h2>{t('Nessuna gara in calendario')}</h2>
+            <p className="prose" style={{ margin: '8px 0 14px' }}>{t('Aggiungi la prossima gara: Hitframe conterà i giorni e, nelle prossime fasi, costruirà il piano di allenamento attorno a lei.')}</p>
             <div className="row">
-              <Link to="/calendario?nuovo=gara" className="btn primary"><Trophy size={18} /> Aggiungi gara</Link>
-              <Link to="/analisi-gara" className="btn"><FileSearch size={18} /> Da PDF</Link>
+              <Link to="/calendario?nuovo=gara" className="btn primary"><Trophy size={18} />{' '}{t('Aggiungi gara')}</Link>
+              <Link to="/analisi-gara" className="btn"><FileSearch size={18} />{' '}{t('Da PDF')}</Link>
             </div>
           </>
         )}
       </section>
 
-      <div className="stats zone" aria-label="Questo mese" style={{ gridTemplateColumns: "repeat(3, minmax(0, 1fr))" }}>
-        <div className="stat"><div className="v" style={{ color: 'var(--fuoco)' }}>{fuoco}</div><div className="l">A fuoco questo mese</div></div>
-        <div className="stat"><div className="v" style={{ color: 'var(--bianco)' }}>{bianco}</div><div className="l">In bianco questo mese</div></div>
-        <div className="stat"><div className="v">{colpi}</div><div className="l">Colpi sparati</div></div>
+      <div className="stats zone" aria-label={t('Questo mese')} style={{ gridTemplateColumns: "repeat(3, minmax(0, 1fr))" }}>
+        <div className="stat"><div className="v" style={{ color: 'var(--fuoco)' }}>{fuoco}</div><div className="l">{t('A fuoco questo mese')}</div></div>
+        <div className="stat"><div className="v" style={{ color: 'var(--bianco)' }}>{bianco}</div><div className="l">{t('In bianco questo mese')}</div></div>
+        <div className="stat"><div className="v">{colpi}</div><div className="l">{t('Colpi sparati')}</div></div>
       </div>
 
       <div className="row">
-        <Link to="/calendario?nuovo=fuoco" className="btn" style={{ flex: 1 }}><span className="dot fuoco" /> Fuoco</Link>
-        <Link to="/calendario?nuovo=bianco" className="btn" style={{ flex: 1 }}><span className="dot bianco" /> In bianco</Link>
-        <Link to="/timer" className="btn" style={{ flex: 1 }}><TimerIcon size={16} /> Timer</Link>
-        <button className="btn" style={{ flex: 1 }} onClick={() => setDiario({})}><PenLine size={16} /> Diario</button>
+        <Link to="/calendario?nuovo=fuoco" className="btn" style={{ flex: 1 }}><span className="dot fuoco" />{' '}{t('Fuoco')}</Link>
+        <Link to="/calendario?nuovo=bianco" className="btn" style={{ flex: 1 }}><span className="dot bianco" />{' '}{t('In bianco')}</Link>
+        <Link to="/timer" className="btn" style={{ flex: 1 }}><TimerIcon size={16} />{' '}{t('Timer')}</Link>
+        <button className="btn" style={{ flex: 1 }} onClick={() => setDiario({})}><PenLine size={16} />{' '}{t('Diario')}</button>
       </div>
       <div className="row">
-        <Link to="/fisico" className="btn" style={{ flex: 1 }}><Dumbbell size={16} /> Fisico</Link>
-        <Link to="/video" className="btn" style={{ flex: 1 }}><Clapperboard size={16} /> Analizza video</Link>
+        <Link to="/fisico" className="btn" style={{ flex: 1 }}><Dumbbell size={16} />{' '}{t('Fisico')}</Link>
+        <Link to="/video" className="btn" style={{ flex: 1 }}><Clapperboard size={16} />{' '}{t('Analizza video')}</Link>
       </div>
       <SpazioPartner posto="oggi" />
 
       {iscrizioni.length > 0 && (
         <section className="card">
-          <div className="card-title"><span><BellRing size={18} style={{ verticalAlign: -3 }} /> Iscrizioni</span><a href={MARE_URL} target="_blank" rel="noreferrer">Apri MA.RE.</a></div>
+          <div className="card-title"><span><BellRing size={18} style={{ verticalAlign: -3 }} />{' '}{t('Iscrizioni')}</span><a href={MARE_URL} target="_blank" rel="noreferrer">{t('Apri MA.RE.')}</a></div>
           <div className="list">
             {iscrizioni.map((x) => (
               <button key={`${x.e.id}-${x.tipo}`} className="item" onClick={() => setEventoAperto(x.e)} style={x.tipo === 'scadenza' && x.giorni <= 3 ? { borderColor: 'var(--accent)' } : undefined}>
                 <span className="dot gara" aria-hidden="true" />
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <div className="title">{x.tipo === 'apertura' ? 'Aprono le iscrizioni' : 'Scade l’iscrizione'}: {titoloPulito(x.e.titolo)}</div>
-                  <div className="meta">{quando(x.data)}{x.e.gara?.iscrizioneUrl ? ' · link iscrizione nell’evento' : ''}</div>
+                  <div className="title">{x.tipo === 'apertura' ? t('Aprono le iscrizioni') : t('Scade l’iscrizione')}: {titoloPulito(x.e.titolo)}</div>
+                  <div className="meta">{quando(x.data)}{x.e.gara?.iscrizioneUrl ? t(' · link iscrizione nell’evento') : ''}</div>
                 </div>
-                {x.tipo === 'scadenza' && x.giorni <= 3 && <span className="badge" style={{ color: 'var(--accent)' }}>Urgente</span>}
+                {x.tipo === 'scadenza' && x.giorni <= 3 && <span className="badge" style={{ color: 'var(--accent)' }}>{t('Urgente')}</span>}
               </button>
             ))}
           </div>
@@ -170,8 +171,8 @@ export default function Home() {
 
       {daRegistrare.length > 0 && (
         <section className="card">
-          <div className="card-title"><span>Da registrare</span></div>
-          <p className="prose" style={{ margin: '0 0 10px', fontSize: 13 }}>Segna come svolti e annota i colpi sparati.</p>
+          <div className="card-title"><span>{t('Da registrare')}</span></div>
+          <p className="prose" style={{ margin: '0 0 10px', fontSize: 13 }}>{t('Segna come svolti e annota i colpi sparati.')}</p>
           <div className="list">
             {daRegistrare.map((e) => <EventoItem key={e.id} e={e} onClick={() => setEventoAperto(e)} />)}
           </div>
@@ -180,16 +181,16 @@ export default function Home() {
 
       <div className="grid-2" style={{ alignItems: 'start' }}>
         <section className="card">
-          <div className="card-title"><span>Prossimi 14 giorni</span><Link to="/calendario">Calendario</Link></div>
+          <div className="card-title"><span>{t('Prossimi 14 giorni')}</span><Link to="/calendario">{t('Calendario')}</Link></div>
           {prossimi.length ? (
             <div className="list">{prossimi.map((e) => <EventoItem key={e.id} e={e} onClick={() => setEventoAperto(e)} />)}</div>
           ) : (
-            <Empty text="Nessun allenamento in programma." action={<Link to="/calendario?nuovo=fuoco" className="btn">Pianifica</Link>} />
+            <Empty text="Nessun allenamento in programma." action={<Link to="/calendario?nuovo=fuoco" className="btn">{t('Pianifica')}</Link>} />
           )}
         </section>
 
         <section className="card">
-          <div className="card-title"><span>Dal diario</span><Link to="/diario">Tutto</Link></div>
+          <div className="card-title"><span>{t('Dal diario')}</span><Link to="/diario">{t('Tutto')}</Link></div>
           {ultimeVoci.length ? (
             <div className="list">
               {ultimeVoci.map((v) => (
@@ -197,13 +198,13 @@ export default function Home() {
                   <BookOpen size={18} color="var(--faint)" />
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div className="title">{v.titolo}</div>
-                    <div className="meta">{quando(v.data)} · umore {v.umore}/5</div>
+                    <div className="meta">{quando(v.data)}{' '}{t('· umore')}{' '}{v.umore}/5</div>
                   </div>
                 </button>
               ))}
             </div>
           ) : (
-            <Empty text="Ancora nessuna voce." action={<button className="btn" onClick={() => setDiario({})}>Scrivi</button>} />
+            <Empty text="Ancora nessuna voce." action={<button className="btn" onClick={() => setDiario({})}>{t('Scrivi')}</button>} />
           )}
         </section>
       </div>
@@ -246,12 +247,12 @@ function AvvisiMateriale() {
   if (!dati.length) return null
   return (
     <>
-      <button className="btn icon ghost avviso-triangolo" aria-label={`Attenzione: ${dati.length} avvisi sul materiale`} title="Materiale" onClick={() => setAperto(true)}>
+      <button className="btn icon ghost avviso-triangolo" aria-label={`Attenzione: ${dati.length} avvisi sul materiale`} title={t('Materiale')} onClick={() => setAperto(true)}>
         <AlertTriangle size={24} />
         {dati.length > 1 && <span className="avviso-numero">{dati.length}</span>}
       </button>
       {aperto && (
-        <Sheet title="Materiale" onClose={() => setAperto(false)}>
+        <Sheet title={t('Materiale')} onClose={() => setAperto(false)}>
           <div className="list">
             {dati.map((d) => (
               <Link key={d.testo} to={d.to} className="item">

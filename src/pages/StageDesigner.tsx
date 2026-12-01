@@ -11,6 +11,7 @@ import { db, normalizzaProfilo, nowIso } from '../db/db'
 import type { StageAllenamento } from '../db/types'
 import { fmtMedio, oggiKey } from '../lib/date'
 import { colpi, corso, etichettaPosizione, isBersaglio, isPosizione, versoMappa, vede } from '../stage/geometria'
+import { t } from '../i18n/i18n'
 
 const nuovoStage = (): StageAllenamento => ({
   nome: 'Nuovo stage', larghezza: 20, profondita: 25, partenza: 'In piedi nel box, mani rilassate lungo i fianchi',
@@ -32,10 +33,10 @@ function ElencoStage() {
   }
   return (
     <div className="page">
-      <PageHeader title="Stage designer" sub="Progetta gli stage di allenamento, controlla visibilità e tempi"
-        actions={<button className="btn primary" onClick={crea}><Plus size={18} /> Nuovo stage</button>} />
+      <PageHeader title={t('Stage designer')} sub={t('Progetta gli stage di allenamento, controlla visibilità e tempi')}
+        actions={<button className="btn primary" onClick={crea}><Plus size={18} />{' '}{t('Nuovo stage')}</button>} />
       {stage && stage.length === 0 && (
-        <div className="card"><Empty icon={<Crosshair size={28} />} text="Disegna lo stage del tuo poligono: bersagli, metalli, pareti, barili, box. Hitframe controlla cosa si vede da ogni posizione, conta i colpi e stima il tempo con il tuo profilo." action={<button className="btn primary" onClick={crea}><Plus size={18} /> Disegna il primo</button>} /></div>
+        <div className="card"><Empty icon={<Crosshair size={28} />} text="Disegna lo stage del tuo poligono: bersagli, metalli, pareti, barili, box. Hitframe controlla cosa si vede da ogni posizione, conta i colpi e stima il tempo con il tuo profilo." action={<button className="btn primary" onClick={crea}><Plus size={18} />{' '}{t('Disegna il primo')}</button>} /></div>
       )}
       <div className="list">
         {stage?.map((s) => {
@@ -45,7 +46,7 @@ function ElencoStage() {
               <div style={{ width: 70, flexShrink: 0, pointerEvents: 'none' }}><DrillSchema schema={s.schema} titolo={s.nome} /></div>
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div className="title">{s.nome}</div>
-                <div className="meta">{corso(n).tipo} · {n} colpi · {s.larghezza}×{s.profondita} m · {fmtMedio(s.aggiornato.slice(0, 10))}</div>
+                <div className="meta">{t('{tipo} · {n} colpi · {larghezza}×{profondita} m · {v8}', { tipo: corso(n).tipo, n, larghezza: s.larghezza, profondita: s.profondita, v8: fmtMedio(s.aggiornato.slice(0, 10)) })}</div>
               </div>
             </Link>
           )
@@ -87,7 +88,7 @@ function EditorStage({ id }: { id: number }) {
   }, [st, profilo])
 
   if (salvato === undefined || !st || !profilo) return <div className="page" />
-  if (!salvato) return <div className="page"><Link to="/stage-designer" className="btn ghost"><ArrowLeft size={18} /> Stage</Link><div className="card">Stage non trovato.</div></div>
+  if (!salvato) return <div className="page"><Link to="/stage-designer" className="btn ghost"><ArrowLeft size={18} />{' '}{t('Stage')}</Link><div className="card">{t('Stage non trovato.')}</div></div>
 
   const el = st.schema.elementi
   const n = colpi(st.schema)
@@ -123,7 +124,7 @@ function EditorStage({ id }: { id: number }) {
     if (sessione?.id) {
       await db.eventi.update(sessione.id, { drill: [...(sessione.drill ?? []), `p-${did}`] })
       toast(`Drill creato e aggiunto alla sessione del ${fmtMedio(sessione.data)}`)
-    } else toast('Drill creato in Allenamento')
+    } else toast(t('Drill creato in Allenamento'))
   }
 
   async function duplica() {
@@ -134,23 +135,23 @@ function EditorStage({ id }: { id: number }) {
 
   return (
     <div className="page stage-designer">
-      <Link to="/stage-designer" className="btn ghost noprint" style={{ alignSelf: 'flex-start', marginLeft: -8 }}><ArrowLeft size={18} /> Stage</Link>
-      <input className="input titolo-stage" value={st.nome} onChange={(e) => set({ nome: e.target.value })} aria-label="Nome dello stage" />
+      <Link to="/stage-designer" className="btn ghost noprint" style={{ alignSelf: 'flex-start', marginLeft: -8 }}><ArrowLeft size={18} />{' '}{t('Stage')}</Link>
+      <input className="input titolo-stage" value={st.nome} onChange={(e) => set({ nome: e.target.value })} aria-label={t('Nome dello stage')} />
 
       <div className="chips">
-        <span className="badge" style={{ color: c.oltre ? 'var(--fuoco)' : 'var(--accent)' }}>{c.tipo} course</span>
-        <span className="badge">{n} colpi · {n * 5} punti</span>
-        <span className="badge">{bersagli.length} bersagli · {posizioni.filter((p) => p.t === 'box').length} posizioni</span>
+        <span className="badge" style={{ color: c.oltre ? 'var(--fuoco)' : 'var(--accent)' }}>{t('{tipo} course', { tipo: c.tipo })}</span>
+        <span className="badge">{t('{n} colpi · {v2} punti', { n, v2: n * 5 })}</span>
+        <span className="badge">{t('{length} bersagli ·', { length: bersagli.length })}{' '}{posizioni.filter((p) => p.t === 'box').length}{' '}{t('posizioni')}</span>
       </div>
       {c.oltre && !ignoraColpi && (
         <div className="card avviso noprint">
           <AlertTriangle size={18} color="var(--accent)" style={{ flexShrink: 0 }} />
-          <div style={{ flex: 1 }}>Oltre 32 colpi: in gara un long course non li supera. In allenamento va bene lo stesso.</div>
-          <button className="btn ghost" style={{ minHeight: 34 }} onClick={() => setIgnoraColpi(true)}>Ignora</button>
+          <div style={{ flex: 1 }}>{t('Oltre 32 colpi: in gara un long course non li supera. In allenamento va bene lo stesso.')}</div>
+          <button className="btn ghost" style={{ minHeight: 34 }} onClick={() => setIgnoraColpi(true)}>{t('Ignora')}</button>
         </div>
       )}
       {nonVisti.length > 0 && (
-        <div className="card avviso noprint"><AlertTriangle size={18} color="var(--accent)" style={{ flexShrink: 0 }} /> Non si vedono da nessuna posizione: {nonVisti.map((b) => b.id || b.t).join(', ')}. Aggiungi un box o sposta pareti e barili.</div>
+        <div className="card avviso noprint"><AlertTriangle size={18} color="var(--accent)" style={{ flexShrink: 0 }} />{' '}{t('Non si vedono da nessuna posizione:')}{' '}{nonVisti.map((b) => b.id || b.t).join(', ')}{t('. Aggiungi un box o sposta pareti e barili.')}</div>
       )}
 
       <section className="card form">
@@ -171,23 +172,23 @@ function EditorStage({ id }: { id: number }) {
         </div>
         <div className="soloprint"><DrillSchema schema={st.schema} titolo={st.nome} /></div>
         <div className="row noprint">
-          <button className="btn ghost" style={{ minHeight: 36 }} onClick={() => setRaggi(!raggi)}>{raggi ? <Eye size={16} /> : <EyeOff size={16} />} Raggi visivi</button>
-          <span className="prose" style={{ fontSize: 12 }}>{posSel ? `Da ${etichettaPosizione(st.schema, posSel)}: verde si vede, rosso coperto.` : 'Tocca un box o la partenza (strumento Sposta) per vedere cosa si vede da lì.'}</span>
+          <button className="btn ghost" style={{ minHeight: 36 }} onClick={() => setRaggi(!raggi)}>{raggi ? <Eye size={16} /> : <EyeOff size={16} />}{' '}{t('Raggi visivi')}</button>
+          <span className="prose" style={{ fontSize: 12 }}>{posSel ? `Da ${etichettaPosizione(st.schema, posSel)}: verde si vede, rosso coperto.` : t('Tocca un box o la partenza (strumento Sposta) per vedere cosa si vede da lì.')}</span>
         </div>
         <div className="fields-2 noprint">
-          <div className="field"><label htmlFor="sd-l">Larghezza campo (m)</label>
+          <div className="field"><label htmlFor="sd-l">{t('Larghezza campo (m)')}</label>
             <select id="sd-l" className="select" value={st.larghezza} onChange={(e) => set({ larghezza: Number(e.target.value) })}>{[10, 15, 20, 25, 30].map((x) => <option key={x} value={x}>{x} m</option>)}</select></div>
-          <div className="field"><label htmlFor="sd-p">Profondità (m)</label>
+          <div className="field"><label htmlFor="sd-p">{t('Profondità (m)')}</label>
             <select id="sd-p" className="select" value={st.profondita} onChange={(e) => set({ profondita: Number(e.target.value) })}>{[10, 15, 20, 25, 30].map((x) => <option key={x} value={x}>{x} m</option>)}</select></div>
         </div>
-        <div className="field"><label htmlFor="sd-part">Partenza</label><input id="sd-part" className="input" value={st.partenza} onChange={(e) => set({ partenza: e.target.value })} /></div>
-        <div className="field"><label htmlFor="sd-note">Procedura e note</label><textarea id="sd-note" className="textarea" value={st.note} onChange={(e) => set({ note: e.target.value })} placeholder="Es. al segnale ingaggia T1–T4 dal box P1, poi le piastre da P2…" /></div>
+        <div className="field"><label htmlFor="sd-part">{t('Partenza')}</label><input id="sd-part" className="input" value={st.partenza} onChange={(e) => set({ partenza: e.target.value })} /></div>
+        <div className="field"><label htmlFor="sd-note">{t('Procedura e note')}</label><textarea id="sd-note" className="textarea" value={st.note} onChange={(e) => set({ note: e.target.value })} placeholder={t('Es. al segnale ingaggia T1–T4 dal box P1, poi le piastre da P2…')} /></div>
       </section>
 
       <section className="card">
-        <div className="card-title"><span><Play size={18} style={{ verticalAlign: -3 }} /> Simulazione con il tuo profilo</span></div>
+        <div className="card-title"><span><Play size={18} style={{ verticalAlign: -3 }} />{' '}{t('Simulazione con il tuo profilo')}</span></div>
         {!sim?.aggressivo || !sim.conservativo ? (
-          <p className="prose" style={{ margin: 0 }}>Servono almeno un box e un bersaglio visibile da un box per stimare i tempi.</p>
+          <p className="prose" style={{ margin: 0 }}>{t('Servono almeno un box e un bersaglio visibile da un box per stimare i tempi.')}</p>
         ) : (
           <>
             <div className="confronto">
@@ -198,16 +199,16 @@ function EditorStage({ id }: { id: number }) {
                     style={{ textAlign: 'left', cursor: 'pointer', color: 'var(--text)', outline: piano === x ? '2px solid var(--text)' : undefined }}>
                     <div className="l" style={{ textTransform: 'uppercase', letterSpacing: 1, fontWeight: 700 }}>{x}</div>
                     <div className="v">{fmtS(p.tempo)}</div>
-                    <div className="l">HF {fmtHf(p.hf)} · {Math.round(p.puntiAttesi)} punti attesi</div>
+                    <div className="l">{t('HF {v1} · {v3} punti attesi', { v1: fmtHf(p.hf), v3: Math.round(p.puntiAttesi) })}</div>
                   </button>
                 )
               })}
             </div>
-            <p style={{ margin: '12px 0 0' }}><b>Consiglio:</b> {sim.consiglio!.testo}</p>
-            <p className="prose noprint" style={{ fontSize: 12, margin: '6px 0 0' }}>Tocca un piano per vedere il percorso sul disegno e i passi. I punti attesi tengono conto di A/C/D e del rischio di miss per la tua classe e le tue abilità.</p>
+            <p style={{ margin: '12px 0 0' }}><b>{t('Consiglio:')}</b> {sim.consiglio!.testo}</p>
+            <p className="prose noprint" style={{ fontSize: 12, margin: '6px 0 0' }}>{t('Tocca un piano per vedere il percorso sul disegno e i passi. I punti attesi tengono conto di A/C/D e del rischio di miss per la tua classe e le tue abilità.')}</p>
             {pianoScelto && (
               <>
-                <div style={{ marginTop: 12 }}><Segmented<Stile> label="Piano" value={pianoScelto.stile} onChange={setPiano} options={[{ value: 'aggressivo', label: 'Aggressivo' }, { value: 'conservativo', label: 'Conservativo' }]} /></div>
+                <div style={{ marginTop: 12 }}><Segmented<Stile> label={t('Piano')} value={pianoScelto.stile} onChange={setPiano} options={[{ value: 'aggressivo', label: 'Aggressivo' }, { value: 'conservativo', label: 'Conservativo' }]} /></div>
                 <div className="piano-passi" style={{ marginTop: 10 }}>
                   {pianoScelto.passi.map((x, i) => (
                     <div key={i} className={`passo ${x.tipo}`}>
@@ -224,13 +225,13 @@ function EditorStage({ id }: { id: number }) {
       </section>
 
       <div className="row noprint">
-        <button className="btn" onClick={portaInAllenamento} disabled={!pianoScelto} title={pianoScelto ? '' : 'Scegli prima un piano'}><Dumbbell size={18} /> Porta in allenamento</button>
-        <button className="btn" onClick={() => window.print()}><Printer size={18} /> Stampa / PDF</button>
-        <button className="btn ghost" onClick={duplica}><Copy size={16} /> Duplica</button>
+        <button className="btn" onClick={portaInAllenamento} disabled={!pianoScelto} title={pianoScelto ? '' : t('Scegli prima un piano')}><Dumbbell size={18} />{' '}{t('Porta in allenamento')}</button>
+        <button className="btn" onClick={() => window.print()}><Printer size={18} />{' '}{t('Stampa / PDF')}</button>
+        <button className="btn ghost" onClick={duplica}><Copy size={16} />{' '}{t('Duplica')}</button>
         <div className="spacer" />
         {conferma
-          ? <button className="btn danger" onClick={async () => { await db.stageLab.delete(id); navigate('/stage-designer') }}>Conferma eliminazione</button>
-          : <button className="btn ghost" onClick={() => setConferma(true)}><Trash2 size={16} /> Elimina</button>}
+          ? <button className="btn danger" onClick={async () => { await db.stageLab.delete(id); navigate('/stage-designer') }}>{t('Conferma eliminazione')}</button>
+          : <button className="btn ghost" onClick={() => setConferma(true)}><Trash2 size={16} />{' '}{t('Elimina')}</button>}
       </div>
     </div>
   )

@@ -8,6 +8,7 @@ import { obiettivoPer } from '../allenamento/drills'
 import { fmt2, trovaDrill, tuttiDrill } from '../allenamento/servizi'
 import { db, getImp, normalizzaProfilo, setImp } from '../db/db'
 import { OPZIONI_DEFAULT, ShotTimer, type OpzioniTimer, type Ritardo, type StatoTimer } from '../timer/motore'
+import { t as tr } from '../i18n/i18n'
 
 const ETICHETTE: Record<StatoTimer, string> = {
   pronto: 'Pronto',
@@ -96,7 +97,7 @@ export default function Timer() {
   async function avvia() {
     setErrore('')
     if (modo === 'bianco' && !par) {
-      setErrore('In bianco serve un par time.')
+      setErrore(tr('In bianco serve un par time.'))
       return
     }
     if (ciclo.attivo) {
@@ -140,9 +141,9 @@ export default function Timer() {
     setErrore('')
     try {
       await timerRef.current?.apriMicrofono(opz.soglia, opz.intervalloMinimo)
-      toast('Microfono attivo: guarda il livello')
+      toast(tr('Microfono attivo: guarda il livello'))
     } catch {
-      setErrore('Permesso del microfono negato.')
+      setErrore(tr('Permesso del microfono negato.'))
     }
   }
 
@@ -159,16 +160,16 @@ export default function Timer() {
   return (
     <div className="page">
       <PageHeader
-        title="Timer"
-        sub={modo === 'fuoco' ? 'Shot timer: i colpi si rilevano dal microfono' : 'In bianco: beep di partenza e par time'}
-        actions={<button className="btn icon" onClick={() => setImpostazioni((v) => !v)} aria-label="Impostazioni timer" aria-expanded={impostazioni}><Settings2 size={20} /></button>}
+        title={tr('Timer')}
+        sub={modo === 'fuoco' ? tr('Shot timer: i colpi si rilevano dal microfono') : tr('In bianco: beep di partenza e par time')}
+        actions={<button className="btn icon" onClick={() => setImpostazioni((v) => !v)} aria-label={tr('Impostazioni timer')} aria-expanded={impostazioni}><Settings2 size={20} /></button>}
       />
 
       <div className="fields-2">
-        <Segmented label="Modalità" value={modo} onChange={(v) => { setModo(v); setColpi([]) }}
+        <Segmented label={tr('Modalità')} value={modo} onChange={(v) => { setModo(v); setColpi([]) }}
           options={[{ value: 'fuoco', label: 'A fuoco' }, { value: 'bianco', label: 'In bianco' }]} />
-        <select className="select" aria-label="Drill" value={drillId} onChange={(e) => setDrillId(e.target.value)}>
-          <option value="">Nessun drill</option>
+        <select className="select" aria-label={tr('Drill')} value={drillId} onChange={(e) => setDrillId(e.target.value)}>
+          <option value="">{tr('Nessun drill')}</option>
           {elenco.filter((d) => d.modalita === modo).map((d) => <option key={d.id} value={d.id}>{d.nome}</option>)}
         </select>
       </div>
@@ -176,25 +177,25 @@ export default function Timer() {
       {impostazioni && (
         <section className="card form">
           <div className="field">
-            <span className="label">Partenza</span>
-            <Segmented<Ritardo> label="Ritardo partenza" value={opz.ritardo} onChange={(v) => salvaOpzioni({ ...opz, ritardo: v })}
+            <span className="label">{tr('Partenza')}</span>
+            <Segmented<Ritardo> label={tr('Ritardo partenza')} value={opz.ritardo} onChange={(v) => salvaOpzioni({ ...opz, ritardo: v })}
               options={[{ value: 'casuale', label: `Casuale ${opz.ritardoMin}–${opz.ritardoMax} s` }, { value: 'fisso', label: `Fisso ${opz.ritardoFisso} s` }, { value: 'immediato', label: 'Subito' }]} />
           </div>
           {modo === 'fuoco' && (
             <>
               <div className="field">
-                <label htmlFor="t-soglia">Sensibilità microfono</label>
+                <label htmlFor="t-soglia">{tr('Sensibilità microfono')}</label>
                 <input id="t-soglia" type="range" min={0.05} max={0.95} step={0.05} value={1 - opz.soglia + 0.05}
                   onChange={(e) => salvaOpzioni({ ...opz, soglia: Math.round((1.05 - Number(e.target.value)) * 100) / 100 })} />
                 <div className="meter-mic" aria-hidden="true">
                   <span style={{ width: `${Math.min(100, livello * 100)}%` }} />
                   <i style={{ left: `${opz.soglia * 100}%` }} />
                 </div>
-                <span className="hint">La linea gialla è la soglia: un colpo deve superarla, voci e rumori no. Con molti tiratori vicini abbassa la sensibilità.</span>
-                <div className="row"><button className="btn" onClick={provaMicrofono}><Mic size={18} /> Prova microfono</button></div>
+                <span className="hint">{tr('La linea gialla è la soglia: un colpo deve superarla, voci e rumori no. Con molti tiratori vicini abbassa la sensibilità.')}</span>
+                <div className="row"><button className="btn" onClick={provaMicrofono}><Mic size={18} />{' '}{tr('Prova microfono')}</button></div>
               </div>
               <div className="field">
-                <label htmlFor="t-eco">Intervallo minimo tra colpi (anti eco): {Math.round(opz.intervalloMinimo * 1000)} ms</label>
+                <label htmlFor="t-eco">{tr('Intervallo minimo tra colpi (anti eco): {v1} ms', { v1: Math.round(opz.intervalloMinimo * 1000) })}</label>
                 <input id="t-eco" type="range" min={0.04} max={0.15} step={0.01} value={opz.intervalloMinimo}
                   onChange={(e) => salvaOpzioni({ ...opz, intervalloMinimo: Number(e.target.value) })} />
               </div>
@@ -206,14 +207,14 @@ export default function Timer() {
       <section className={`timer-display${parFlash ? ' flash' : ''}`} aria-live="polite">
         <div className="timer-stato">
           {inCiclo && conto != null ? `Recupero · riparte tra ${conto} s` : ETICHETTE[stato]}{modo === 'fuoco' && attivo ? ` · ${colpi.length} colpi` : ''}
-          {inCiclo && <> · ripetizione {giro}{ciclo.giri ? ` di ${ciclo.giri}` : ''}</>}
+          {inCiclo && <>{' '}{tr('· ripetizione {giro}', { giro })}{ciclo.giri ? ` di ${ciclo.giri}` : ''}</>}
         </div>
         <div className="timer-tempo">{modo === 'fuoco' ? fmt2(ultimo ?? 0) : par ? fmt2(par) : '—'}</div>
         <div className="timer-sub">
-          {modo === 'fuoco' && colpi.length > 0 && <>Primo {fmt2(colpi[0])} · Split medio {colpi.length > 1 ? fmt2((colpi[colpi.length - 1] - colpi[0]) / (colpi.length - 1)) : '—'}</>}
-          {modo === 'bianco' && 'Il secondo beep è il par: lo scatto deve arrivare prima'}
+          {modo === 'fuoco' && colpi.length > 0 && <>{tr('Primo {v1} · Split medio', { v1: fmt2(colpi[0]) })}{' '}{colpi.length > 1 ? fmt2((colpi[colpi.length - 1] - colpi[0]) / (colpi.length - 1)) : '—'}</>}
+          {modo === 'bianco' && tr('Il secondo beep è il par: lo scatto deve arrivare prima')}
         </div>
-        {obiettivo && <div className="timer-sub">Obiettivo {profilo?.classe}: {fmt2(obiettivo)} s</div>}
+        {obiettivo && <div className="timer-sub">{tr('Obiettivo {classe}: {v3} s', { classe: profilo?.classe, v3: fmt2(obiettivo) })}</div>}
         {modo === 'fuoco' && attivo && (
           <div className="meter-mic" aria-hidden="true" style={{ marginTop: 12 }}>
             <span style={{ width: `${Math.min(100, livello * 100)}%` }} />
@@ -224,57 +225,56 @@ export default function Timer() {
 
       {inCiclo && modo === 'bianco' && (
         <div className="row timer-esiti">
-          <button className="btn grande" onClick={() => setEsiti((e) => ({ ...e, ok: e.ok + 1 }))}><Check size={20} /> Dentro il par · {esiti.ok}</button>
-          <button className="btn grande" onClick={() => setEsiti((e) => ({ ...e, ko: e.ko + 1 }))}><X size={20} /> Fuori · {esiti.ko}</button>
+          <button className="btn grande" onClick={() => setEsiti((e) => ({ ...e, ok: e.ok + 1 }))}><Check size={20} />{' '}{tr('Dentro il par · {ok}', { ok: esiti.ok })}</button>
+          <button className="btn grande" onClick={() => setEsiti((e) => ({ ...e, ko: e.ko + 1 }))}><X size={20} />{' '}{tr('Fuori · {ko}', { ko: esiti.ko })}</button>
         </div>
       )}
 
       <div className="field">
-        <label htmlFor="t-par">Par time (s){modo === 'fuoco' ? ' · facoltativo' : ''}</label>
-        <input id="t-par" className="input" inputMode="decimal" value={parTxt} onChange={(e) => setParTxt(e.target.value)} placeholder={modo === 'fuoco' ? 'Nessuno' : 'Es. 1,10'} disabled={attivo} />
+        <label htmlFor="t-par">{tr('Par time (s)')}{modo === 'fuoco' ? tr(' · facoltativo') : ''}</label>
+        <input id="t-par" className="input" inputMode="decimal" value={parTxt} onChange={(e) => setParTxt(e.target.value)} placeholder={modo === 'fuoco' ? tr('Nessuno') : tr('Es. 1,10')} disabled={attivo} />
       </div>
 
       {errore && <div role="alert" className="card" style={{ borderColor: 'var(--accent)', color: 'var(--accent-strong)', fontWeight: 600 }}>{errore}</div>}
 
       <div className="row timer-azioni">
         {attivo || inCiclo ? (
-          <button className="btn primary grande" onClick={fermaTutto}><Square size={22} /> Stop{inCiclo ? ' serie' : ''}</button>
+          <button className="btn primary grande" onClick={fermaTutto}><Square size={22} />{' '}{tr('Stop')}{inCiclo ? tr(' serie') : ''}</button>
         ) : (
-          <button className="btn primary grande" onClick={avvia}><Play size={22} /> Start</button>
+          <button className="btn primary grande" onClick={avvia}><Play size={22} />{' '}{tr('Start')}</button>
         )}
         {!attivo && !inCiclo && colpi.length > 0 && (
-          <button className="btn grande" onClick={() => { setColpi([]); setStato('pronto') }}><RotateCcw size={20} /> Azzera</button>
+          <button className="btn grande" onClick={() => { setColpi([]); setStato('pronto') }}><RotateCcw size={20} />{' '}{tr('Azzera')}</button>
         )}
         {!attivo && !inCiclo && (colpi.length > 0 || (modo === 'bianco' && stato === 'fermo')) && (
-          <button className="btn grande" onClick={() => setSalva(true)}><Save size={20} /> Salva prova</button>
+          <button className="btn grande" onClick={() => setSalva(true)}><Save size={20} />{' '}{tr('Salva prova')}</button>
         )}
       </div>
 
       <section className="card form timer-ciclo">
         <label className="row" style={{ gap: 10, fontWeight: 600 }}>
           <input type="checkbox" checked={ciclo.attivo} disabled={inCiclo} onChange={(e) => salvaCiclo({ ...ciclo, attivo: e.target.checked })} />
-          <Repeat size={18} /> Ripeti da solo
-        </label>
+          <Repeat size={18} />{' '}{tr('Ripeti da solo')}</label>
         {ciclo.attivo && !inCiclo && (
           <>
             <div className="field">
-              <span className="label">Recupero tra una ripetizione e l’altra</span>
+              <span className="label">{tr('Recupero tra una ripetizione e l’altra')}</span>
               <div className="chips">{[3, 5, 8, 10, 15, 20].map((r) => <button key={r} type="button" className={`chip${ciclo.recupero === r ? ' on' : ''}`} disabled={inCiclo} onClick={() => salvaCiclo({ ...ciclo, recupero: r })}>{r} s</button>)}</div>
             </div>
             <div className="field">
-              <span className="label">Ripetizioni</span>
-              <div className="chips">{[0, 5, 10, 20, 30].map((g) => <button key={g} type="button" className={`chip${ciclo.giri === g ? ' on' : ''}`} disabled={inCiclo} onClick={() => salvaCiclo({ ...ciclo, giri: g })}>{g === 0 ? 'Senza fine' : g}</button>)}</div>
+              <span className="label">{tr('Ripetizioni')}</span>
+              <div className="chips">{[0, 5, 10, 20, 30].map((g) => <button key={g} type="button" className={`chip${ciclo.giri === g ? ' on' : ''}`} disabled={inCiclo} onClick={() => salvaCiclo({ ...ciclo, giri: g })}>{g === 0 ? tr('Senza fine') : g}</button>)}</div>
             </div>
-            <span className="hint">Premi Start una volta: dopo ogni ripetizione conta il recupero e riparte con un nuovo beep{opz.ritardo === 'casuale' ? ' casuale' : ''}. Stop ferma la serie.{modo === 'bianco' ? ' Durante il recupero puoi segnare se eri dentro il par.' : ''}</span>
+            <span className="hint">{tr('Premi Start una volta: dopo ogni ripetizione conta il recupero e riparte con un nuovo beep')}{opz.ritardo === 'casuale' ? tr(' casuale') : ''}{tr('. Stop ferma la serie.')}{modo === 'bianco' ? tr(' Durante il recupero puoi segnare se eri dentro il par.') : ''}</span>
           </>
         )}
       </section>
 
       {modo === 'fuoco' && colpi.length > 0 && (
         <section className="card">
-          <div className="card-title">Colpi</div>
+          <div className="card-title">{tr('Colpi')}</div>
           <table className="colpi">
-            <thead><tr><th>#</th><th>Tempo</th><th>Split</th><th><span className="sr-only">Elimina</span></th></tr></thead>
+            <thead><tr><th>#</th><th>{tr('Tempo')}</th><th>{tr('Split')}</th><th><span className="sr-only">{tr('Elimina')}</span></th></tr></thead>
             <tbody>
               {colpi.map((c, i) => (
                 <tr key={i}>
@@ -286,7 +286,7 @@ export default function Timer() {
               ))}
             </tbody>
           </table>
-          <p className="prose" style={{ fontSize: 12, margin: '8px 0 0' }}>Un colpo in più rilevato è quasi sempre un’eco o il colpo del vicino: eliminalo con la ×.</p>
+          <p className="prose" style={{ fontSize: 12, margin: '8px 0 0' }}>{tr('Un colpo in più rilevato è quasi sempre un’eco o il colpo del vicino: eliminalo con la ×.')}</p>
         </section>
       )}
 

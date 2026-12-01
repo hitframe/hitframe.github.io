@@ -7,6 +7,7 @@ import { importaPdf } from '../analisi/importa'
 import { importaPacchetto } from '../analisi/condividi'
 import { useToast } from '../components/ui'
 import { db } from '../db/db'
+import { t as tr } from '../i18n/i18n'
 
 export default function AnalisiGare() {
   const nav = useNavigate()
@@ -54,7 +55,7 @@ export default function AnalisiGare() {
 
   return (
     <div className="page">
-      <PageHeader title="Analisi gara" sub="Carica la locandina della gara (PDF): Hitframe legge gli stage e prepara il tuo piano" />
+      <PageHeader title={tr('Analisi gara')} sub={tr('Carica la locandina della gara (PDF): Hitframe legge gli stage e prepara il tuo piano')} />
 
       <div
         className={`dropzone${trascina ? ' over' : ''}`}
@@ -65,14 +66,14 @@ export default function AnalisiGare() {
         {lettura ? (
           <>
             <Loader2 size={34} className="spin" color="var(--accent)" />
-            <div className="title">Sto leggendo il PDF…</div>
+            <div className="title">{tr('Sto leggendo il PDF…')}</div>
           </>
         ) : (
           <>
             <FileUp size={34} color="var(--accent)" />
-            <div className="title">PDF della gara (briefing FITDS)</div>
-            <div className="meta">{gara ? <>Lo collego alla gara <b>{gara.titolo}</b>.</> : 'Funziona offline e arriva anche sugli altri tuoi dispositivi.'}</div>
-            <button className="btn primary" onClick={() => fileRef.current?.click()}><FileUp size={18} /> Scegli PDF</button>
+            <div className="title">{tr('PDF della gara (briefing FITDS)')}</div>
+            <div className="meta">{gara ? <>{tr('Lo collego alla gara')}{' '}<b>{gara.titolo}</b>.</> : tr('Funziona offline e arriva anche sugli altri tuoi dispositivi.')}</div>
+            <button className="btn primary" onClick={() => fileRef.current?.click()}><FileUp size={18} />{' '}{tr('Scegli PDF')}</button>
           </>
         )}
         <input ref={fileRef} type="file" accept="application/pdf,.pdf" hidden
@@ -80,16 +81,16 @@ export default function AnalisiGare() {
       </div>
 
       <section className="card form" style={{ gap: 8 }}>
-        <div className="card-title" style={{ marginBottom: 0 }}><span><Users size={18} style={{ verticalAlign: -3 }} /> Importa dal team</span></div>
-        <p className="prose" style={{ margin: 0, fontSize: 14 }}>Un compagno ti ha mandato la strategia di una gara (file .json di Hitframe)? Aprila qui: ritrovi locandina, segni degli stage e consigli del coach, con i tempi calcolati sul tuo profilo. Se la locandina ce l’hai già, aggiungo solo gli stage che non hai ancora studiato.</p>
-        <button className="btn" style={{ alignSelf: 'flex-start' }} onClick={() => teamRef.current?.click()} disabled={lettura}><Users size={18} /> Apri il file</button>
+        <div className="card-title" style={{ marginBottom: 0 }}><span><Users size={18} style={{ verticalAlign: -3 }} />{' '}{tr('Importa dal team')}</span></div>
+        <p className="prose" style={{ margin: 0, fontSize: 14 }}>{tr('Un compagno ti ha mandato la strategia di una gara (file .json di Hitframe)? Aprila qui: ritrovi locandina, segni degli stage e consigli del coach, con i tempi calcolati sul tuo profilo. Se la locandina ce l’hai già, aggiungo solo gli stage che non hai ancora studiato.')}</p>
+        <button className="btn" style={{ alignSelf: 'flex-start' }} onClick={() => teamRef.current?.click()} disabled={lettura}><Users size={18} />{' '}{tr('Apri il file')}</button>
         <input ref={teamRef} type="file" accept="application/json,.json" hidden
           onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; void importaTeam(f) }} />
       </section>
       {errore && <div role="alert" className="card" style={{ borderColor: 'var(--accent)', color: 'var(--accent-strong)', fontWeight: 600 }}>{errore}</div>}
 
       <section className="card">
-        <div className="card-title">Gare analizzate</div>
+        <div className="card-title">{tr('Gare analizzate')}</div>
         {analisi.length ? (
           <div className="list">
             {analisi.map((a) => {

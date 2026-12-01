@@ -1,11 +1,12 @@
 import { Cloud, CloudAlert, CloudOff, LogIn, RefreshCw } from 'lucide-react'
 import { formatDistanceToNow } from 'date-fns'
-import { it } from 'date-fns/locale'
+import { LOCALE } from '../lib/date'
 import { rinnovaAccesso, sincronizzaOra, useStatoSync, type StatoSync } from '../sync/stato'
 import { getAccount } from '../google/auth'
+import { t } from '../i18n/i18n'
 
 export function descriviStato(s: StatoSync): string {
-  const quando = s.ultima ? formatDistanceToNow(new Date(s.ultima), { locale: it, addSuffix: true }) : null
+  const quando = s.ultima ? formatDistanceToNow(new Date(s.ultima), { locale: LOCALE, addSuffix: true }) : null
   switch (s.fase) {
     case 'in-corso': return 'Sincronizzo…'
     case 'in-attesa': return 'Modifiche in invio tra pochi secondi'
@@ -38,7 +39,7 @@ export default function NuvolaSync({ conTesto = false }: { conTesto?: boolean })
     >
       <Icona size={21} className={s.fase === 'in-corso' ? 'spin' : ''} />
       {s.fase === 'in-attesa' && <span className="nuvola-punto" />}
-      {conTesto && <span className="nuvola-etichetta">{s.fase === 'ok' ? 'Sincronizzato' : s.fase === 'in-corso' ? 'Sincronizzo…' : s.fase === 'offline' ? 'Senza rete' : s.fase === 'accesso' ? 'Riaccedi' : s.fase === 'errore' ? 'Errore sync' : 'In invio'}</span>}
+      {conTesto && <span className="nuvola-etichetta">{s.fase === 'ok' ? t('Sincronizzato') : s.fase === 'in-corso' ? t('Sincronizzo…') : s.fase === 'offline' ? t('Senza rete') : s.fase === 'accesso' ? t('Riaccedi') : s.fase === 'errore' ? t('Errore sync') : t('In invio')}</span>}
     </button>
   )
 }

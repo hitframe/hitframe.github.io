@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { t as tr } from '../i18n/i18n'
 
 export interface Serie { nome: string; valori: (number | null)[]; colore: string; tratteggio?: boolean; /** linea di riferimento: senza punti */ riferimento?: boolean }
 
@@ -110,7 +111,7 @@ export function GraficoLinee({ etichette, serie, formato, invertito = false, min
       {(serie.length > 1 || denso) && (
         <div className="legenda-schema" style={{ marginTop: 4 }}>
           {serie.map((s) => <span key={s.nome}><i style={{ background: s.tratteggio ? `repeating-linear-gradient(90deg, ${s.colore} 0 5px, transparent 5px 8px)` : s.colore, height: 3 }} />{s.nome}</span>)}
-          {denso && <span style={{ color: 'var(--faint)' }}>linea: media di {finestra} gare · puntini: singole gare</span>}
+          {denso && <span style={{ color: 'var(--faint)' }}>{tr('linea: media di {finestra} gare · puntini: singole gare', { finestra })}</span>}
         </div>
       )}
     </div>
