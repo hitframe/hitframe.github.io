@@ -1,8 +1,10 @@
+import { EsportaStage } from '../components/EsportaStrategia'
+import { titoloPulito } from '../lib/testo'
 import { inGara, sullaLocandina } from '../analisi/ordine'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { MSG_PDF, usePdfAnalisi } from '../sync/pdf'
 import AvvisoPdf from '../components/AvvisoPdf'
-import { AlertTriangle, ArrowLeft, ClipboardCheck, Dumbbell, Hand, Sparkles, Zap } from 'lucide-react'
+import { AlertTriangle, ArrowLeft, ClipboardCheck, Dumbbell, Hand, Share2, Sparkles, Zap } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import SegniDisegno from '../components/SegniDisegno'
@@ -39,6 +41,7 @@ export default function StudioStage() {
   const [domande, setDomande] = useState<Domanda[] | null>(null)
   const [risposte, setRisposte] = useState<Record<string, string>>({})
   const [passo, setPasso] = useState(0)
+  const [condividi, setCondividi] = useState(false)
   const chiudiDomande = useCallback(() => setDomande(null), [])
 
   const sez = a ? a.lettura.sezioni[a.sezione] ?? a.lettura.sezioni[0] : null
@@ -189,7 +192,14 @@ export default function StudioStage() {
           {inGara(a, s.numero) !== s.numero && <div className="sub" style={{ color: 'var(--accent)', fontWeight: 600 }}>In gara è lo stage {inGara(a, s.numero)}</div>}
           <div className="sub">{s.tipo} course · {s.colpi} colpi · {s.puntiMax} punti · stima {fmtS(stima.obiettivo)} ({fmtS(stima.min)}–{fmtS(stima.max)})</div>
         </div>
+        <button className="btn" onClick={() => setCondividi(true)}><Share2 size={18} /> Condividi</button>
       </header>
+      {condividi && (
+        <EsportaStage onClose={() => setCondividi(false)} d={{
+          gara: titoloPulito(evento?.titolo || sez.info.nome || a.nomeFile), s, nGara: inGara(a, s.numero), img, schema,
+          piano, consigliata: piani?.consigliata, profilo: `${profilo.divisione} · classe ${profilo.classe}`,
+        }} />
+      )}
 
       <div className="chips">
         {s.flag.mobili && <span className="badge gara"><Zap size={12} /> attivazioni</span>}

@@ -1,14 +1,18 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { FileSearch, FileUp, Loader2 } from 'lucide-react'
+import { FileSearch, FileUp, Loader2, Users } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { Empty, PageHeader } from '../components/ui'
 import { importaPdf } from '../analisi/importa'
+import { importaPacchetto } from '../analisi/condividi'
+import { useToast } from '../components/ui'
 import { db } from '../db/db'
 
 export default function AnalisiGare() {
   const nav = useNavigate()
   const fileRef = useRef<HTMLInputElement>(null)
+  const teamRef = useRef<HTMLInputElement>(null)
+  const toast = useToast()
   const [lettura, setLettura] = useState(false)
   const [errore, setErrore] = useState('')
   const [trascina, setTrascina] = useState(false)
@@ -26,6 +30,23 @@ export default function AnalisiGare() {
       nav(`/analisi-gara/${id}`)
     } catch (e) {
       setErrore(e instanceof Error ? e.message : 'Lettura non riuscita.')
+    } finally {
+      setLettura(false)
+    }
+  }
+
+  async function importaTeam(file: File | undefined) {
+    if (!file) return
+    setErrore('')
+    setLettura(true)
+    try {
+      const r = await importaPacchetto(file)
+      toast(r.unita
+        ? (r.stage ? `Aggiunti i segni di ${r.stage} ${r.stage === 1 ? 'stage' : 'stage'} alla tua locandina` : 'Avevi già studiato tutti gli stage: i tuoi segni restano')
+        : `Strategia importata: ${r.stage} stage studiati`)
+      nav(`/analisi-gara/${r.id}`)
+    } catch (e) {
+      setErrore(e instanceof Error ? e.message : 'Importazione non riuscita.')
     } finally {
       setLettura(false)
     }
@@ -57,6 +78,14 @@ export default function AnalisiGare() {
         <input ref={fileRef} type="file" accept="application/pdf,.pdf" hidden
           onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; carica(f) }} />
       </div>
+
+      <section className="card form" style={{ gap: 8 }}>
+        <div className="card-title" style={{ marginBottom: 0 }}><span><Users size={18} style={{ verticalAlign: -3 }} /> Importa dal team</span></div>
+        <p className="prose" style={{ margin: 0, fontSize: 14 }}>Un compagno ti ha mandato la strategia di una gara (file .json di Hitframe)? Aprila qui: ritrovi locandina, segni degli stage e consigli del coach, con i tempi calcolati sul tuo profilo. Se la locandina ce l’hai già, aggiungo solo gli stage che non hai ancora studiato.</p>
+        <button className="btn" style={{ alignSelf: 'flex-start' }} onClick={() => teamRef.current?.click()} disabled={lettura}><Users size={18} /> Apri il file</button>
+        <input ref={teamRef} type="file" accept="application/json,.json" hidden
+          onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; void importaTeam(f) }} />
+      </section>
       {errore && <div role="alert" className="card" style={{ borderColor: 'var(--accent)', color: 'var(--accent-strong)', fontWeight: 600 }}>{errore}</div>}
 
       <section className="card">

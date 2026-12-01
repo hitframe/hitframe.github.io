@@ -1,7 +1,8 @@
+import { EsportaGara } from '../components/EsportaStrategia'
 import { titoloPulito } from '../lib/testo'
 import type React from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { AlertTriangle, ArrowLeft, CalendarCheck, CalendarPlus, CalendarRange, ChevronDown, Hand, MapPinned, Target, Timer, Trash2, Zap } from 'lucide-react'
+import { AlertTriangle, ArrowLeft, CalendarCheck, CalendarPlus, CalendarRange, ChevronDown, Hand, MapPinned, Share2, Target, Timer, Trash2, Zap } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import EventoForm from '../components/EventoForm'
@@ -43,6 +44,7 @@ export default function AnalisiDettaglio() {
   const [nuovoEvento, setNuovoEvento] = useState<Evento | null>(null)
   const [confermaElimina, setConfermaElimina] = useState(false)
   const [piano, setPiano] = useState(false)
+  const [condividi, setCondividi] = useState(false)
   const sessioniPiano = useLiveQuery(() => db.eventi.filter((e) => e.piano === analisiId).count(), [analisiId]) ?? 0
 
   const sez = a ? a.lettura.sezioni[a.sezione] ?? a.lettura.sezioni[0] : null
@@ -113,6 +115,7 @@ export default function AnalisiDettaglio() {
           <h1>{info.nome || a.nomeFile}</h1>
           <div className="sub">{[info.date, info.campo, info.livello].filter(Boolean).join(' · ')}</div>
         </div>
+        <button className="btn" onClick={() => setCondividi(true)}><Share2 size={18} /> Condividi</button>
       </header>
 
       {a.lettura.sezioni.length > 1 && (
@@ -244,6 +247,8 @@ export default function AnalisiDettaglio() {
           <button className="btn ghost" onClick={() => setConfermaElimina(true)}><Trash2 size={18} /> Elimina analisi</button>
         )}
       </div>
+
+      {condividi && <EsportaGara a={a} onClose={() => setCondividi(false)} />}
 
       {piano && evento && (
         <PianoForm analisiId={analisiId} focus={focus} dataGara={evento.data} nomeGara={evento.titolo} onClose={() => setPiano(false)} />
