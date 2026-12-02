@@ -209,19 +209,22 @@ final class Rilevatore: @unchecked Sendable {
     }
 }
 
-/// Il beep di partenza: 3 kHz per 0,3 s, come i timer da gara.
+/// Il beep di partenza: tono "da buzzer" a 2,9 kHz per 0,4 s, come i timer da gara.
+/// Il seno viene saturato (quasi un'onda quadra): a parità di picco l'altoparlante
+/// del Watch rende di più e il suono è più tagliente, più facile da sentire con le cuffie.
 enum Beep {
-    static let durata = 0.3
+    static let durata = 0.4
     static let formato = AVAudioFormat(standardFormatWithSampleRate: 48000, channels: 1)!
     static func buffer() -> AVAudioPCMBuffer {
         let n = AVAudioFrameCount(48000 * durata)
         let b = AVAudioPCMBuffer(pcmFormat: formato, frameCapacity: n)!
         b.frameLength = n
         let p = b.floatChannelData![0]
+        let k = tanh(4.0)
         for i in 0..<Int(n) {
             let t = Double(i) / 48000
-            let inv = min(1, min(t, durata - t) / 0.005) // bordi morbidi, niente clic
-            p[i] = Float(sin(2 * .pi * 3000 * t) * 0.95 * inv)
+            let inv = min(1, min(t, durata - t) / 0.004) // bordi morbidi, niente clic
+            p[i] = Float(tanh(4 * sin(2 * .pi * 2900 * t)) / k * inv)
         }
         return b
     }
