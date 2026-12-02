@@ -1020,8 +1020,18 @@ GDAEngine.setModel({"base":-1.0206,"depth":4,"trees":[[0,0,9,19,9,26,6,18,16,7,1
 
 </script>
 <script>
-window.addEventListener('error',e=>{try{const b=document.getElementById('status');if(b){b.className='banner err';b.textContent='Errore tecnico: '+(e.message||e.error)+' (riga '+(e.lineno||'?')+'). Mandami uno screenshot di questa riga.';}}catch(_){}});
-window.addEventListener('unhandledrejection',e=>{try{const b=document.getElementById('status');if(b&&!/declined/.test(String(e.reason&&e.reason.code))){b.className='banner err';b.textContent='Errore tecnico: '+((e.reason&&e.reason.message)||e.reason)+'. Mandami uno screenshot di questa riga.';}}catch(_){}});
+/* HF-I18N-INIZIO */
+const HF_LANG=(()=>{try{return localStorage.getItem('hf-lingua')==='en'?'en':'it'}catch(e){return 'it'}})();
+const EN_SPLIT={"Torna a Hitframe":"Back to Hitframe","Nuovo video":"New video","Carica il video":"Load the video","Split dal video POV":"Splits from your POV video","Beep, colpi e split":"Beep, shots and splits","dal tuo video":"from your video","Carichi la run, trovo il beep del RO e ogni colpo. Il video resta sul telefono.":"Load the run, I find the RO's beep and every shot. The video stays on your phone.","Scegli il video":"Choose the video","oppure trascinalo qui dal Mac":"or drag it here from your computer","Come si usa":"How to use it","Scegli il video. Se è lungo, prendilo da «File» invece che da «Foto».":"Choose the video. If it's long, pick it from «Files» instead of «Photos».","Scrivi tempo e colpi del timer: il conteggio si allinea da solo.":"Enter the timer's time and shots: the count aligns by itself.","Scorri la timeline col dito, controlla ogni colpo e correggi col cursore.":"Scroll the timeline with your finger, check every shot and fix it with the cursor.","Vai su Esporta: video con grafica, solo grafica o dati.":"Go to Export: video with graphics, graphics only or data.","Run salvate":"Saved runs","Riproduci":"Play","Grafica":"Graphics","Posizione nel video":"Position in the video","Velocità: normale":"Speed: normal","Meno zoom":"Zoom out","Più zoom":"Zoom in","Timeline: trascina per scorrere, due dita per lo zoom, tocca per saltare":"Timeline: drag to scroll, two fingers to zoom, tap to jump","Vai al beep":"Go to the beep","Colpo precedente":"Previous shot","Fotogramma precedente":"Previous frame","Fotogramma successivo":"Next frame","Colpo successivo":"Next shot","Correzioni nel punto del cursore":"Corrections at the cursor","Colpo":"Shot","Togli":"Remove","Beep qui":"Beep here","Fine qui":"End here","Annulla":"Undo","Leggo l'audio…":"Reading the audio…","Dal timer":"From the timer","facoltativo, ma rende il conteggio più preciso":"optional, but makes the count more accurate","Tempo (s)":"Time (s)","Colpi":"Shots","Tempo ufficiale: il totale coincide col timer del RO":"Official time: the total matches the RO's timer","L'ultimo colpo resta dov'è, sposto di pochi millisecondi l'inizio del conteggio. Gli split non cambiano.":"The last shot stays where it is, I shift the start of the count by a few milliseconds. The splits don't change.","Gara / stage":"Match / stage","es. Top Training · Stage 6":"e.g. Top Training · Stage 6","Data della run":"Run date","tocca una riga per vederla nel video":"tap a row to see it in the video","Dal beep":"From the beep","Tipo e bersaglio":"Type and target","Distanza tipica dei bersagli (m)":"Typical target distance (m)","Tocca la matita di un colpo per indicare ricarica, movimento, ferro o un bersaglio più lontano: in Hitframe i tempi finiscono nella fascia giusta e il confronto con il profilo è più vero.":"Tap a shot's pencil to mark a reload, movement, steel or a farther target: in Hitframe the times go into the right band and the comparison with your profile is more accurate.","Cosa c'è prima del colpo":"What comes before the shot","Bersaglio":"Target","Distanza (m)":"Distance (m)","altra distanza in metri":"other distance in metres","Stesso bersaglio e distanza ai colpi dopo":"Same target and distance for the following shots","Fatto":"Done","Sensibilità del motore":"Engine sensitivity","Sensibilità:":"Sensitivity:","A sinistra più severo (meno rumori), a destra più permissivo (meno colpi persi).":"Left is stricter (less noise), right is more permissive (fewer missed shots).","Split minimo:":"Minimum split:","Evita di contare l'eco come secondo colpo.":"Avoids counting the echo as a second shot.","Togli tutte le correzioni a mano":"Remove all manual corrections","Porta i tempi in Hitframe: li colleghi all'allenamento, a un drill o allo stage della gara, e aggiornano le tue abilità. Se ti serve il video con la grafica, esportalo prima: uscendo da qui il video si chiude.":"Bring the times into Hitframe: you link them to a training session, a drill or a match stage, and they update your skills. If you need the video with graphics, export it first: leaving here closes the video.","Salva in Hitframe":"Save in Hitframe","Storico":"History","Salva questa run":"Save this run","CSV di tutte le run":"CSV of all runs","Esporta":"Export","Cosa vuoi esportare":"What do you want to export","Video con grafica":"Video with graphics","Il tuo video con tempo, colpi e split sopra. Pronto per Instagram.":"Your video with time, shots and splits on top. Ready for Instagram.","Solo la grafica":"Graphics only","Da mettere sopra al video in CapCut, LumaFusion, Final Cut o Premiere.":"To put over the video in CapCut, LumaFusion, Final Cut or Premiere.","Dati e taratura":"Data and calibration","CSV per Excel o Numbers, JSON, e il pacchetto che insegna al motore la tua camera.":"CSV for Excel or Numbers, JSON, and the package that teaches the engine your camera.","Maschera":"Mask","Nome":"Name","Pulita":"Clean","Scritta in alto a sinistra":"Text at top left","Es. MARIO ROSSI":"E.g. JOHN SMITH","Stile":"Style","Solo numeri":"Numbers only","Durata":"Length","Solo la run":"Run only","Video intero":"Whole video","Risoluzione":"Resolution","Originale":"Original","Formato della grafica":"Graphics format","Video su verde chroma":"Video on chroma green","PNG trasparenti":"Transparent PNGs","Logo del poligono in alto a destra":"Range logo at top right","Nessuno":"None","Scritta in alto al centro":"Text at top centre","vuota = niente scritta":"empty = no text","Crea video":"Create video","Salva o condividi":"Save or share","Sull'iPhone si apre il menu Condividi: scegli «Salva video» per averlo nel Rullino, oppure mandalo direttamente a CapCut o Instagram.":"On iPhone the Share menu opens: choose «Save Video» to put it in your Camera Roll, or send it straight to CapCut or Instagram.","Scarica gli split (CSV)":"Download the splits (CSV)","Scarica i dati completi (JSON)":"Download the full data (JSON)","Copia gli split negli appunti":"Copy the splits to the clipboard","Pacchetto taratura per Claude":"Calibration package for Claude","Il pacchetto contiene l'audio della run e i colpi come li hai corretti tu. Allegalo nella chat: così il motore impara la tua camera.":"The package contains the run's audio and the shots as you corrected them. Attach it in the chat: that way the engine learns your camera.","Post per Instagram":"Instagram post","dai dati di questa run":"from this run's data","Formato":"Format","Reel POV":"POV Reel","Carosello domande e risposte":"Q&A carousel","Post singolo":"Single post","Tono":"Tone","Sobrio":"Understated","Tecnico":"Technical","Autoironico":"Self-deprecating","Cosa vuoi raccontare":"What you want to tell","(facoltativo)":"(optional)","es. primo stage del match, mancato un popper, ricarica lenta":"e.g. first stage of the match, missed a popper, slow reload","Scrivi caption e hashtag":"Write caption and hashtags","Copia il testo da incollare in Claude":"Copy the text to paste into Claude","Scrive Claude con il tuo account: nessun costo in più. Il risultato lo puoi modificare qui sotto prima di copiarlo.":"Claude writes it with your account: no extra cost. You can edit the result below before copying it.","Proposta":"Proposal","Testo del post":"Post text","Copia tutto":"Copy all","Un'altra versione":"Another version","Senza volto e senza fare il guru: i numeri della run parlano da soli.":"No face and no guru talk: the run's numbers speak for themselves.","Sezioni":"Sections","Errore tecnico: ":"Technical error: "," (riga ":" (line ","). Mandami uno screenshot di questa riga.":"). Send me a screenshot of this line.",". Mandami uno screenshot di questa riga.":". Send me a screenshot of this line.","Dettagli copiati: incollali nella chat":"Details copied: paste them in the chat","Leggo l'audio… (1/3)":"Reading the audio… (1/3)","Leggo l'audio… (2/3)":"Reading the audio… (2/3)","Leggo l'audio… (3/3)":"Reading the audio… (3/3)","Presa dal video.":"Taken from the video.","Presa dalla data del file: controllala.":"Taken from the file date: check it.","Non trovo la data nel video: scegli il giorno della run.":"I can't find the date in the video: choose the day of the run.","Scelta da te.":"Chosen by you.","File grande (":"Large file ("," GB): provo, ma se si blocca taglia la run e ricaricala.":" GB): I'll try, but if it freezes trim the run and load it again.","Questo video non ha una traccia audio: senza audio non posso trovare beep e colpi.":"This video has no audio track: without audio I can't find the beep and shots.","Non riesco a leggere l'audio di questo file.":"I can't read the audio of this file."," Puoi comunque scorrere il video. Tocca questa riga per copiare i dettagli e mandameli.":" You can still scroll through the video. Tap this line to copy the details and send them to me.","Beep non trovato. Porta il cursore sul beep e premi «Beep qui».":"Beep not found. Move the cursor to the beep and press «Beep here».","tolto a mano":"removed by hand","dopo la fine":"after the end"," Allineato al tempo ufficiale ":" Aligned to the official time "," s (inizio conteggio spostato di ":" s (count start shifted by "," L'ultimo colpo cade a ":" The last shot falls at "," s, lontano dal timer (":" s, far from the timer (","): controlla colpi e «Fine qui».":"): check shots and «End here».","Beep a ":"Beep at "," (a mano)":" (by hand)"," colpi":" shots"," da verificare (tratteggiati)":" to check (dashed)","aggiunti ":"added "," per arrivare ai colpi del timer":" to reach the timer's shot count","esclusi ":"excluded "," oltre i colpi del timer":" beyond the timer's shot count","finale allineato al tempo del timer":"end aligned to the timer's time","fine run messa a mano":"run end set by hand"," Controlla l'ultimo colpo: arriva ":" Check the last shot: it comes "," s dopo il precedente.":" s after the previous one."," Beep incerto: nell'audio non c'è un bip chiaro (vento? camera partita tardi?). Controllalo e, se serve, usa «Beep qui».":" Uncertain beep: there's no clear beep in the audio (wind? camera started late?). Check it and, if needed, use «Beep here»."," Il telefono ha letto solo ":" The phone only read "," s di audio su ":" s of audio out of ",": dopo quel punto non posso contare colpi.":": after that point I can't count shots."," Trovati ":" Found "," colpi su ":" shots out of ",": controllali con le frecce.":": check them with the arrows.","Primo colpo":"First shot","da verificare":"to check","aggiunto: verifica":"added: check","a mano":"by hand","Primo (s)":"First (s)","Split medio":"Average split","Diff. dal timer":"Diff. from timer","Split migliore":"Best split"," · la più lunga":" · the longest","Il video risulta avviato ma non avanza. Tocca questa riga per copiare i dettagli e mandameli.":"The video seems started but isn't advancing. Tap this line to copy the details and send them to me.","Il video si è fermato da solo. Tocca questa riga per copiare i dettagli e mandameli.":"The video stopped by itself. Tap this line to copy the details and send them to me.","Il video avanza ma la pagina non si aggiorna. Tocca questa riga per copiare i dettagli e mandameli.":"The video is advancing but the page isn't updating. Tap this line to copy the details and send them to me.","Il video non parte (":"The video won't start (","). Tocca questa riga per copiare i dettagli e mandameli.":"). Tap this line to copy the details and send them to me.","Velocità: ":"Speed: ","un quarto":"a quarter","Velocità normale":"Normal speed","Rallentatore ½":"Slow motion ½","Rallentatore ¼":"Slow motion ¼","Beep non ancora impostato":"Beep not set yet","Nessun colpo":"No shots","Sei dopo l'ultimo colpo":"You're after the last shot","Sei prima del primo colpo":"You're before the first shot","Analisi in corso…":"Analysing…","Prima del colpo 1":"Before shot 1","Dopo l'ultimo (":"After the last (","Tra colpo ":"Between shot ","Errore tecnico (":"Technical error (","Prima metti il beep":"Set the beep first","Prima del beep non si contano colpi":"Shots before the beep don't count","C'è già un colpo qui":"There's already a shot here","Colpo ":"Shot "," aggiunto":" added","Nessun colpo vicino al cursore":"No shot near the cursor"," tolto":" removed","Porta il cursore sull'ultimo colpo della run":"Move the cursor to the run's last shot","Fine run al colpo ":"Run end at shot ","Correzioni tolte":"Corrections removed","Aspetta un attimo e riprova":"Wait a moment and try again","Download avviato":"Download started","Carica prima un video":"Load a video first","Split copiati":"Splits copied","Copia non riuscita in questo browser":"Copy failed in this browser","Non riesco a passare i dati: usa “Scarica i dati (JSON)”":"I can't pass the data: use “Download the data (JSON)”"," · estrazione ":" · draw ","Ricarica in movimento":"Reload on the move","Ricarica in mov.":"Reload on move","Applicato a ":"Applied to "," colpi · ":" shots · ","Run salvata nello storico":"Run saved in the history","Questo browser non permette di salvare: usa il CSV":"This browser doesn't allow saving: use the CSV","Storico vuoto":"History is empty","Un MP4 con la grafica su fondo magenta. In CapCut: Overlay, poi Rimuovi sfondo e Chroma key sul magenta. Lo stesso in LumaFusion.":"An MP4 with the graphics on a magenta background. In CapCut: Overlay, then Remove background and Chroma key on magenta. Same in LumaFusion.","Crea il video":"Create the video","Crea lo ZIP della grafica":"Create the graphics ZIP","Crea il video della grafica":"Create the graphics video","Logo GDA in alto a sinistra.":"GDA logo at top left.","Logo Revint in alto a sinistra, Vado La Mola a destra.":"Revint logo at top left, Vado La Mola on the right.","Il tuo nome o le iniziali al posto di GDA.":"Your name or initials instead of GDA.","Solo tempo, colpi e split: niente loghi né scritte.":"Only time, shots and splits: no logos or text.","Sull'iPhone si apre il menu Condividi: scegli «Salva in File», poi passalo al Mac.":"On iPhone the Share menu opens: choose «Save to Files», then move it to your computer.","Prima carica il video e controlla il beep":"Load the video and check the beep first","Pronto: tocca «Salva o condividi»":"Ready: tap «Save or share»","Non riuscito":"Failed","Creazione non riuscita: ":"Creation failed: ",". Prova con 1080p e «Solo la run».":". Try 1080p and «Run only».","Fotogramma ":"Frame ","Unisco l'audio…":"Merging the audio…"," · audio originale":" · original audio","Allinealo a ":"Align it to "," s del video originale.":" s of the original video.","Allinealo all'inizio del video.":"Align it to the start of the video.","questo browser non può creare video":"this browser can't create videos","Registro in tempo reale… tieni la pagina aperta":"Recording in real time… keep the page open"," · primo fotogramma a ":" · first frame at "," s del video":" s of the video","questo browser non può creare video: aggiorna iOS o usa Safari":"this browser can't create videos: update iOS or use Safari","Registro in tempo reale… tieni la pagina aperta e lo schermo acceso":"Recording in real time… keep the page open and the screen on"," s · modalità compatibile":" s · compatibility mode","Nessuna AI collegata: metti la chiave in Hitframe › Io › Impostazioni › Assistente AI, oppure copia il testo e incollalo nell'app Claude.":"No AI connected: add the key in Hitframe › Me › Settings › AI assistant, or copy the text and paste it into the Claude app.","Scrive l'AI collegata in Hitframe con la tua chiave. Il risultato lo puoi modificare qui sotto prima di copiarlo.":"The AI connected in Hitframe writes it with your key. You can edit the result below before copying it.","Carica prima una run":"Load a run first","Copiato: incollalo in Claude":"Copied: paste it into Claude","Copia non riuscita":"Copy failed","Nessuna AI collegata: usa «Copia il testo»":"No AI connected: use «Copy the text»","L'AI sta scrivendo…":"The AI is writing…","Permesso negato: usa «Copia il testo»":"Permission denied: use «Copy the text»","Troppe richieste: riprova tra poco":"Too many requests: try again shortly","Non riuscito: riprova":"Failed: try again","Copiato: incollalo su Instagram":"Copied: paste it into Instagram","Seleziona e copia a mano":"Select and copy by hand","Tempo":"Time","Primo":"First","modificabile":"editable","<tr><td colspan=\"4\" class=\"muted\">Nessun colpo.</td></tr>":"<tr><td colspan=\"4\" class=\"muted\">No shots.</td></tr>","<b>Colpo ":"<b>Shot ","COLPI":"SHOTS","TEMPO":"TIME","<span class=\"hint\">Carica una run per avere i numeri.</span>":"<span class=\"hint\">Load a run to get the numbers.</span>","metà":"half","motore 3.2 · b24":"engine 3.2 · b24","Nessuna run salvata.":"No saved runs.","<li class=\"hint\">Nessuna run salvata.</li>":"<li class=\"hint\">No saved runs.</li>"};
+function HFT(s){return HF_LANG==='en'&&Object.prototype.hasOwnProperty.call(EN_SPLIT,s)?EN_SPLIT[s]:s}
+(function(){if(HF_LANG!=='en')return;document.documentElement.lang='en';
+const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement&&/^(SCRIPT|STYLE)$/.test(n.parentElement.tagName)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
+const nodi=[];while(w.nextNode())nodi.push(w.currentNode);
+for(const n of nodi){const k=n.nodeValue.replace(/\s+/g,' ').trim();if(k&&Object.prototype.hasOwnProperty.call(EN_SPLIT,k)){const m=n.nodeValue.match(/^\s*/)[0],f=n.nodeValue.match(/\s*$/)[0];n.nodeValue=m+EN_SPLIT[k]+f}}
+for(const el of document.querySelectorAll('[aria-label],[title],[placeholder]'))for(const a of ['aria-label','title','placeholder']){const v=el.getAttribute(a);if(v&&Object.prototype.hasOwnProperty.call(EN_SPLIT,v.trim()))el.setAttribute(a,EN_SPLIT[v.trim()])}})();
+/* HF-I18N-FINE */
+window.addEventListener('error',e=>{try{const b=document.getElementById('status');if(b){b.className='banner err';b.textContent=HFT('Errore tecnico: ')+(e.message||e.error)+HFT(' (riga ')+(e.lineno||'?')+HFT('). Mandami uno screenshot di questa riga.');}}catch(_){}});
+window.addEventListener('unhandledrejection',e=>{try{const b=document.getElementById('status');if(b&&!/declined/.test(String(e.reason&&e.reason.code))){b.className='banner err';b.textContent=HFT('Errore tecnico: ')+((e.reason&&e.reason.message)||e.reason)+HFT('. Mandami uno screenshot di questa riga.');}}catch(_){}});
 (function(){
 'use strict';
 const $=id=>document.getElementById(id);
@@ -1045,7 +1055,7 @@ let toastT=0;
 function toast(m){const t=$('toast');t.textContent=m;t.classList.remove('hide');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.add('hide'),2600);}
 function diagText(){return ['GDA Split b24',navigator.userAgent,'nome: '+(S.name||'-'),...DIAG.steps,'dur '+(S.dur||0).toFixed(2)+' sr '+(S.sr||'-')+' fps '+(S.fps||'-'),'beep '+S.beep+' colpi '+(S.shots||[]).length+' ctx '+(!!S.ctx),'stato: '+$('status').textContent,'video el: '+v.videoWidth+'x'+v.videoHeight+' dur='+v.duration+' '+vst()+' hud='+hud.width+'x'+hud.height+' dpr='+window.devicePixelRatio+' vis='+document.visibilityState,'--- registro ---',...MLOG].join('\n');}
 function copyDiag(){const t=diagText();const fb=()=>{const ta=document.createElement('textarea');ta.value=t;ta.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(ta);ta.focus();ta.select();try{document.execCommand('copy');}catch(e){}ta.remove();};
-  try{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(()=>toast('Dettagli copiati: incollali nella chat'),()=>{fb();toast('Dettagli copiati: incollali nella chat');});else{fb();toast('Dettagli copiati: incollali nella chat');}}catch(e){fb();}}
+  try{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(()=>toast(HFT('Dettagli copiati: incollali nella chat')),()=>{fb();toast(HFT('Dettagli copiati: incollali nella chat'));});else{fb();toast(HFT('Dettagli copiati: incollali nella chat'));}}catch(e){fb();}}
 function status(msg,level){const b=$('status');b.className='banner'+(level?' '+level:'');b.innerHTML=IC_INFO+'<span></span>';b.lastChild.textContent=msg;}
 
 // ---------- tab ----------
@@ -1216,13 +1226,13 @@ async function decodeNative(file,buf){
   let best=null;
   const consider=(ab,skip,how)=>{if(ab&&(!best||ab.duration-skip>best.ab.duration-best.skip+0.05))best={ab,skip,how};};
   dg('aac '+(tr?tr.rate+'Hz '+tr.dur.toFixed(1)+'s':'assente'));
-  if(tr&&OAC){status('Leggo l\'audio… (1/3)');try{const oc=new OAC(1,tr.rate,tr.rate);const ab=await decodeWith(oc,tr.adts.slice().buffer,25000);dg('m1 '+ab.duration.toFixed(1)+'s');consider(ab,tr.skip,'aac');}catch(e){dg('m1 '+(e&&e.message||e));console.warn('adts decode failed',e);}}
+  if(tr&&OAC){status(HFT('Leggo l\'audio… (1/3)'));try{const oc=new OAC(1,tr.rate,tr.rate);const ab=await decodeWith(oc,tr.adts.slice().buffer,25000);dg('m1 '+ab.duration.toFixed(1)+'s');consider(ab,tr.skip,'aac');}catch(e){dg('m1 '+(e&&e.message||e));console.warn('adts decode failed',e);}}
   const full=best&&tr&&best.ab.duration-best.skip>=tr.dur*0.97;
   if(!full){
-    if(OAC){status('Leggo l\'audio… (2/3)');try{const oc=new OAC(1,rate,rate);const ab=await decodeWith(oc,await file.arrayBuffer(),40000);dg('m2 '+ab.duration.toFixed(1)+'s');consider(ab,0,'file');}catch(e){dg('m2 '+(e&&e.message||e));console.warn('native-rate decode failed',e);}}
+    if(OAC){status(HFT('Leggo l\'audio… (2/3)'));try{const oc=new OAC(1,rate,rate);const ab=await decodeWith(oc,await file.arrayBuffer(),40000);dg('m2 '+ab.duration.toFixed(1)+'s');consider(ab,0,'file');}catch(e){dg('m2 '+(e&&e.message||e));console.warn('native-rate decode failed',e);}}
     if(!best||(tr&&best.ab.duration<tr.dur*0.97)){
       const AC=window.AudioContext||window.webkitAudioContext;const ac=new AC();
-      status('Leggo l\'audio… (3/3)');try{const ab=await decodeWith(ac,await file.arrayBuffer(),40000);dg('m3 '+ab.duration.toFixed(1)+'s');consider(ab,0,'file');}catch(e){dg('m3 '+(e&&e.message||e));console.warn('decode failed',e);}finally{try{ac.close();}catch(e){}}
+      status(HFT('Leggo l\'audio… (3/3)'));try{const ab=await decodeWith(ac,await file.arrayBuffer(),40000);dg('m3 '+ab.duration.toFixed(1)+'s');consider(ab,0,'file');}catch(e){dg('m3 '+(e&&e.message||e));console.warn('decode failed',e);}finally{try{ac.close();}catch(e){}}
     }
   }
   if(!best)throw new Error('decode failed');
@@ -1262,10 +1272,10 @@ async function dataDalVideo(file){
 }
 function mostraData(r){
   $('vdate').value=r.data;$('vdate').dataset.fonte=r.fonte;
-  $('vdateHint').textContent=r.fonte==='video'?'Presa dal video.':r.fonte==='file'?'Presa dalla data del file: controllala.':'Non trovo la data nel video: scegli il giorno della run.';
+  $('vdateHint').textContent=r.fonte==='video'?HFT('Presa dal video.'):r.fonte==='file'?HFT('Presa dalla data del file: controllala.'):HFT('Non trovo la data nel video: scegli il giorno della run.');
   $('vdateHint').style.color=r.fonte==='video'?'':'var(--accent)';
 }
-$('vdate').addEventListener('change',()=>{$('vdate').dataset.fonte='manuale';$('vdateHint').textContent='Scelta da te.';$('vdateHint').style.color='';});
+$('vdate').addEventListener('change',()=>{$('vdate').dataset.fonte='manuale';$('vdateHint').textContent=HFT('Scelta da te.');$('vdateHint').style.color='';});
 async function load(file){
   dataDalVideo(file).then(mostraData);
   S.name=file.name;S.file=file;S.undo=[];S.man={add:[],del:[],endAt:null};S.ctx=null;S.beep=null;S.shots=[];S.rejected=[];S.beepCands=[];S.wc=null;S.mp=null;
@@ -1273,7 +1283,7 @@ async function load(file){
   $('fileName').textContent=file.name;$('newBtn').classList.remove('hide');
   if(!$('stage').value)$('stage').value=file.name.replace(/\.[^.]+$/,'');
   $('pg_load').classList.add('hide');$('tabbar').classList.remove('hide');showTab('run');
-  status(file.size>1.5e9?'File grande ('+(file.size/1e9).toFixed(1)+' GB): provo, ma se si blocca taglia la run e ricaricala.':'Leggo l\'audio…');
+  status(file.size>1.5e9?HFT('File grande (')+(file.size/1e9).toFixed(1)+HFT(' GB): provo, ma se si blocca taglia la run e ricaricala.'):HFT('Leggo l\'audio…'));
   $('sum').innerHTML='';
   if(v.src)URL.revokeObjectURL(v.src);v.src=URL.createObjectURL(file);
   const rv=$('rv');if(rv.src)URL.revokeObjectURL(rv.src);rv.src=URL.createObjectURL(file);
@@ -1295,7 +1305,7 @@ async function load(file){
   }catch(e){
     console.error(e);
     dg('errore '+(e&&e.message||e));
-    status((S.mp&&!S.mp.audio?'Questo video non ha una traccia audio: senza audio non posso trovare beep e colpi.':'Non riesco a leggere l\'audio di questo file.')+' Puoi comunque scorrere il video. Tocca questa riga per copiare i dettagli e mandameli.','err');
+    status((S.mp&&!S.mp.audio?HFT('Questo video non ha una traccia audio: senza audio non posso trovare beep e colpi.'):HFT('Non riesco a leggere l\'audio di questo file.'))+HFT(' Puoi comunque scorrere il video. Tocca questa riga per copiare i dettagli e mandameli.'),'err');
   }
 }
 
@@ -1318,15 +1328,15 @@ function reclassify(){
   if(!S.ctx)return;
   if(S.beep==null){
     S.shots=[];S.rejected=[];S.info={};
-    status('Beep non trovato. Porta il cursore sul beep e premi «Beep qui».','err');
+    status(HFT('Beep non trovato. Porta il cursore sul beep e premi «Beep qui».'),'err');
     renderAll();return;
   }
   const R=GDAEngine.classify(S.ctx,S.beep,opts());
   let shots=R.shots.map(s=>({t:s.t,flag:s.flag||''}));
   let rej=R.rejected.map(r=>({t:r.t,why:r.why}));
-  S.man.del.forEach(dl=>{const i=shots.findIndex(s=>Math.abs(s.t-dl)<0.01);if(i>=0){rej.push({t:shots[i].t,why:'tolto a mano'});shots.splice(i,1);}});
+  S.man.del.forEach(dl=>{const i=shots.findIndex(s=>Math.abs(s.t-dl)<0.01);if(i>=0){rej.push({t:shots[i].t,why:HFT('tolto a mano')});shots.splice(i,1);}});
   S.man.add.forEach(a=>{if(a>S.beep&&!shots.some(s=>Math.abs(s.t-a)<0.004)){shots.push({t:a,flag:'manuale'});rej=rej.filter(r=>Math.abs(r.t-a)>=0.004);}});
-  if(S.man.endAt!=null){shots.filter(s=>s.t>S.man.endAt+0.002).forEach(s=>rej.push({t:s.t,why:'dopo la fine'}));shots=shots.filter(s=>s.t<=S.man.endAt+0.002);}
+  if(S.man.endAt!=null){shots.filter(s=>s.t>S.man.endAt+0.002).forEach(s=>rej.push({t:s.t,why:HFT('dopo la fine')}));shots=shots.filter(s=>s.t<=S.man.endAt+0.002);}
   shots.sort((p,q)=>p.t-q.t);
   (S.shots||[]).forEach(o=>{if(!o.tag&&!o.bers&&!o.dist)return;const n=shots.find(s=>Math.abs(s.t-o.t)<0.012);if(n){n.tag=o.tag;n.bers=o.bers;n.dist=o.dist;}});
   S.shots=shots;S.rejected=rej;S.info=R.info||{};
@@ -1334,21 +1344,21 @@ function reclassify(){
   S.beepOff=0;let offMsg='';
   const pl=planVal();
   if(pl&&$('official').checked&&shots.length){const d=(shots[shots.length-1].t-S.beep)-pl;
-    if(Math.abs(d)<=0.35){S.beepOff=d;if(Math.abs(d)>=0.0005)offMsg=' Allineato al tempo ufficiale '+pl.toFixed(2)+' s (inizio conteggio spostato di '+(d>=0?'+':'−')+Math.round(Math.abs(d)*1000)+' ms).';}
-    else offMsg=' L\'ultimo colpo cade a '+(shots[shots.length-1].t-S.beep).toFixed(2)+' s, lontano dal timer ('+pl.toFixed(2)+'): controlla colpi e «Fine qui».';}
+    if(Math.abs(d)<=0.35){S.beepOff=d;if(Math.abs(d)>=0.0005)offMsg=HFT(' Allineato al tempo ufficiale ')+pl.toFixed(2)+HFT(' s (inizio conteggio spostato di ')+(d>=0?'+':'−')+Math.round(Math.abs(d)*1000)+' ms).';}
+    else offMsg=HFT(' L\'ultimo colpo cade a ')+(shots[shots.length-1].t-S.beep).toFixed(2)+HFT(' s, lontano dal timer (')+pl.toFixed(2)+HFT('): controlla colpi e «Fine qui».');}
   const ver=shots.filter(s=>s.flag==='verifica'||s.flag==='aggiunto').length;
-  const parts=['Beep a '+fmt(S.beep,3)+' s'+(S.beepInfo&&Math.abs(S.beepInfo.t-S.beep)<0.002?' ('+Math.round(S.beepInfo.f)+' Hz)':' (a mano)'),shots.length+' colpi'];
-  if(ver)parts.push(ver+' da verificare (tratteggiati)');
-  if(S.info.added)parts.push('aggiunti '+S.info.added+' per arrivare ai colpi del timer');
-  if(S.info.removed)parts.push('esclusi '+S.info.removed+' oltre i colpi del timer');
-  if(S.info.planFix)parts.push('finale allineato al tempo del timer');
-  if(S.man.endAt!=null)parts.push('fine run messa a mano');
+  const parts=[HFT('Beep a ')+fmt(S.beep,3)+' s'+(S.beepInfo&&Math.abs(S.beepInfo.t-S.beep)<0.002?' ('+Math.round(S.beepInfo.f)+' Hz)':HFT(' (a mano)')),shots.length+HFT(' colpi')];
+  if(ver)parts.push(ver+HFT(' da verificare (tratteggiati)'));
+  if(S.info.added)parts.push(HFT('aggiunti ')+S.info.added+HFT(' per arrivare ai colpi del timer'));
+  if(S.info.removed)parts.push(HFT('esclusi ')+S.info.removed+HFT(' oltre i colpi del timer'));
+  if(S.info.planFix)parts.push(HFT('finale allineato al tempo del timer'));
+  if(S.man.endAt!=null)parts.push(HFT('fine run messa a mano'));
   let msg=parts.join(' · ')+'.'+offMsg,level=offMsg.includes('lontano')?'warn':'';
   const n=shots.length;
-  if(S.info.lateTail&&n>=2){msg+=' Controlla l\'ultimo colpo: arriva '+(shots[n-1].t-shots[n-2].t).toFixed(1)+' s dopo il precedente.';level='warn';}
-  if(S.beepInfo&&Math.abs(S.beepInfo.t-S.beep)<0.002&&S.beepInfo.score<25){msg+=' Beep incerto: nell\'audio non c\'è un bip chiaro (vento? camera partita tardi?). Controllalo e, se serve, usa «Beep qui».';level='warn';}
-  if(S.audioExpected&&S.dur<S.audioExpected*0.97){msg+=' Il telefono ha letto solo '+S.dur.toFixed(1)+' s di audio su '+S.audioExpected.toFixed(1)+': dopo quel punto non posso contare colpi.';level='err';}
-  const exp=expVal();if(exp&&n!==exp){msg+=' Trovati '+n+' colpi su '+exp+': controllali con le frecce.';if(!level)level='warn';}
+  if(S.info.lateTail&&n>=2){msg+=HFT(' Controlla l\'ultimo colpo: arriva ')+(shots[n-1].t-shots[n-2].t).toFixed(1)+HFT(' s dopo il precedente.');level='warn';}
+  if(S.beepInfo&&Math.abs(S.beepInfo.t-S.beep)<0.002&&S.beepInfo.score<25){msg+=HFT(' Beep incerto: nell\'audio non c\'è un bip chiaro (vento? camera partita tardi?). Controllalo e, se serve, usa «Beep qui».');level='warn';}
+  if(S.audioExpected&&S.dur<S.audioExpected*0.97){msg+=HFT(' Il telefono ha letto solo ')+S.dur.toFixed(1)+HFT(' s di audio su ')+S.audioExpected.toFixed(1)+HFT(': dopo quel punto non posso contare colpi.');level='err';}
+  const exp=expVal();if(exp&&n!==exp){msg+=HFT(' Trovati ')+n+HFT(' colpi su ')+exp+HFT(': controllali con le frecce.');if(!level)level='warn';}
   status(msg,level);
   renderAll();
 }
@@ -1358,7 +1368,7 @@ function bRef(){return S.beep==null?null:S.beep+(S.beepOff||0);}
 function rows(){
   const b=bRef()??0,sh=S.shots.filter(s=>s.t>b).sort((p,q)=>p.t-q.t);
   let prev=b;
-  return sh.map((s,i)=>{const sp=s.t-prev;prev=s.t;return{n:i+1,abs:s.t,t:s.t-b,split:sp,flag:s.flag,tag:s.tag||null,bers:s.bers||null,dist:s.dist||null,kind:i===0?'Primo colpo':(s.tag||(sp>=0.5?'Transizione':'Split'))};});
+  return sh.map((s,i)=>{const sp=s.t-prev;prev=s.t;return{n:i+1,abs:s.t,t:s.t-b,split:sp,flag:s.flag,tag:s.tag||null,bers:s.bers||null,dist:s.dist||null,kind:i===0?HFT('Primo colpo'):(s.tag||(sp>=0.5?'Transizione':'Split'))};});
 }
 function summary(){
   const R=rows(),total=R.length?R[R.length-1].t:null;
@@ -1367,15 +1377,15 @@ function summary(){
   return{R,total,first:R.length?R[0].split:null,avg:pure.length?pure.reduce((a,c)=>a+c,0)/pure.length:null,
     best:pure.length?Math.min(...pure):null,trans:trans.reduce((a,c)=>a+c.split,0),worst:trans.length?trans.reduce((a,c)=>c.split>a.split?c:a):null};
 }
-const FLAG={verifica:'da verificare',aggiunto:'aggiunto: verifica',manuale:'a mano'};
+const FLAG={verifica:HFT('da verificare'),aggiunto:HFT('aggiunto: verifica'),manuale:HFT('a mano')};
 function tile(l,val,unit,hi){return '<div class="stat'+(hi?' hi':'')+'"><div class="v">'+val+(unit?'<small> '+unit+'</small>':'')+'</div><div class="l">'+l+'</div></div>';}
 function renderAll(){
   const s=summary(),exp=expVal(),plan=planVal();
-  $('sum').innerHTML=tile('Tempo (s)',fmt(s.total),'',true)+tile('Colpi',s.R.length+(exp?'<small>/'+exp+'</small>':''),'')+tile('Primo (s)',fmt(s.first),'')+tile('Split medio',fmt(s.avg),'');
-  let six=tile('Tempo',fmt(s.total),'s',true)+tile('Colpi',s.R.length+(exp?'<small>/'+exp+'</small>':''),'')+tile('Primo colpo',fmt(s.first),'s')+tile('Split medio',fmt(s.avg),'s')+tile('Transizioni',fmt(s.trans),'s');
-  if(plan&&s.total!=null){const dd=s.total-plan;six+=tile('Diff. dal timer',(dd>=0?'+':'')+dd.toFixed(2),'s');}else six+=tile('Split migliore',fmt(s.best),'s');
+  $('sum').innerHTML=tile(HFT('Tempo (s)'),fmt(s.total),'',true)+tile(HFT('Colpi'),s.R.length+(exp?'<small>/'+exp+'</small>':''),'')+tile(HFT('Primo (s)'),fmt(s.first),'')+tile(HFT('Split medio'),fmt(s.avg),'');
+  let six=tile(HFT('Tempo'),fmt(s.total),'s',true)+tile(HFT('Colpi'),s.R.length+(exp?'<small>/'+exp+'</small>':''),'')+tile(HFT('Primo colpo'),fmt(s.first),'s')+tile(HFT('Split medio'),fmt(s.avg),'s')+tile('Transizioni',fmt(s.trans),'s');
+  if(plan&&s.total!=null){const dd=s.total-plan;six+=tile(HFT('Diff. dal timer'),(dd>=0?'+':'')+dd.toFixed(2),'s');}else six+=tile(HFT('Split migliore'),fmt(s.best),'s');
   $('stats').innerHTML=six;
-  $('tbody').innerHTML=s.R.length?s.R.map(r=>'<tr data-t="'+r.abs+'" class="'+(r.kind==='Transizione'?'tr':'')+'"><td class="n">'+r.n+'</td><td>'+r.t.toFixed(2)+'</td><td class="sp">'+r.split.toFixed(2)+'</td><td><span class="badge'+(r.kind==='Transizione'?' y':'')+'">'+r.kind+(s.worst&&r.n===s.worst.n?' · la più lunga':'')+'</span>'+(r.flag?' <span class="badge y">'+FLAG[r.flag]+'</span>':'')+(r.bers?' <span class="badge">'+(r.bers==='ferro'?'Ferro':'Mini')+'</span>':'')+(r.dist?' <span class="badge">'+r.dist+' m</span>':'')+'<button class="tagb" data-tag="'+r.abs+'" aria-label="Tipo e bersaglio del colpo '+r.n+'">✎</button></td></tr>').join(''):'<tr><td colspan="4" class="muted">Nessun colpo.</td></tr>';
+  $('tbody').innerHTML=s.R.length?s.R.map(r=>'<tr data-t="'+r.abs+'" class="'+(r.kind==='Transizione'?'tr':'')+'"><td class="n">'+r.n+'</td><td>'+r.t.toFixed(2)+'</td><td class="sp">'+r.split.toFixed(2)+'</td><td><span class="badge'+(r.kind==='Transizione'?' y':'')+'">'+r.kind+(s.worst&&r.n===s.worst.n?HFT(' · la più lunga'):'')+'</span>'+(r.flag?' <span class="badge y">'+FLAG[r.flag]+'</span>':'')+(r.bers?' <span class="badge">'+(r.bers==='ferro'?'Ferro':'Mini')+'</span>':'')+(r.dist?' <span class="badge">'+r.dist+' m</span>':'')+'<button class="tagb" data-tag="'+r.abs+'" aria-label="Tipo e bersaglio del colpo '+r.n+'">✎</button></td></tr>').join(''):HFT('<tr><td colspan="4" class="muted">Nessun colpo.</td></tr>');
   drawAll();
 }
 $('tbody').addEventListener('click',e=>{const tb=e.target.closest('[data-tag]');if(tb){e.stopPropagation();apriTag(+tb.dataset.tag);return;}const tr=e.target.closest('tr[data-t]');if(!tr)return;showTab('run');v.pause();setTime(+tr.dataset.t);});
@@ -1421,9 +1431,9 @@ function startProbe(){clearInterval(probe);let n=0;const d0=drawN,tu0=tuN;drawMa
   probe=setInterval(()=>{n++;ml('· '+vst()+' tu='+(tuN-tu0)+' draw='+(drawN-d0)+' max='+drawMax.toFixed(0)+'ms cur='+(+S.cur).toFixed(2));
     if(n>=10){clearInterval(probe);probe=null;
       const moved=v.currentTime-probeCT;
-      if(moved<0.3&&!v.paused)status('Il video risulta avviato ma non avanza. Tocca questa riga per copiare i dettagli e mandameli.','err');
-      else if(moved<0.3&&v.paused&&MLOG.some(l=>/ play /.test(l)))status('Il video si è fermato da solo. Tocca questa riga per copiare i dettagli e mandameli.','err');
-      else if(moved>=0.3&&drawN-d0<6)status('Il video avanza ma la pagina non si aggiorna. Tocca questa riga per copiare i dettagli e mandameli.','err');}},300);}
+      if(moved<0.3&&!v.paused)status(HFT('Il video risulta avviato ma non avanza. Tocca questa riga per copiare i dettagli e mandameli.'),'err');
+      else if(moved<0.3&&v.paused&&MLOG.some(l=>/ play /.test(l)))status(HFT('Il video si è fermato da solo. Tocca questa riga per copiare i dettagli e mandameli.'),'err');
+      else if(moved>=0.3&&drawN-d0<6)status(HFT('Il video avanza ma la pagina non si aggiorna. Tocca questa riga per copiare i dettagli e mandameli.'),'err');}},300);}
 // guardiano: ogni 150 ms legge il video e aggiorna orologio, maschera e istogramma anche se il telefono non manda gli eventi
 let wdCT=-1,wdRun=0;
 setInterval(()=>{
@@ -1434,7 +1444,7 @@ setInterval(()=>{
   wdCT=ct;
   const pl=(!v.paused&&!S.priming)||wdRun>=3;if(pl!==$('player').classList.contains('playing'))updPlay(pl);
 },150);
-function updPlay(force){const p=force!=null?force:!v.paused;$('tPlay').innerHTML=p?IC_PAUSE:IC_PLAY;$('tPlay').setAttribute('aria-label',p?'Pausa':'Riproduci');$('player').classList.toggle('playing',p);}
+function updPlay(force){const p=force!=null?force:!v.paused;$('tPlay').innerHTML=p?IC_PAUSE:IC_PLAY;$('tPlay').setAttribute('aria-label',p?'Pausa':HFT('Riproduci'));$('player').classList.toggle('playing',p);}
 function tick(){if(v.paused||S.priming)return;S.cur=v.currentTime;drawAll();requestAnimationFrame(tick);}
 // riserve per il conteggio in riproduzione: fotogrammi del video e timer a 40 ms
 let playIv=null;
@@ -1495,7 +1505,7 @@ function togglePlay(){
     ml('PLAY premuto '+vst()+' dur='+(+v.duration).toFixed(2)+(navigator.userActivation?' ua='+(navigator.userActivation.isActive?1:0):''));
     startProbe();
     let p=null;try{p=v.play();}catch(e){ml('play() eccezione '+e.name+' '+e.message);}
-    if(p&&p.then)p.then(()=>ml('play() ok '+vst()),e=>{ml('play() rifiutato '+(e&&e.name)+': '+(e&&e.message));if(e&&e.name==='AbortError')return;status('Il video non parte ('+(e&&e.name||'errore')+'). Tocca questa riga per copiare i dettagli e mandameli.','err');});
+    if(p&&p.then)p.then(()=>ml('play() ok '+vst()),e=>{ml('play() rifiutato '+(e&&e.name)+': '+(e&&e.message));if(e&&e.name==='AbortError')return;status(HFT('Il video non parte (')+(e&&e.name||'errore')+HFT('). Tocca questa riga per copiare i dettagli e mandameli.'),'err');});
   }else{ml('PAUSA premuto '+vst());v.pause();}
 }
 $('tPlay').addEventListener('click',togglePlay);
@@ -1509,15 +1519,15 @@ $('tNext').addEventListener('click',()=>stepFrame(1));
 $('tSpeed').addEventListener('click',()=>{
   const r=[1,0.5,0.25],i=(r.indexOf(v.playbackRate)+1)%r.length;v.playbackRate=r[i];
   const lbl=r[i]===1?'1×':r[i]===0.5?'½×':'¼×';$('tSpeed').textContent=lbl;
-  $('tSpeed').setAttribute('aria-label','Velocità: '+(r[i]===1?'normale':r[i]===0.5?'metà':'un quarto'));
-  toast(r[i]===1?'Velocità normale':r[i]===0.5?'Rallentatore ½':'Rallentatore ¼');
+  $('tSpeed').setAttribute('aria-label',HFT('Velocità: ')+(r[i]===1?'normale':r[i]===0.5?HFT('metà'):HFT('un quarto')));
+  toast(r[i]===1?HFT('Velocità normale'):r[i]===0.5?HFT('Rallentatore ½'):HFT('Rallentatore ¼'));
 });
-$('tBeep').addEventListener('click',()=>{if(S.beep==null){toast('Beep non ancora impostato');return;}v.pause();setTime(Math.max(0,S.beep-0.3));});
+$('tBeep').addEventListener('click',()=>{if(S.beep==null){toast(HFT('Beep non ancora impostato'));return;}v.pause();setTime(Math.max(0,S.beep-0.3));});
 function gotoShot(dir){
-  const R=rows();if(!R.length){toast('Nessun colpo');return;}
+  const R=rows();if(!R.length){toast(HFT('Nessun colpo'));return;}
   const t=curTime();let tg=null;
   if(dir>0)tg=R.find(r=>r.abs>t+0.004);else for(let i=R.length-1;i>=0;i--)if(R[i].abs<t-0.004){tg=R[i];break;}
-  if(!tg){toast(dir>0?'Sei dopo l\'ultimo colpo':'Sei prima del primo colpo');return;}
+  if(!tg){toast(dir>0?HFT('Sei dopo l\'ultimo colpo'):HFT('Sei prima del primo colpo'));return;}
   v.pause();setTime(tg.abs);
 }
 $('sPrev').addEventListener('click',()=>gotoShot(-1));
@@ -1565,7 +1575,7 @@ function drawWave(){
   const g=wv.getContext('2d'),dpr=wv.width/W;
   g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle='#0b0b0c';g.fillRect(0,0,W,H);
   const t=curTime(),cx=W/2,ta=t-cx/pps,tb=t+cx/pps,X=tt=>cx+(tt-t)*pps;
-  if(!S.ctx){g.fillStyle='#7c7c79';g.font='13px Inter,sans-serif';g.textAlign='center';g.fillText(S.file?'Analisi in corso…':'',cx,H/2+4);g.textAlign='left';return;}
+  if(!S.ctx){g.fillStyle='#7c7c79';g.font='13px Inter,sans-serif';g.textAlign='center';g.fillText(S.file?HFT('Analisi in corso…'):'',cx,H/2+4);g.textAlign='left';return;}
   const base=H-17,ref=S.beep!=null?S.beep:0;
   const step=pps>=500?0.1:pps>=200?0.5:pps>=70?1:2;
   g.font='10.5px Inter,sans-serif';
@@ -1616,14 +1626,14 @@ function updShotNav(){
   const R=rows(),t=curTime(),L=$('sLbl');
   if(!S.ctx){L.textContent='—';return;}
   const k=R.findIndex(r=>Math.abs(r.abs-t)<0.006);
-  if(k>=0){const r=R[k];L.innerHTML='<b>Colpo '+r.n+'/'+R.length+'</b> · split '+r.split.toFixed(2)+(r.flag?' · <span style="color:var(--accent)">'+FLAG[r.flag]+'</span>':'');return;}
-  if(!R.length){L.textContent='Nessun colpo';return;}
+  if(k>=0){const r=R[k];L.innerHTML=HFT('<b>Colpo ')+r.n+'/'+R.length+'</b> · split '+r.split.toFixed(2)+(r.flag?' · <span style="color:var(--accent)">'+FLAG[r.flag]+'</span>':'');return;}
+  if(!R.length){L.textContent=HFT('Nessun colpo');return;}
   const nx=R.findIndex(r=>r.abs>t);
-  L.textContent=nx===0?'Prima del colpo 1':nx<0?'Dopo l\'ultimo ('+R.length+')':'Tra colpo '+nx+' e '+(nx+1);
+  L.textContent=nx===0?HFT('Prima del colpo 1'):nx<0?HFT('Dopo l\'ultimo (')+R.length+')':HFT('Tra colpo ')+nx+' e '+(nx+1);
 }
 let drawQ=false;
 let errShown='';
-function repErr(e,where){const m=where+': '+(e&&e.message||e);dg('err '+m);if(errShown===m)return;errShown=m;console.error(e);status('Errore tecnico ('+m+'). Tocca questa riga per copiare i dettagli e mandameli.','err');}
+function repErr(e,where){const m=where+': '+(e&&e.message||e);dg('err '+m);if(errShown===m)return;errShown=m;console.error(e);status(HFT('Errore tecnico (')+m+HFT('). Tocca questa riga per copiare i dettagli e mandameli.'),'err');}
 function drawAll(){
   if(drawQ)return;drawQ=true;
   // su iPhone, dentro l'app, requestAnimationFrame può arrivare in ritardo o mai: c'è anche un timer di riserva
@@ -1680,42 +1690,42 @@ function pushUndo(){S.undo.push(snapState());if(S.undo.length>60)S.undo.shift();
 function updUndo(){$('aUndo').disabled=!S.undo.length;}
 function shotNo(t){const i=rows().findIndex(r=>Math.abs(r.abs-t)<0.006);return i+1;}
 $('aAdd').addEventListener('click',()=>{
-  if(!S.ctx)return;if(S.beep==null){toast('Prima metti il beep');return;}
-  const t=curTime();if(t<=S.beep){toast('Prima del beep non si contano colpi');return;}
+  if(!S.ctx)return;if(S.beep==null){toast(HFT('Prima metti il beep'));return;}
+  const t=curTime();if(t<=S.beep){toast(HFT('Prima del beep non si contano colpi'));return;}
   // il colpo va esattamente dove c'è il cursore: nessun aggancio automatico
   const nt=+t.toFixed(4);
-  if(S.shots.some(s=>Math.abs(s.t-nt)<0.004)){toast('C\'è già un colpo qui');return;}
+  if(S.shots.some(s=>Math.abs(s.t-nt)<0.004)){toast(HFT('C\'è già un colpo qui'));return;}
   pushUndo();
   S.man.del=S.man.del.filter(dl=>Math.abs(dl-nt)>=0.004);S.man.add.push(nt);
   if(S.man.endAt!=null&&nt>S.man.endAt)S.man.endAt=nt;
-  reclassify();v.pause();setTime(nt);toast('Colpo '+shotNo(nt)+' aggiunto');
+  reclassify();v.pause();setTime(nt);toast(HFT('Colpo ')+shotNo(nt)+HFT(' aggiunto'));
 });
 $('aDel').addEventListener('click',()=>{
   if(!S.ctx)return;const t=curTime();let best=null,bd=1e9;
   S.shots.forEach(s=>{const dd=Math.abs(s.t-t);if(dd<bd){bd=dd;best=s;}});
-  if(!best||bd>0.25){toast('Nessun colpo vicino al cursore');return;}
+  if(!best||bd>0.25){toast(HFT('Nessun colpo vicino al cursore'));return;}
   const n=shotNo(best.t);pushUndo();
   S.man.add=S.man.add.filter(a=>Math.abs(a-best.t)>=0.01);S.man.del.push(best.t);
-  reclassify();toast('Colpo '+n+' tolto');
+  reclassify();toast(HFT('Colpo ')+n+HFT(' tolto'));
 });
 function setBeep(t){
   let c=null,bd=1e9;S.beepCands.forEach(b=>{const dd=Math.abs(b.t-t);if(dd<bd){bd=dd;c=b;}});
   if(c&&bd<0.03){S.beep=c.t;S.beepInfo=c;}else{S.beep=+t.toFixed(4);S.beepInfo=null;}
   reclassify();
 }
-$('aBeep').addEventListener('click',()=>{if(!S.ctx)return;pushUndo();setBeep(curTime());v.pause();setTime(S.beep);toast('Beep a '+S.beep.toFixed(3)+' s');});
+$('aBeep').addEventListener('click',()=>{if(!S.ctx)return;pushUndo();setBeep(curTime());v.pause();setTime(S.beep);toast(HFT('Beep a ')+S.beep.toFixed(3)+' s');});
 $('aEnd').addEventListener('click',()=>{
   if(!S.ctx)return;const t=curTime(),before=S.shots.filter(s=>s.t<=t+0.03&&s.t>(S.beep??0));
-  if(!before.length){toast('Porta il cursore sull\'ultimo colpo della run');return;}
+  if(!before.length){toast(HFT('Porta il cursore sull\'ultimo colpo della run'));return;}
   pushUndo();S.man.endAt=before[before.length-1].t;reclassify();
-  const R=rows();toast('Fine run al colpo '+R.length+' · '+fmt(R.length?R[R.length-1].t:null)+' s');
+  const R=rows();toast(HFT('Fine run al colpo ')+R.length+' · '+fmt(R.length?R[R.length-1].t:null)+' s');
 });
 $('aUndo').addEventListener('click',()=>{const s=S.undo.pop();if(!s)return;S.man=s.man;S.beep=s.beep;S.beepInfo=s.beepInfo;updUndo();reclassify();toast('Annullato');});
 
 // ---------- sensibilità ----------
 function syncLabels(){$('sensV').textContent=(+$('sens').value).toFixed(1);$('gapV').textContent=(+$('gap').value).toFixed(2);}
 ['sens','gap'].forEach(id=>{$(id).addEventListener('input',syncLabels);$(id).addEventListener('change',()=>{if(S.ctx)reclassify();});});syncLabels();
-$('redo').addEventListener('click',()=>{if(!S.ctx)return;pushUndo();S.man={add:[],del:[],endAt:null};reclassify();toast('Correzioni tolte');});
+$('redo').addEventListener('click',()=>{if(!S.ctx)return;pushUndo();S.man={add:[],del:[],endAt:null};reclassify();toast(HFT('Correzioni tolte'));});
 
 // ---------- grafica sovrimpressa (stessa per anteprima ed esportazione) ----------
 const X={kind:'burn',style:'gda',dur:'run',res:'1080',gfx:'chroma',logo:'on',busy:false,stop:false,result:null,ac:null};
@@ -1808,12 +1818,12 @@ function drawOverlay(g,W,H,t,opaque){
    else if(X.mask==='nome'){const nm=($('nomeTxt').value||'').trim().toUpperCase();
      if(nm)T(nm,m+30*u,cy+22*u,'italic 900 '+Math.round(64*u)+'px '+BAR,'#fff','left');}}
   const by=H-m-14*u;
-  T('COLPI',m+28*u,by-60*u,'700 '+Math.round(16*u)+'px '+INT,'#fff','left',3*u);
+  T(HFT('COLPI'),m+28*u,by-60*u,'700 '+Math.round(16*u)+'px '+INT,'#fff','left',3*u);
   T(nTxt,m+26*u,by,'italic 800 '+Math.round(56*u)+'px '+BAR,'#fff','left');
   const fN='italic 800 '+Math.round(56*u)+'px '+BAR;g.font=fN;const sx=Math.max(m+228*u,m+26*u+g.measureText(exp?'00/'+exp:'00').width+44*u);
   T('SPLIT',sx+2*u,by-60*u,'700 '+Math.round(16*u)+'px '+INT,'#fff','left',3*u);
   T(lastSplit,sx,by,fN,'#fff','left');
-  T('TEMPO',W-m-30*u,by-118*u,'700 '+Math.round(16*u)+'px '+INT,'#E5EA1E','right',3*u);
+  T(HFT('TEMPO'),W-m-30*u,by-118*u,'700 '+Math.round(16*u)+'px '+INT,'#E5EA1E','right',3*u);
   T(timer,W-m-26*u,by+4*u,'italic 900 '+Math.round(132*u)+'px '+BAR,st.ended?'#E5EA1E':'#fff','right');
   if(st.ended&&plan&&Math.abs(st.el-plan)>0.005){
     const dd=st.el-plan;
@@ -1831,7 +1841,7 @@ async function saveOut(o){
   const dl=await getDL();
   if(dl){
     try{await dl.save({filename:o.name,data:o.blob});toast('Salvato');return true;}
-    catch(e){if(e&&e.code==='declined')return false;if(e&&e.code==='rate_limited'){toast('Aspetta un attimo e riprova');return false;}console.warn('save',e);}
+    catch(e){if(e&&e.code==='declined')return false;if(e&&e.code==='rate_limited'){toast(HFT('Aspetta un attimo e riprova'));return false;}console.warn('save',e);}
   }
   try{
     const f=new File([o.blob],o.name,{type:o.mime});
@@ -1839,7 +1849,7 @@ async function saveOut(o){
   }catch(e){if(e&&e.name==='AbortError')return false;console.warn('share',e);}
   const a=document.createElement('a');a.href=URL.createObjectURL(o.blob);a.download=o.name;document.body.appendChild(a);a.click();
   setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},5000);
-  toast('Download avviato');return true;
+  toast(HFT('Download avviato'));return true;
 }
 const textOut=(name,text,mime)=>({name,blob:new Blob([text],{type:mime}),mime});
 
@@ -1853,16 +1863,16 @@ function toCsv(list){
   list.forEach(p=>p.shots.forEach(s=>lines.push([p.stage,p.date.slice(0,10),s.n,String(s.t).replace('.',','),String(s.split).replace('.',','),s.kind,String(p.total??'').replace('.',','),String(p.plan??'').replace('.',',')].map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(';'))));
   return '﻿'+lines.join('\n');
 }
-$('csv').addEventListener('click',()=>{if(!S.ctx){toast('Carica prima un video');return;}const p=payload();saveOut(textOut(safe(p.stage)+'.csv',toCsv([p]),'text/csv'));});
-$('json').addEventListener('click',()=>{if(!S.ctx){toast('Carica prima un video');return;}const p=payload();saveOut(textOut(safe(p.stage)+'.json',JSON.stringify(p,null,2),'application/json'));});
-$('copy').addEventListener('click',async()=>{if(!S.ctx)return;try{await navigator.clipboard.writeText(toCsv([payload()]).replace('﻿',''));toast('Split copiati');}catch(e){toast('Copia non riuscita in questo browser');}});
+$('csv').addEventListener('click',()=>{if(!S.ctx){toast(HFT('Carica prima un video'));return;}const p=payload();saveOut(textOut(safe(p.stage)+'.csv',toCsv([p]),'text/csv'));});
+$('json').addEventListener('click',()=>{if(!S.ctx){toast(HFT('Carica prima un video'));return;}const p=payload();saveOut(textOut(safe(p.stage)+'.json',JSON.stringify(p,null,2),'application/json'));});
+$('copy').addEventListener('click',async()=>{if(!S.ctx)return;try{await navigator.clipboard.writeText(toCsv([payload()]).replace('﻿',''));toast(HFT('Split copiati'));}catch(e){toast(HFT('Copia non riuscita in questo browser'));}});
 const KEY='gda-split-history';
 // passaggio diretto a Hitframe (stessa origine): i dati viaggiano in localStorage, il video resta sul telefono
 if(/\/split\//.test(location.pathname))$('hfCard').classList.remove('hide');
 $('toHf').addEventListener('click',()=>{
-  if(!S.ctx){toast('Carica prima un video');return;}
+  if(!S.ctx){toast(HFT('Carica prima un video'));return;}
   const p=payload();p.shots=rows().map(r=>({n:r.n,t:+r.t.toFixed(3),split:+r.split.toFixed(3),kind:r.kind,flag:r.flag||null,tag:r.tag,bers:r.bers,dist:r.dist}));
-  try{localStorage.setItem('hf-split-in-arrivo',JSON.stringify(p));}catch(e){toast('Non riesco a passare i dati: usa “Scarica i dati (JSON)”');return;}
+  try{localStorage.setItem('hf-split-in-arrivo',JSON.stringify(p));}catch(e){toast(HFT('Non riesco a passare i dati: usa “Scarica i dati (JSON)”'));return;}
   location.href='../index.html#/video/run';
 });
 // ---------- etichette dei colpi: cosa c'è prima, bersaglio, distanza ----------
@@ -1871,9 +1881,9 @@ const DIST_RAPIDE=[5,7,10,15,20,25];
 function chipsHtml(el,opts,cur,attr){el.innerHTML=opts.map(o=>{const on=String(o[0])===String(cur);return'<button type="button" class="btn sm'+(on?' pri':'')+'" data-'+attr+'="'+o[0]+'" aria-pressed="'+on+'">'+o[1]+'</button>';}).join('');}
 function drawTag(){
   const s=tagShot;if(!s)return;const r=rows().find(x=>Math.abs(x.abs-s.t)<0.006);
-  $('tagT').textContent='Colpo '+(r?r.n+(r.n===1?' · estrazione '+r.split.toFixed(2)+' s':' · +'+r.split.toFixed(2)+' s'):'');
+  $('tagT').textContent=HFT('Colpo ')+(r?r.n+(r.n===1?HFT(' · estrazione ')+r.split.toFixed(2)+' s':' · +'+r.split.toFixed(2)+' s'):'');
   $('tagTipoF').style.display=r&&r.n===1?'none':'';
-  chipsHtml($('tagTipo'),[['','Automatico'],['Split','Split'],['Transizione','Transizione'],['Ricarica','Ricarica'],['Movimento','Movimento'],['Ricarica in movimento','Ricarica in mov.']],s.tag||'','tipo');
+  chipsHtml($('tagTipo'),[['','Automatico'],['Split','Split'],['Transizione','Transizione'],['Ricarica','Ricarica'],['Movimento','Movimento'],[HFT('Ricarica in movimento'),HFT('Ricarica in mov.')]],s.tag||'','tipo');
   chipsHtml($('tagBers'),[['','Carta'],['mini','Mini'],['ferro','Ferro']],s.bers||'','bers');
   chipsHtml($('tagDist'),[['','Tipica']].concat(DIST_RAPIDE.map(d=>[d,d])),DIST_RAPIDE.includes(s.dist)?s.dist:(s.dist?'x':''),'dist');
   $('tagDistIn').value=s.dist&&!DIST_RAPIDE.includes(s.dist)?String(s.dist):'';
@@ -1884,7 +1894,7 @@ $('tagDlg').addEventListener('click',e=>{
   if(b.dataset.tipo!==undefined)tagShot.tag=b.dataset.tipo||null;
   else if(b.dataset.bers!==undefined)tagShot.bers=b.dataset.bers||null;
   else if(b.dataset.dist!==undefined)tagShot.dist=+b.dataset.dist||null;
-  else if(b.id==='tagNext'){const dopo=S.shots.filter(x=>x.t>tagShot.t);dopo.forEach(x=>{x.bers=tagShot.bers||null;x.dist=tagShot.dist||null;});toast('Applicato a '+dopo.length+' colpi');}
+  else if(b.id==='tagNext'){const dopo=S.shots.filter(x=>x.t>tagShot.t);dopo.forEach(x=>{x.bers=tagShot.bers||null;x.dist=tagShot.dist||null;});toast(HFT('Applicato a ')+dopo.length+HFT(' colpi'));}
   else if(b.id==='tagOk'){$('tagDlg').close();return;}
   drawTag();renderAll();
 });
@@ -1894,12 +1904,12 @@ function hist(){try{return JSON.parse(localStorage.getItem(KEY)||'[]');}catch(e)
 function setHist(h){try{localStorage.setItem(KEY,JSON.stringify(h));return true;}catch(e){return false;}}
 function drawHist(){
   const h=hist();
-  const html=h.length?h.map((p,i)=>'<li><span class="grow"><b>'+esc(p.stage)+'</b><br><span class="hint">'+p.date.slice(0,10)+' · '+p.shots.length+' colpi · '+(p.total!=null?p.total.toFixed(2)+' s':'—')+(p.plan?' · timer '+p.plan.toFixed(2)+' s':'')+'</span></span><button class="btn sm" data-del="'+i+'" aria-label="Elimina '+esc(p.stage)+'">Elimina</button></li>').join(''):'<li class="hint">Nessuna run salvata.</li>';
+  const html=h.length?h.map((p,i)=>'<li><span class="grow"><b>'+esc(p.stage)+'</b><br><span class="hint">'+p.date.slice(0,10)+' · '+p.shots.length+HFT(' colpi · ')+(p.total!=null?p.total.toFixed(2)+' s':'—')+(p.plan?' · timer '+p.plan.toFixed(2)+' s':'')+'</span></span><button class="btn sm" data-del="'+i+'" aria-label="Elimina '+esc(p.stage)+'">Elimina</button></li>').join(''):HFT('<li class="hint">Nessuna run salvata.</li>');
   $('hist').innerHTML=html;$('histLoad').innerHTML=html;
 }
 ['hist','histLoad'].forEach(id=>$(id).addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;const h=hist();h.splice(+b.dataset.del,1);setHist(h);drawHist();}));
-$('save').addEventListener('click',()=>{if(!S.ctx){toast('Carica prima un video');return;}const h=hist();h.unshift(payload());if(setHist(h)){drawHist();toast('Run salvata nello storico');}else toast('Questo browser non permette di salvare: usa il CSV');});
-$('histCsv').addEventListener('click',()=>{const h=hist();if(h.length)saveOut(textOut('gda-split-storico.csv',toCsv(h),'text/csv'));else toast('Storico vuoto');});
+$('save').addEventListener('click',()=>{if(!S.ctx){toast(HFT('Carica prima un video'));return;}const h=hist();h.unshift(payload());if(setHist(h)){drawHist();toast(HFT('Run salvata nello storico'));}else toast(HFT('Questo browser non permette di salvare: usa il CSV'));});
+$('histCsv').addEventListener('click',()=>{const h=hist();if(h.length)saveOut(textOut('gda-split-storico.csv',toCsv(h),'text/csv'));else toast(HFT('Storico vuoto'));});
 drawHist();
 
 // pacchetto taratura: audio WAV + colpi corretti a mano
@@ -1927,7 +1937,7 @@ function makeZip(files){
   return new Blob([...parts,...cd,new Uint8Array(e.buffer)],{type:'application/zip'});
 }
 $('calib').addEventListener('click',()=>{
-  if(!S.samples){toast('Carica prima un video');return;}
+  if(!S.samples){toast(HFT('Carica prima un video'));return;}
   const sr=S.sr,maxS=180;let a=0,z=S.samples.length;
   if(S.dur>maxS){const b0=S.beep??0;a=Math.max(0,Math.floor((b0-10)*sr));z=Math.min(S.samples.length,a+maxS*sr);}
   const R=rows();
@@ -1941,13 +1951,13 @@ $('calib').addEventListener('click',()=>{
 
 // ---------- esporta: scelte ----------
 function segBind(id,key,cb){document.querySelectorAll('#'+id+' button').forEach(b=>b.addEventListener('click',()=>{X[key]=b.dataset.v;document.querySelectorAll('#'+id+' button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));if(cb)cb();}));}
-const GFX_HELP={chroma:'Un MP4 con la grafica su fondo magenta. In CapCut: Overlay, poi Rimuovi sfondo e Chroma key sul magenta. Lo stesso in LumaFusion.',
+const GFX_HELP={chroma:HFT('Un MP4 con la grafica su fondo magenta. In CapCut: Overlay, poi Rimuovi sfondo e Chroma key sul magenta. Lo stesso in LumaFusion.'),
   png:'Uno ZIP di PNG con trasparenza vera, uno per fotogramma: per Premiere, DaVinci o Final Cut dal Mac. Allinea il primo fotogramma come indicato.'};
 function syncExportUI(){
   document.querySelectorAll('#opts .opt').forEach(o=>o.setAttribute('aria-checked',String(o.dataset.k===X.kind)));
   $('vidOpts').classList.toggle('hide',X.kind==='data');$('dataOpts').classList.toggle('hide',X.kind!=='data');
   $('gfxField').classList.toggle('hide',X.kind!=='gfx');$('gfxHelp').textContent=GFX_HELP[X.gfx];
-  $('create').textContent=X.kind==='burn'?'Crea il video':(X.gfx==='png'?'Crea lo ZIP della grafica':'Crea il video della grafica');
+  $('create').textContent=X.kind==='burn'?HFT('Crea il video'):(X.gfx==='png'?HFT('Crea lo ZIP della grafica'):HFT('Crea il video della grafica'));
 }
 document.querySelectorAll('#opts .opt').forEach(o=>o.addEventListener('click',()=>{X.kind=o.dataset.k;clearResult();syncExportUI();}));
 segBind('segStyle','style',()=>{clearResult();drawAll();});
@@ -1955,7 +1965,7 @@ function syncMask(){
   document.querySelectorAll('#segMask button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.v===X.mask)));
   $('nomeField').classList.toggle('hide',X.mask!=='nome');
   $('logoField').classList.toggle('hide',X.mask==='pulita');$('sponsorField').classList.toggle('hide',X.mask==='pulita');
-  $('maskHelp').textContent={gda:'Logo GDA in alto a sinistra.',revint:'Logo Revint in alto a sinistra, Vado La Mola a destra.',nome:'Il tuo nome o le iniziali al posto di GDA.',pulita:'Solo tempo, colpi e split: niente loghi né scritte.'}[X.mask]||'';
+  $('maskHelp').textContent={gda:HFT('Logo GDA in alto a sinistra.'),revint:HFT('Logo Revint in alto a sinistra, Vado La Mola a destra.'),nome:HFT('Il tuo nome o le iniziali al posto di GDA.'),pulita:HFT('Solo tempo, colpi e split: niente loghi né scritte.')}[X.mask]||'';
   try{localStorage.setItem('gda-split-mask',X.mask);}catch(e){}
 }
 segBind('segMask','mask',()=>{
@@ -1982,7 +1992,7 @@ function showResult(o){
   rvid.classList.toggle('hide',!isVid);
   if(isVid){o.url=URL.createObjectURL(o.blob);rvid.src=o.url;}
   $('resInfo').textContent=o.info+' · '+(o.blob.size/1e6).toFixed(1)+' MB';
-  $('resHelp').textContent=isVid?'Sull\'iPhone si apre il menu Condividi: scegli «Salva video» per averlo nel Rullino, oppure mandalo direttamente a CapCut o Instagram.':'Sull\'iPhone si apre il menu Condividi: scegli «Salva in File», poi passalo al Mac.';
+  $('resHelp').textContent=isVid?HFT('Sull\'iPhone si apre il menu Condividi: scegli «Salva video» per averlo nel Rullino, oppure mandalo direttamente a CapCut o Instagram.'):HFT('Sull\'iPhone si apre il menu Condividi: scegli «Salva in File», poi passalo al Mac.');
   $('result').scrollIntoView({behavior:'smooth',block:'nearest'});
 }
 $('saveOut').addEventListener('click',()=>{if(X.result)saveOut(X.result);});
@@ -1999,15 +2009,15 @@ function stamp(){return safe($('stage').value||S.name);}
 
 $('create').addEventListener('click',()=>{
   if(X.busy)return;
-  if(!S.ctx||S.beep==null){toast('Prima carica il video e controlla il beep');return;}
+  if(!S.ctx||S.beep==null){toast(HFT('Prima carica il video e controlla il beep'));return;}
   X.busy=true;X.stop=false;clearResult();
   let job;
   // la modalità compatibile deve far partire il video dentro il tocco (regola di iOS)
   if(X.kind==='burn')job=(S.wc&&!FORCE_MR)?renderBurnWC():renderBurnMR();
   else if(X.gfx==='png')job=renderPng();
   else job=renderChroma();
-  job.then(o=>{if(o&&!X.stop){showResult(o);toast('Pronto: tocca «Salva o condividi»');}else if(X.stop)toast('Annullato');})
-    .catch(e=>{console.error(e);progEnd();$('result').classList.add('hide');toast('Non riuscito');status('Creazione non riuscita: '+(e&&e.message||e)+'. Prova con 1080p e «Solo la run».','err');showTab('export');})
+  job.then(o=>{if(o&&!X.stop){showResult(o);toast(HFT('Pronto: tocca «Salva o condividi»'));}else if(X.stop)toast('Annullato');})
+    .catch(e=>{console.error(e);progEnd();$('result').classList.add('hide');toast(HFT('Non riuscito'));status(HFT('Creazione non riuscita: ')+(e&&e.message||e)+HFT('. Prova con 1080p e «Solo la run».'),'err');showTab('export');})
     .finally(()=>{X.busy=false;progEnd();});
 });
 
@@ -2090,13 +2100,13 @@ async function renderBurnWC(){
     while(dec.decodeQueueSize>4||E.enc.encodeQueueSize>4)await sleep(3);
     const data=await rd.read(s.off,s.size);
     dec.decode(new EncodedVideoChunk({type:s.key?'key':'delta',timestamp:Math.round(s.pts*1e6),duration:Math.round(s.dur*1e6),data}));
-    if(i%6===0)prog((s.pts-t0)/Math.max(0.1,t1-t0)*0.95,'Fotogramma '+nOut+' · '+Math.round(Math.max(0,s.pts-t0))+' s di '+Math.round(t1-t0));
+    if(i%6===0)prog((s.pts-t0)/Math.max(0.1,t1-t0)*0.95,HFT('Fotogramma ')+nOut+' · '+Math.round(Math.max(0,s.pts-t0))+' s di '+Math.round(t1-t0));
   }
   await dec.flush();await E.enc.flush();dec.close();E.enc.close();
   if(X.stop)return null;if(decErr)throw decErr;if(E.err)throw E.err;
   if(!E.chunks.length)throw new Error('nessun fotogramma decodificato');
   let desc=E.desc;if(!desc)desc=annexbFix(E.chunks);if(!desc)throw new Error('codifica H.264 senza configurazione');
-  prog(0.97,'Unisco l\'audio…');
+  prog(0.97,HFT('Unisco l\'audio…'));
   let audio=null;
   if(au&&au.asc&&au.samples.length){
     const ar=sliceReader(S.file),spf=1024/au.rate,frames=[];let first=null;
@@ -2104,14 +2114,14 @@ async function renderBurnWC(){
     if(frames.length)audio={asc:au.asc,rate:au.rate,ch:au.ch,frames,skip:Math.max(0,Math.round((t0-first)*au.rate))};
   }
   const blob=muxMp4({w:W,h:H,avcC:desc,chunks:E.chunks,fps},audio);
-  prog(1,'Fatto');
-  return{name:stamp()+'_'+X.style+'.mp4',blob,mime:'video/mp4',info:'MP4 · '+W+'×'+H+' · '+Math.round(fps)+' fps · '+(t1-t0).toFixed(1)+' s'+(audio?' · audio originale':'')};
+  prog(1,HFT('Fatto'));
+  return{name:stamp()+'_'+X.style+'.mp4',blob,mime:'video/mp4',info:'MP4 · '+W+'×'+H+' · '+Math.round(fps)+' fps · '+(t1-t0).toFixed(1)+' s'+(audio?HFT(' · audio originale'):'')};
 }
 async function renderChroma(){
   progStart('Preparo…');await fontsReady();
   const fps=Math.round(S.fps||30),dd=dimsFor(X.res),W=dd.W,H=dd.H,[t0,t1]=outRange(S.mp&&S.mp.video?S.mp.video.duration:(v.duration||S.dur));
   const tag=X.dur==='run'?'_da_'+t0.toFixed(2).replace('.',',')+'s':'';
-  const note=X.dur==='run'?'Allinealo a '+t0.toFixed(2)+' s del video originale.':'Allinealo all\'inizio del video.';
+  const note=X.dur==='run'?HFT('Allinealo a ')+t0.toFixed(2)+HFT(' s del video originale.'):HFT('Allinealo all\'inizio del video.');
   const cfg=(typeof VideoEncoder!=='undefined'&&!FORCE_MR)?await pickEnc(W,H,fps):null;
   const cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d',{alpha:false});
   const draw=t=>{g.fillStyle='#FF00FF';g.fillRect(0,0,W,H);drawOverlay(g,W,H,t,true);};
@@ -2122,7 +2132,7 @@ async function renderChroma(){
       draw(t0+i/fps);
       const vf=new VideoFrame(cv,{timestamp:Math.round(i*1e6/fps),duration:Math.round(1e6/fps)});E.enc.encode(vf,{keyFrame:i%gop===0});vf.close();
       while(E.enc.encodeQueueSize>4)await sleep(3);
-      if(i%10===0){prog(i/n,'Fotogramma '+(i+1)+' di '+n);await sleep(0);}
+      if(i%10===0){prog(i/n,HFT('Fotogramma ')+(i+1)+' di '+n);await sleep(0);}
     }
     await E.enc.flush();E.enc.close();if(X.stop)return null;if(E.err)throw E.err;
     let desc=E.desc;if(!desc)desc=annexbFix(E.chunks);if(!desc)throw new Error('codifica H.264 senza configurazione');
@@ -2130,12 +2140,12 @@ async function renderChroma(){
     return{name:stamp()+'_chroma'+tag+'.mp4',blob,mime:'video/mp4',info:'MP4 chroma · '+W+'×'+H+' · '+fps+' fps · '+note};
   }
   // modalità compatibile: registrazione in tempo reale
-  const mime=pickMime();if(mime===null||!HTMLCanvasElement.prototype.captureStream)throw new Error('questo browser non può creare video');
+  const mime=pickMime();if(mime===null||!HTMLCanvasElement.prototype.captureStream)throw new Error(HFT('questo browser non può creare video'));
   draw(t0);const stream=cv.captureStream(fps);
   const rec=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:12e6}:{videoBitsPerSecond:12e6});
   const chunks=[];rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);};const done=new Promise(r=>{rec.onstop=r;});
   rec.start(1000);const start=performance.now();
-  await new Promise(resolve=>{const tk=()=>{const t=t0+(performance.now()-start)/1000;draw(Math.min(t,t1));prog((t-t0)/(t1-t0),'Registro in tempo reale… tieni la pagina aperta');if(X.stop||t>=t1){resolve();return;}requestAnimationFrame(tk);};requestAnimationFrame(tk);});
+  await new Promise(resolve=>{const tk=()=>{const t=t0+(performance.now()-start)/1000;draw(Math.min(t,t1));prog((t-t0)/(t1-t0),HFT('Registro in tempo reale… tieni la pagina aperta'));if(X.stop||t>=t1){resolve();return;}requestAnimationFrame(tk);};requestAnimationFrame(tk);});
   rec.stop();await done;if(X.stop)return null;
   const type=rec.mimeType||mime||'video/webm',ext=type.includes('mp4')?'mp4':'webm';
   return{name:stamp()+'_chroma'+tag+'.'+ext,blob:new Blob(chunks,{type}),mime:ext==='mp4'?'video/mp4':'video/webm',info:ext.toUpperCase()+' chroma · '+W+'×'+H+' · '+note};
@@ -2151,10 +2161,10 @@ async function renderPng(){
     const t=t0+i/fps,st=hudState(t),key=st.el.toFixed(2)+'|'+st.done.length+'|'+st.ended;
     if(key!==lastKey){g.clearRect(0,0,W,H);drawOverlay(g,W,H,t,false);const b=await new Promise(r=>cv.toBlob(r,'image/png'));lastData=new Uint8Array(await b.arrayBuffer());lastCrc=crc32(lastData);lastKey=key;}
     files.push({name:'gda_'+String(i+1).padStart(5,'0')+'.png',data:lastData,crc:lastCrc});
-    if(i%10===0){prog(i/n,'Fotogramma '+(i+1)+' di '+n);await sleep(0);}
+    if(i%10===0){prog(i/n,HFT('Fotogramma ')+(i+1)+' di '+n);await sleep(0);}
   }
   const zip=makeZip(files),tag=X.dur==='run'?'_da_'+t0.toFixed(2).replace('.',',')+'s':'';
-  return{name:stamp()+'_grafica_'+fps+'fps'+tag+'.zip',blob:zip,mime:'application/zip',info:n+' PNG · '+W+'×'+H+' · '+fps+' fps'+(X.dur==='run'?' · primo fotogramma a '+t0.toFixed(2)+' s del video':'')};
+  return{name:stamp()+'_grafica_'+fps+'fps'+tag+'.zip',blob:zip,mime:'application/zip',info:n+' PNG · '+W+'×'+H+' · '+fps+' fps'+(X.dur==='run'?HFT(' · primo fotogramma a ')+t0.toFixed(2)+HFT(' s del video'):'')};
 }
 function pickMime(){
   if(!window.MediaRecorder)return null;
@@ -2165,7 +2175,7 @@ function pickMime(){
 function renderBurnMR(){
   const rv=$('rv');
   const mime=pickMime();
-  if(mime===null||!HTMLCanvasElement.prototype.captureStream)return Promise.reject(new Error('questo browser non può creare video: aggiorna iOS o usa Safari'));
+  if(mime===null||!HTMLCanvasElement.prototype.captureStream)return Promise.reject(new Error(HFT('questo browser non può creare video: aggiorna iOS o usa Safari')));
   progStart('Avvio…');
   try{
     if(!X.ac){const AC=window.AudioContext||window.webkitAudioContext;X.ac=new AC();X.src=X.ac.createMediaElementSource(rv);X.dest=X.ac.createMediaStreamDestination();X.src.connect(X.dest);}
@@ -2187,13 +2197,13 @@ function renderBurnMR(){
     rec.start(1000);
     await new Promise(resolve=>{
       const useV=!!rv.requestVideoFrameCallback;
-      const tk=()=>{draw();prog((rv.currentTime-t0)/Math.max(0.1,t1-t0),'Registro in tempo reale… tieni la pagina aperta e lo schermo acceso');
+      const tk=()=>{draw();prog((rv.currentTime-t0)/Math.max(0.1,t1-t0),HFT('Registro in tempo reale… tieni la pagina aperta e lo schermo acceso'));
         if(X.stop||rv.ended||rv.currentTime>=t1){rv.pause();resolve();return;}useV?rv.requestVideoFrameCallback(tk):requestAnimationFrame(tk);};
       useV?rv.requestVideoFrameCallback(tk):requestAnimationFrame(tk);
     });
     rec.stop();await done;if(X.stop)return null;
     const type=rec.mimeType||mime||'video/webm',ext=type.includes('mp4')?'mp4':'webm';
-    return{name:stamp()+'_'+X.style+'.'+ext,blob:new Blob(chunks,{type}),mime:ext==='mp4'?'video/mp4':'video/webm',info:ext.toUpperCase()+' · '+W+'×'+H+' · '+(t1-t0).toFixed(1)+' s · modalità compatibile'};
+    return{name:stamp()+'_'+X.style+'.'+ext,blob:new Blob(chunks,{type}),mime:ext==='mp4'?'video/mp4':'video/webm',info:ext.toUpperCase()+' · '+W+'×'+H+' · '+(t1-t0).toFixed(1)+HFT(' s · modalità compatibile')};
   })();
 }
 
@@ -2285,7 +2295,7 @@ function getSample(){if(!SAMPLEp)SAMPLEp=new Promise(res=>{
   const daHitframe=()=>cfgHitframe().then(c=>fine(c?sampleHitframe(c):null));
   try{if(window.claude&&window.claude.use){window.claude.use('sample').then(x=>x?fine(x):daHitframe()).catch(daHitframe);setTimeout(daHitframe,1100);}else daHitframe();}catch(e){daHitframe();}
 });return SAMPLEp;}
-getSample().then(x=>{if(!x){$('soGo').classList.add('hide');$('soHint').textContent='Nessuna AI collegata: metti la chiave in Hitframe › Io › Impostazioni › Assistente AI, oppure copia il testo e incollalo nell\'app Claude.';}else if(!(window.claude&&window.claude.use)){$('soHint').textContent='Scrive l\'AI collegata in Hitframe con la tua chiave. Il risultato lo puoi modificare qui sotto prima di copiarlo.';}});
+getSample().then(x=>{if(!x){$('soGo').classList.add('hide');$('soHint').textContent=HFT('Nessuna AI collegata: metti la chiave in Hitframe › Io › Impostazioni › Assistente AI, oppure copia il testo e incollalo nell\'app Claude.');}else if(!(window.claude&&window.claude.use)){$('soHint').textContent=HFT('Scrive l\'AI collegata in Hitframe con la tua chiave. Il risultato lo puoi modificare qui sotto prima di copiarlo.');}});
 document.querySelectorAll('#soFmt .chip,#soTone .chip').forEach(b=>b.addEventListener('click',()=>{const grp=b.parentElement.id==='soFmt'?'fmt':'tone';SO[grp]=b.dataset.v;b.parentElement.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));}));
 function runFacts(){
   const s=summary(),plan=planVal(),exp=expVal();
@@ -2297,38 +2307,38 @@ function runFacts(){
 }
 function soFacts(){
   const f=runFacts(),el=$('soFacts');
-  if(!f){el.innerHTML='<span class="hint">Carica una run per avere i numeri.</span>';return;}
-  el.innerHTML=[['Tempo',f.tempo+' s'],['Colpi',f.colpi],['Primo',f.primo_colpo+' s'],['Split medio',f.split_medio!=null?f.split_medio+' s':'—']].map(([k,x])=>'<span class="badge">'+k+' <b style="color:var(--text);margin-left:4px">'+esc(x)+'</b></span>').join('');
+  if(!f){el.innerHTML=HFT('<span class="hint">Carica una run per avere i numeri.</span>');return;}
+  el.innerHTML=[[HFT('Tempo'),f.tempo+' s'],[HFT('Colpi'),f.colpi],[HFT('Primo'),f.primo_colpo+' s'],[HFT('Split medio'),f.split_medio!=null?f.split_medio+' s':'—']].map(([k,x])=>'<span class="badge">'+k+' <b style="color:var(--text);margin-left:4px">'+esc(x)+'</b></span>').join('');
 }
 function soPrompt(){
   const f=runFacts();
   const FMT={reel:'un Reel POV (video in prima persona della run, senza parlare)',carosello:'un carosello in formato domande e risposte: 4-6 slide brevi, ognuna con una domanda e la risposta data dai numeri',post:'un post singolo con una foto della run'};
   const TONE={sobrio:'sobrio e asciutto',tecnico:'tecnico, da tiratore a tiratori, con i termini IPSC giusti',ironico:'leggero e autoironico, senza sminuire lo sport'};
-  return 'Scrivi in italiano il testo per Instagram dell\'account @giuseppedeangelis_ipsc (tiro dinamico sportivo IPSC, video POV di gare e allenamenti).\n'+
+  return (HF_LANG==='en'?'IMPORTANT: write the whole post in clear international English (ignore "in italiano" below); hashtags mostly in English.\n':'')+'Scrivi in italiano il testo per Instagram dell\'account @giuseppedeangelis_ipsc (tiro dinamico sportivo IPSC, video POV di gare e allenamenti).\n'+
   'Chi scrive non compare in video e non si presenta come esperto o campione: niente toni da guru, niente consigli dall\'alto, niente frasi motivazionali vuote. Parla in prima persona come un tiratore che condivide la sua run. I numeri devono essere esattamente quelli dati.\n'+
   'Formato: '+FMT[SO.fmt]+'. Tono: '+TONE[SO.tone]+'.\n'+
   ($('soNote').value.trim()?'Cosa vuole raccontare: '+$('soNote').value.trim()+'\n':'')+
   'Dati della run (dal suo strumento GDA Split, tempi in secondi):\n'+JSON.stringify(f)+'\n'+
   'Rispondi in questo ordine, senza titoli in markdown:\n1) Una prima riga che aggancia (max 8 parole).\n2) La caption: 3-6 righe brevi'+(SO.fmt==='carosello'?', poi il testo slide per slide come "Slide 1: …"':'')+'.\n3) Una domanda finale per i commenti.\n4) Una riga con 12-18 hashtag pertinenti (mix italiano e inglese, IPSC, tiro dinamico, POV), senza hashtag inventati di marchi.';
 }
-$('soPrompt').addEventListener('click',async()=>{if(!runFacts()){toast('Carica prima una run');return;}try{await navigator.clipboard.writeText(soPrompt());toast('Copiato: incollalo in Claude');}catch(e){toast('Copia non riuscita');}});
+$('soPrompt').addEventListener('click',async()=>{if(!runFacts()){toast(HFT('Carica prima una run'));return;}try{await navigator.clipboard.writeText(soPrompt());toast(HFT('Copiato: incollalo in Claude'));}catch(e){toast(HFT('Copia non riuscita'));}});
 async function soWrite(){
-  if(SO.busy)return;if(!runFacts()){toast('Carica prima una run');return;}
-  const sample=await getSample();if(!sample){toast('Nessuna AI collegata: usa «Copia il testo»');return;}
-  SO.busy=true;$('soGo').disabled=true;$('soAgain').disabled=true;$('soOut').classList.remove('hide');$('soState').textContent='L\'AI sta scrivendo…';$('soText').value='';
+  if(SO.busy)return;if(!runFacts()){toast(HFT('Carica prima una run'));return;}
+  const sample=await getSample();if(!sample){toast(HFT('Nessuna AI collegata: usa «Copia il testo»'));return;}
+  SO.busy=true;$('soGo').disabled=true;$('soAgain').disabled=true;$('soOut').classList.remove('hide');$('soState').textContent=HFT('L\'AI sta scrivendo…');$('soText').value='';
   try{
     const r=await sample(soPrompt()+'\nVersione diversa dalle precedenti: '+Math.random().toString(36).slice(2,6),{cache:false,onText:({text})=>{$('soText').value=text;}});
-    $('soText').value=(r&&r.text)||$('soText').value;$('soState').textContent='modificabile';
+    $('soText').value=(r&&r.text)||$('soText').value;$('soState').textContent=HFT('modificabile');
   }catch(e){
     $('soState').textContent='';
-    if(e&&e.code==='not_granted'){toast('Permesso negato: usa «Copia il testo»');}
-    else if(e&&e.code==='rate_limited'){toast('Troppe richieste: riprova tra poco');}
-    else toast('Non riuscito: riprova');
+    if(e&&e.code==='not_granted'){toast(HFT('Permesso negato: usa «Copia il testo»'));}
+    else if(e&&e.code==='rate_limited'){toast(HFT('Troppe richieste: riprova tra poco'));}
+    else toast(HFT('Non riuscito: riprova'));
     if(e&&e.text)$('soText').value=e.text;
   }finally{SO.busy=false;$('soGo').disabled=false;$('soAgain').disabled=false;}
 }
 $('soGo').addEventListener('click',soWrite);$('soAgain').addEventListener('click',soWrite);
-$('soCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('soText').value);toast('Copiato: incollalo su Instagram');}catch(e){$('soText').select();toast('Seleziona e copia a mano');}});
+$('soCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('soText').value);toast(HFT('Copiato: incollalo su Instagram'));}catch(e){$('soText').select();toast(HFT('Seleziona e copia a mano'));}});
 
 // prima apertura: pagina di caricamento
 updPlay();drawAll();

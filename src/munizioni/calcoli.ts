@@ -1,4 +1,5 @@
 import type { Componente, Divisione, Evento, Lotto, Ricetta, SessioneCrono } from '../db/types'
+import { SEP } from '../i18n/i18n'
 
 export const MS_FPS = 3.28084
 export const GRANI_G = 0.06479891
@@ -212,5 +213,5 @@ export function fabbisogno(eventi: Evento[], pronte: number, oggi: string, colpi
 }
 
 export const euro = (n: number | null | undefined, dec = 3) =>
-  n === null || n === undefined ? '—' : `${n.toFixed(dec).replace('.', ',')} €`
-export const num1 = (n: number) => n.toFixed(1).replace('.', ',')
+  n === null || n === undefined ? '—' : `${n.toFixed(dec).replace('.', SEP)} €`
+export const num1 = (n: number) => n.toFixed(1).replace('.', SEP)

@@ -24,7 +24,7 @@ export default class RetePerErrori extends Component<{ children: ReactNode }, { 
           <p className="prose" style={{ margin: 0 }}>{t('Questa schermata ha avuto un problema. I tuoi dati sono al sicuro.')}</p>
           <div className="row">
             <button className="btn primary" onClick={() => { location.hash = '#/'; location.reload() }}>{t('Ricarica l’app')}</button>
-            <a className="btn" href={linkEmail('Hitframe · Errore', `Stavo facendo: \n\n— — —\nErrore: ${this.state.errore.message}\nSchermata: ${location.hash}\n${infoTecniche()}`)}>{t('Segnala il problema')}</a>
+            <a className="btn" href={linkEmail(t('Hitframe · Errore'), t('Stavo facendo: \n\n— — —\nErrore: {message}\nSchermata: {hash}\n{v2}', { message: this.state.errore.message, hash: location.hash, v2: infoTecniche() }))}>{t('Segnala il problema')}</a>
           </div>
           <p className="prose" style={{ margin: 0, fontSize: 12, color: 'var(--muted)' }}>{this.state.errore.message}</p>
         </div>

@@ -82,7 +82,7 @@ export function RiepilogoAbilita({ abilita, storico, onQuestionario }: {
           return (
             <div key={d.area} className="abilita-riga">
               <span className="n">{d.titolo}</span>
-              <div className="barre" aria-label={`${d.titolo}: ${v ?? 'non valutata'} su 5`}>
+              <div className="barre" aria-label={`${d.titolo}: ${v ?? t('non valutata')} su 5`}>
                 {[1, 2, 3, 4, 5].map((k) => <span key={k} className={v && k <= v ? 'on' : ''} />)}
               </div>
               <span className="l">{v ? ETICHETTE_LIVELLO[v] : '—'}</span>

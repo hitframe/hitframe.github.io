@@ -35,7 +35,7 @@ export function Benvenuto({ messaggio }: { messaggio?: string | null }) {
       <SceltaLingua compatta />
       <h1 className="accesso-titolo">{t('Allenamenti, gare e materiale.')}<br />{t('Sempre con te, su ogni dispositivo.')}</h1>
       <ul className="accesso-punti">
-        <li><HardDrive size={18} /> <span><T s="I tuoi dati vengono salvati nel **tuo** Google Drive, in una cartella che vede solo Hitframe." /></span></li>
+        <li><HardDrive size={18} /> <span><T s={t('I tuoi dati vengono salvati nel **tuo** Google Drive, in una cartella che vede solo Hitframe.')} /></span></li>
         <li><Smartphone size={18} /> <span>{t('Telefono e computer restano allineati da soli, senza backup a mano.')}</span></li>
         <li><WifiOff size={18} /> <span>{t('Al poligono senza campo funziona tutto: si allinea appena torna la rete.')}</span></li>
         <li><ShieldCheck size={18} /> <span>{t('Nessun server: Hitframe non riceve né conserva i tuoi dati.')}</span></li>
@@ -67,7 +67,7 @@ export function SceltaDati({ nelCloud, suDispositivo, aggiornato, fatto }: {
 }) {
   const [occupato, setOccupato] = useState<'cloud' | 'dispositivo' | null>(null)
   const [errore, setErrore] = useState('')
-  const quando = aggiornato ? format(new Date(aggiornato), t("d MMMM yyyy 'alle' HH:mm"), { locale: LOCALE }) : null
+  const quando = aggiornato ? format(new Date(aggiornato), 'd MMMM yyyy \'alle\' HH:mm', { locale: LOCALE }) : null
 
   async function vai(da: 'cloud' | 'dispositivo') {
     setOccupato(da)

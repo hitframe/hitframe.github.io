@@ -106,7 +106,7 @@ export default function StudioStage() {
     if (!img || !profilo) return
     if (segni.length && !confirm(t('L’AI rifà tutti i segni da capo. Continuare?'))) return
     setErroreAi('')
-    setAiInCorso('L’AI sta leggendo il disegno…')
+    setAiInCorso(t('L’AI sta leggendo il disegno…'))
     try {
       const r = await leggiStageAI(img, s!, profilo, profondita)
       await salva(r.schema)
@@ -114,7 +114,7 @@ export default function StudioStage() {
       setDomande(r.domande.length ? r.domande : null)
       if (!r.domande.length) toast(t('Schema pronto: controllalo'))
     } catch (e) {
-      setErroreAi(e instanceof Error ? e.message : 'Lettura non riuscita')
+      setErroreAi(e instanceof Error ? e.message : t('Lettura non riuscita'))
     } finally { setAiInCorso(null) }
   }
 
@@ -139,12 +139,12 @@ export default function StudioStage() {
   async function coach(p: Strategia) {
     if (!schema || !profilo) return
     setErroreAi('')
-    setAiInCorso('Il coach sta preparando i consigli…')
+    setAiInCorso(t('Il coach sta preparando i consigli…'))
     try {
       const c = await consigliCoachAI(s!, profilo, schema, p)
       await salva({ ...schema, coach: { ...(schema.coach ?? {}), [p.stile]: c } })
     } catch (e) {
-      setErroreAi(e instanceof Error ? e.message : 'Consigli non riusciti')
+      setErroreAi(e instanceof Error ? e.message : t('Consigli non riusciti'))
     } finally { setAiInCorso(null) }
   }
 
@@ -152,8 +152,8 @@ export default function StudioStage() {
     const nomeGara = sez!.info.nome || a!.nomeFile
     const tutti = schema!.posizioni.flatMap((x) => x.bersagli)
     const descr = [
-      `Dallo studio dello stage ${s!.numero} di ${nomeGara}, strategia ${NOMI_STILE[p.stile].toLowerCase()}.`,
-      ...p.stringhe.map((x) => `• Stringa ${x.n} (${x.colpi} colpi): ${x.testo}`),
+      t('Dallo studio dello stage {numero} di {nomeGara}, strategia {v2}.', { numero: s!.numero, nomeGara, v2: NOMI_STILE[p.stile].toLowerCase() }),
+      ...p.stringhe.map((x) => t('• Stringa {n} ({colpi} colpi): {testo}', { n: x.n, colpi: x.colpi, testo: x.testo })),
       ...p.ricariche.map((r) => `• ${r.testo}`),
     ].join('\n')
     const did = (await db.drillPersonali.add({
@@ -162,13 +162,13 @@ export default function StudioStage() {
       modalita: 'fuoco',
       descrizione: descr,
       distanza: `${Math.min(...tutti.map((b) => b.distanza))}–${Math.max(...tutti.map((b) => b.distanza))} m`,
-      bersagli: `${s!.colpi} colpi su ${tutti.length} bersagli`,
+      bersagli: t('{colpi} colpi su {length} bersagli', { colpi: s!.colpi, length: tutti.length }),
       colpi: s!.colpi,
       partenza: s!.posizionePartenza,
       obiettivo: Math.round(p.tempo * 100) / 100,
       creato: nowIso(),
       stage: { analisiId, numero: s!.numero, stile: p.stile === 'prudente' ? 'conservativo' : 'aggressivo' },
-      allestimento: `Ricostruisci lo stage ${s!.numero} anche in forma ridotta: stesse posizioni (${schema!.posizioni.map((x) => x.id).join(', ')}), stesso ordine di ingaggio, distanze simili.`,
+      allestimento: t('Ricostruisci lo stage {numero} anche in forma ridotta: stesse posizioni ({v1}), stesso ordine di ingaggio, distanze simili.', { numero: s!.numero, v1: schema!.posizioni.map((x) => x.id).join(', ') }),
       passi: p.passi.map((x) => `${x.titolo}: ${x.dettaglio}`),
       attenzione: p.consigli,
     })) as number
@@ -178,8 +178,8 @@ export default function StudioStage() {
     const sessione = (await db.eventi.where('data').aboveOrEqual(oggi)
       .filter((e) => e.tipo === 'fuoco' && (!evGara || e.data < evGara.data)).sortBy('data'))[0]
     if (sessione?.id) {
-      await db.eventi.update(sessione.id, { drill: [...(sessione.drill ?? []), idDrill], note: `${sessione.note}\n• Stage ${s!.numero} (${NOMI_STILE[p.stile].toLowerCase()})`.trim() })
-      toast(`Drill creato e aggiunto alla sessione del ${sessione.data.split('-').reverse().slice(0, 2).join('/')}`)
+      await db.eventi.update(sessione.id, { drill: [...(sessione.drill ?? []), idDrill], note: `${sessione.note}\n• ${t('Stage {n} ({stile})', { n: s!.numero, stile: NOMI_STILE[p.stile].toLowerCase() })}`.trim() })
+      toast(t('Drill creato e aggiunto alla sessione del {v0}', { v0: sessione.data.split('-').reverse().slice(0, 2).join('/') }))
     } else toast(t('Drill creato in Allenamento'))
   }
 
@@ -198,7 +198,7 @@ export default function StudioStage() {
       {condividi && (
         <EsportaStage onClose={() => setCondividi(false)} d={{
           gara: titoloPulito(evento?.titolo || sez.info.nome || a.nomeFile), s, nGara: inGara(a, s.numero), img, schema,
-          piano, consigliata: piani?.consigliata, profilo: `${profilo.divisione} · classe ${profilo.classe}`,
+          piano, consigliata: piani?.consigliata, profilo: t('{divisione} · classe {classe}', { divisione: profilo.divisione, classe: profilo.classe }),
         }} />
       )}
 
@@ -285,7 +285,7 @@ export default function StudioStage() {
               <div className="stat"><div className="v">{piano.ricariche.length}</div><div className="l">{piano.ricariche.length === 1 ? t('ricarica') : t('ricariche')}{piano.ricariche.some((r) => !r.inMovimento) ? t(' (una da fermo)') : ''}</div></div>
             </div>
             <p className="prose" style={{ margin: '10px 0 0', fontSize: 13 }}>
-              {correzione.n > 0 && <>{t('Stime corrette con {n}', { n: correzione.n })} {correzione.n === 1 ? t('video') : t('video')}{' '}{t('di gara (')}{correzione.fattore >= 1 ? '+' : ''}{Math.round((correzione.fattore - 1) * 100)}%). </>}{t('★ = consigliata per te ({classe}, {divisione}): il miglior hit factor atteso tenendo conto di quanto rischi in punti.', { classe: profilo.classe, divisione: profilo.divisione })}{classic && classic.ricariche.length !== piano.ricariche.length ? ` Con ${piano.capienza} colpi ti ${piano.ricariche.length === 1 ? 'serve 1 ricarica' : `servono ${piano.ricariche.length} ricariche`}; un Classic (10 colpi) ne fa ${classic.ricariche.length}.` : ''}
+              {correzione.n > 0 && <>{t('Stime corrette con {n} video di gara ({v}%). ', { n: correzione.n, v: `${correzione.fattore >= 1 ? '+' : ''}${Math.round((correzione.fattore - 1) * 100)}` })}</>}{t('★ = consigliata per te ({classe}, {divisione}): il miglior hit factor atteso tenendo conto di quanto rischi in punti.', { classe: profilo.classe, divisione: profilo.divisione })}{classic && classic.ricariche.length !== piano.ricariche.length ? t(' Con {capienza} colpi ti {v1}; un Classic (10 colpi) ne fa {length}.', { capienza: piano.capienza, v1: piano.ricariche.length === 1 ? t('serve 1 ricarica') : t('servono {n} ricariche', { n: piano.ricariche.length }), length: classic.ricariche.length }) : ''}
             </p>
 
             <div className="field" style={{ marginTop: 12 }}>
@@ -293,7 +293,7 @@ export default function StudioStage() {
               <div className="chips">{(['auto', 0, 1, 2, 3] as const).map((n) => <button key={n} type="button" className={`chip${scorta === n ? ' on' : ''}`} onClick={() => { setScorta(n); try { localStorage.setItem('hf-colpi-scorta', String(n)) } catch { /* ignore */ } }}>{n === 'auto' ? t('Auto') : n}</button>)}</div>
               <span className="meta">{piano.scorta === 0
                 ? t('Strategia al limite: puoi usare anche l’ultimo colpo e ricaricare a slide aperto.')
-                : `Il cambio caricatore è pianificato con almeno ${piano.scorta} ${piano.scorta === 1 ? 'colpo' : 'colpi'} in più per le ribattute: niente arma aperta, niente cambio d’emergenza.`}
+                : t('Il cambio caricatore è pianificato con almeno {scorta} {v1} in più per le ribattute: niente arma aperta, niente cambio d’emergenza.', { scorta: piano.scorta, v1: piano.scorta === 1 ? t('colpo') : t('colpi') })}
                 {scorta === 'auto' ? t(' Auto: aggressiva 0, equilibrata 1, prudente 2, più 1 ogni 3 ferri.') : ''}</span>
             </div>
             <div className="label" style={{ marginTop: 14 }}>{t('Stringhe')}</div>
@@ -347,7 +347,7 @@ export default function StudioStage() {
       )}
 
       {domande && domande[passo] && (
-        <Sheet title={`${domande.length === 1 ? 'Una domanda' : `${domande.length} domande`} sullo stage`} onClose={chiudiDomande}>
+        <Sheet title={t('{v0} sullo stage', { v0: domande.length === 1 ? t('Una domanda') : t('{n} domande', { n: domande.length }) })} onClose={chiudiDomande}>
           {aiInCorso ? (
             <div className="dubbi-attesa"><Sparkles size={28} className="spin" color="var(--accent)" /><div className="title">{aiInCorso}</div></div>
           ) : (
@@ -355,7 +355,7 @@ export default function StudioStage() {
               <div className="dubbi-passo">{t('Domanda {v1} di {length}', { v1: passo + 1, length: domande.length })}</div>
               <p className="dubbi-domanda">{domande[passo].domanda}</p>
               <div className="dubbi-opzioni">
-                {[...domande[passo].opzioni, 'Non so'].map((o) => (
+                {[...domande[passo].opzioni, t('Non so')].map((o) => (
                   <button key={o} type="button" className={`btn${risposte[domande[passo].id] === o ? ' primary' : ''}`}
                     aria-pressed={risposte[domande[passo].id] === o} onClick={() => rispondi(domande[passo], o)}>{o}</button>
                 ))}

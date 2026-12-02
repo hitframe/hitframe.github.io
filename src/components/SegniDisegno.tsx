@@ -95,16 +95,16 @@ export default function SegniDisegno({ img, segni, distanze, profondita, onChang
   }
   const prossimaLettera = etichette.filter((_, i) => segni[i].k === 'pos').length + (segni.some((x, i) => x.k === 'bers' && segni.slice(0, i).every((y) => y.k !== 'pos')) ? 1 : 0)
   const nomeAttiva = attiva != null && segni[attiva]?.k === 'pos' ? etichette[attiva] : (segni.some((x) => x.k === 'pos') ? null : 'A')
-  const guida = sposta ? 'Tocca il punto dove spostarlo.'
-    : modo === 'modifica' ? (sel == null ? 'Tocca un segno per cambiarlo, spostarlo o toglierlo.' : '')
-    : modo === 'P' ? 'Tocca dove parti (P).'
-    : modo === 'pos' ? `Tocca dove ti fermi: posizione ${String.fromCharCode(65 + prossimaLettera)}.`
-    : `Tocca i bersagli che spari${nomeAttiva ? ` da ${nomeAttiva}` : ''}, nell’ordine. ${modo === 'metallo' ? '(metallo)' : ''}`
+  const guida = sposta ? tr('Tocca il punto dove spostarlo.')
+    : modo === 'modifica' ? (sel == null ? tr('Tocca un segno per cambiarlo, spostarlo o toglierlo.') : '')
+    : modo === 'P' ? tr('Tocca dove parti (P).')
+    : modo === 'pos' ? tr('Tocca dove ti fermi: posizione {v0}.', { v0: String.fromCharCode(65 + prossimaLettera) })
+    : tr('Tocca i bersagli che spari{v0}, nell’ordine. {v1}', { v0: nomeAttiva ? tr(' da {nomeAttiva}', { nomeAttiva }) : '', v1: modo === 'metallo' ? tr('(metallo)') : '' })
 
   return (
     <div className="segni">
       <div className="segni-barra" role="toolbar" aria-label={tr('Cosa segni')}>
-        {([['P', 'P'], ['pos', '+ Posizione'], ['carta', 'Carta'], ['metallo', 'Metallo'], ['modifica', 'Modifica']] as [Modo, string][]).map(([m, l]) => (
+        {([['P', 'P'], ['pos', tr('+ Posizione')], ['carta', tr('Carta')], ['metallo', tr('Metallo')], ['modifica', tr('Modifica')]] as [Modo, string][]).map(([m, l]) => (
           <button key={m} type="button" className={`chip${modo === m && !sposta ? ' on' : ''}`} aria-pressed={modo === m} onClick={() => { setModo(m); setSel(null); setSposta(false) }}>{l}</button>
         ))}
         <span className="spacer" />
@@ -124,7 +124,7 @@ export default function SegniDisegno({ img, segni, distanze, profondita, onChang
               className={`segno ${x.k}${x.k === 'bers' && TIPI_BERSAGLIO[x.tipo ?? 'carta'].metallo ? ' metallo' : ''}${x.vis && x.vis !== 'piena' ? ' parz' : ''}${x.mov ? ' mov' : ''}${sel === i ? ' sel' : ''}${attiva === i ? ' attiva' : ''}`}
               style={{ left: `${x.x / 10}%`, top: `${x.y / 10}%` }}
               onClick={(e) => scegli(i, e)}
-              aria-label={x.k === 'P' ? tr('Partenza') : x.k === 'pos' ? `Posizione ${etichette[i]}` : `Bersaglio ${etichette[i]}`}>
+              aria-label={x.k === 'P' ? tr('Partenza') : x.k === 'pos' ? tr('Posizione {v0}', { v0: etichette[i] }) : tr('Bersaglio {v0}', { v0: etichette[i] })}>
               {etichette[i]}
             </button>
           ))}
@@ -141,7 +141,7 @@ export default function SegniDisegno({ img, segni, distanze, profondita, onChang
       {s && sel != null && (
         <div className="segni-pannello">
           <div className="row">
-            <b style={{ fontSize: 15 }}>{s.k === 'P' ? tr('Partenza') : s.k === 'pos' ? `Posizione ${etichette[sel]}` : `Bersaglio ${etichette[sel]}`}</b>
+            <b style={{ fontSize: 15 }}>{s.k === 'P' ? tr('Partenza') : s.k === 'pos' ? tr('Posizione {v0}', { v0: etichette[sel] }) : tr('Bersaglio {v0}', { v0: etichette[sel] })}</b>
             <span className="spacer" />
             <button type="button" className={`btn${sposta ? ' primary' : ''}`} onClick={() => setSposta(!sposta)}><Move size={16} />{' '}{tr('Sposta')}</button>
             <button type="button" className="btn ghost icon" onClick={togli} aria-label={tr('Togli')}><Trash2 size={18} /></button>

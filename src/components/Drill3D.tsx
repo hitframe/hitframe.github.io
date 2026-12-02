@@ -233,7 +233,7 @@ export default function Drill3D({ schema, altezza = 360 }: { schema: Schema; alt
     <div className="form" style={{ gap: 8 }}>
       <div ref={box} className="vista-3d" style={{ height: altezza }} aria-label={tr('Vista 3D del drill: trascina per ruotare, pizzica per lo zoom')} />
       <div className="row">
-        {([['tiratore', 'Occhi del tiratore'], ['alto', 'Dall’alto'], ['lato', 'Di lato']] as [Vista, string][]).map(([v, l]) => (
+        {([['tiratore', tr('Occhi del tiratore')], ['alto', tr('Dall’alto')], ['lato', tr('Di lato')]] as [Vista, string][]).map(([v, l]) => (
           <button key={v} type="button" className={`chip-giorno${vista === v ? ' attivo' : ''}`} style={{ padding: '0 12px', minHeight: 34 }} onClick={() => { setVista(v); imposta.current?.(v) }}>{l}</button>
         ))}
       </div>

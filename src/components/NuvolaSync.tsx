@@ -9,12 +9,12 @@ export function descriviStato(s: StatoSync): string {
   const quando = s.ultima ? formatDistanceToNow(new Date(s.ultima), { locale: LOCALE, addSuffix: true }) : null
   switch (s.fase) {
     case 'in-corso': return 'Sincronizzo…'
-    case 'in-attesa': return 'Modifiche in invio tra pochi secondi'
-    case 'offline': return 'Senza rete: le modifiche partono quando torna'
-    case 'accesso': return 'Tocca per riaccedere a Google e sincronizzare'
-    case 'errore': return `Sincronizzazione non riuscita: ${s.messaggio}`
-    case 'ok': return quando ? `Tutto sincronizzato (${quando})` : 'Tutto sincronizzato'
-    default: return 'Sincronizzazione spenta'
+    case 'in-attesa': return t('Modifiche in invio tra pochi secondi')
+    case 'offline': return t('Senza rete: le modifiche partono quando torna')
+    case 'accesso': return t('Tocca per riaccedere a Google e sincronizzare')
+    case 'errore': return t('Sincronizzazione non riuscita: {messaggio}', { messaggio: s.messaggio })
+    case 'ok': return quando ? t('Tutto sincronizzato ({quando})', { quando }) : t('Tutto sincronizzato')
+    default: return t('Sincronizzazione spenta')
   }
 }
 

@@ -14,7 +14,7 @@ import { colpi, corso, etichettaPosizione, isBersaglio, isPosizione, versoMappa,
 import { t } from '../i18n/i18n'
 
 const nuovoStage = (): StageAllenamento => ({
-  nome: 'Nuovo stage', larghezza: 20, profondita: 25, partenza: 'In piedi nel box, mani rilassate lungo i fianchi',
+  nome: t('Nuovo stage'), larghezza: 20, profondita: 25, partenza: t('In piedi nel box, mani rilassate lungo i fianchi'),
   schema: { elementi: [{ t: 'tiratore', x: 0, y: 0 }, { t: 'box', x: 0, y: 0, id: 'P1' }, { t: 'carta', x: -1.5, y: 8, id: 'T1', nota: '×2' }, { t: 'carta', x: 1.5, y: 8, id: 'T2', nota: '×2' }] },
   note: '', creato: nowIso(), aggiornato: nowIso(),
 })
@@ -36,7 +36,7 @@ function ElencoStage() {
       <PageHeader title={t('Stage designer')} sub={t('Progetta gli stage di allenamento, controlla visibilità e tempi')}
         actions={<button className="btn primary" onClick={crea}><Plus size={18} />{' '}{t('Nuovo stage')}</button>} />
       {stage && stage.length === 0 && (
-        <div className="card"><Empty icon={<Crosshair size={28} />} text="Disegna lo stage del tuo poligono: bersagli, metalli, pareti, barili, box. Hitframe controlla cosa si vede da ogni posizione, conta i colpi e stima il tempo con il tuo profilo." action={<button className="btn primary" onClick={crea}><Plus size={18} />{' '}{t('Disegna il primo')}</button>} /></div>
+        <div className="card"><Empty icon={<Crosshair size={28} />} text={t('Disegna lo stage del tuo poligono: bersagli, metalli, pareti, barili, box. Hitframe controlla cosa si vede da ogni posizione, conta i colpi e stima il tempo con il tuo profilo.')} action={<button className="btn primary" onClick={crea}><Plus size={18} />{' '}{t('Disegna il primo')}</button>} /></div>
       )}
       <div className="list">
         {stage?.map((s) => {
@@ -113,9 +113,9 @@ function EditorStage({ id }: { id: number }) {
     if (!pianoScelto) return
     const did = (await db.drillPersonali.add({
       nome: st!.nome.slice(0, 60), categoria: 'Movimento', modalita: 'fuoco',
-      descrizione: `Stage di allenamento disegnato in Hitframe, piano ${pianoScelto.stile}.`,
+      descrizione: t('Stage di allenamento disegnato in Hitframe, piano {stile}.', { stile: pianoScelto.stile }),
       distanza: `${Math.round(Math.min(...bersagli.map((b) => b.y)))}–${Math.round(Math.max(...bersagli.map((b) => b.y)))} m`,
-      bersagli: `${bersagli.length} bersagli`, colpi: n, partenza: st!.partenza,
+      bersagli: t('{n} bersagli', { n: bersagli.length }), colpi: n, partenza: st!.partenza,
       obiettivo: Math.round(pianoScelto.tempo * 100) / 100, creato: nowIso(),
       schema: st!.schema, allestimento: `Campo ${st!.larghezza}×${st!.profondita} m. ${st!.note}`.trim(),
       passi: pianoScelto.passi.map((x) => `${x.titolo}: ${x.dettaglio}`), attenzione: pianoScelto.rischi,
@@ -123,7 +123,7 @@ function EditorStage({ id }: { id: number }) {
     const sessione = (await db.eventi.where('data').aboveOrEqual(oggiKey()).filter((e) => e.tipo === 'fuoco' && !e.completato).sortBy('data'))[0]
     if (sessione?.id) {
       await db.eventi.update(sessione.id, { drill: [...(sessione.drill ?? []), `p-${did}`] })
-      toast(`Drill creato e aggiunto alla sessione del ${fmtMedio(sessione.data)}`)
+      toast(t('Drill creato e aggiunto alla sessione del {v0}', { v0: fmtMedio(sessione.data) }))
     } else toast(t('Drill creato in Allenamento'))
   }
 
@@ -173,7 +173,7 @@ function EditorStage({ id }: { id: number }) {
         <div className="soloprint"><DrillSchema schema={st.schema} titolo={st.nome} /></div>
         <div className="row noprint">
           <button className="btn ghost" style={{ minHeight: 36 }} onClick={() => setRaggi(!raggi)}>{raggi ? <Eye size={16} /> : <EyeOff size={16} />}{' '}{t('Raggi visivi')}</button>
-          <span className="prose" style={{ fontSize: 12 }}>{posSel ? `Da ${etichettaPosizione(st.schema, posSel)}: verde si vede, rosso coperto.` : t('Tocca un box o la partenza (strumento Sposta) per vedere cosa si vede da lì.')}</span>
+          <span className="prose" style={{ fontSize: 12 }}>{posSel ? t('Da {v0}: verde si vede, rosso coperto.', { v0: etichettaPosizione(st.schema, posSel) }) : t('Tocca un box o la partenza (strumento Sposta) per vedere cosa si vede da lì.')}</span>
         </div>
         <div className="fields-2 noprint">
           <div className="field"><label htmlFor="sd-l">{t('Larghezza campo (m)')}</label>
@@ -197,7 +197,7 @@ function EditorStage({ id }: { id: number }) {
                 return (
                   <button key={x} className={`stat${sim.consiglio!.scelta === x ? ' vince' : ''}`} onClick={() => setPiano(piano === x ? null : x)} aria-pressed={piano === x}
                     style={{ textAlign: 'left', cursor: 'pointer', color: 'var(--text)', outline: piano === x ? '2px solid var(--text)' : undefined }}>
-                    <div className="l" style={{ textTransform: 'uppercase', letterSpacing: 1, fontWeight: 700 }}>{x}</div>
+                    <div className="l" style={{ textTransform: 'uppercase', letterSpacing: 1, fontWeight: 700 }}>{x === 'aggressivo' ? t('Aggressivo') : t('Conservativo')}</div>
                     <div className="v">{fmtS(p.tempo)}</div>
                     <div className="l">{t('HF {v1} · {v3} punti attesi', { v1: fmtHf(p.hf), v3: Math.round(p.puntiAttesi) })}</div>
                   </button>
@@ -208,7 +208,7 @@ function EditorStage({ id }: { id: number }) {
             <p className="prose noprint" style={{ fontSize: 12, margin: '6px 0 0' }}>{t('Tocca un piano per vedere il percorso sul disegno e i passi. I punti attesi tengono conto di A/C/D e del rischio di miss per la tua classe e le tue abilità.')}</p>
             {pianoScelto && (
               <>
-                <div style={{ marginTop: 12 }}><Segmented<Stile> label={t('Piano')} value={pianoScelto.stile} onChange={setPiano} options={[{ value: 'aggressivo', label: 'Aggressivo' }, { value: 'conservativo', label: 'Conservativo' }]} /></div>
+                <div style={{ marginTop: 12 }}><Segmented<Stile> label={t('Piano')} value={pianoScelto.stile} onChange={setPiano} options={[{ value: 'aggressivo', label: t('Aggressivo') }, { value: 'conservativo', label: t('Conservativo') }]} /></div>
                 <div className="piano-passi" style={{ marginTop: 10 }}>
                   {pianoScelto.passi.map((x, i) => (
                     <div key={i} className={`passo ${x.tipo}`}>

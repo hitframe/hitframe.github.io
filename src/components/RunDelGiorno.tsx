@@ -4,9 +4,9 @@ import { Clapperboard } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { db } from '../db/db'
 import { sintesiCorsa } from '../video/corse'
-import { t } from '../i18n/i18n'
+import { t, SEP } from '../i18n/i18n'
 
-const f2 = (n: number | null) => (n == null ? '—' : n.toFixed(2).replace('.', ','))
+const f2 = (n: number | null) => (n == null ? '—' : n.toFixed(2).replace('.', SEP))
 
 export default function RunDelGiorno({ data, eventoId }: { data: string; eventoId: number | null }) {
   const corse = useLiveQuery(async () => {
@@ -20,13 +20,13 @@ export default function RunDelGiorno({ data, eventoId }: { data: string; eventoI
   const splits = tutti.map((s) => s.split).filter((x): x is number => x != null)
   return (
     <div className="field">
-      <span className="label"><Clapperboard size={14} style={{ verticalAlign: -2 }} />{' '}{t('Run del giorno dai video · {length}', { length: corse.length })}{splits.length ? ` · split medio ${f2(splits.reduce((a, b) => a + b, 0) / splits.length)}` : ''}</span>
+      <span className="label"><Clapperboard size={14} style={{ verticalAlign: -2 }} />{' '}{t('Run del giorno dai video · {length}', { length: corse.length })}{splits.length ? t(' · split medio {v0}', { v0: f2(splits.reduce((a, b) => a + b, 0) / splits.length) }) : ''}</span>
       <div className="list">
         {corse.map((c, i) => (
           <Link key={c.id} to={`/video/run/${c.id}`} className="item" style={{ minHeight: 44 }}>
             <div style={{ flex: 1, minWidth: 0 }}>
               <div className="title">{c.titolo}</div>
-              <div className="meta">{t('{colpi} colpi · {v2} s · primo {v4}', { colpi: tutti[i].colpi, v2: f2(c.tempoTimer ?? tutti[i].totale), v4: f2(tutti[i].primo) })}{tutti[i].split != null ? ` · split ${f2(tutti[i].split)}` : ''}{tutti[i].ricariche.length ? ` · ricarica ${f2(tutti[i].ricariche[0])}` : ''}</div>
+              <div className="meta">{t('{colpi} colpi · {v2} s · primo {v4}', { colpi: tutti[i].colpi, v2: f2(c.tempoTimer ?? tutti[i].totale), v4: f2(tutti[i].primo) })}{tutti[i].split != null ? t(' · split {v}', { v: f2(tutti[i].split) }) : ''}{tutti[i].ricariche.length ? t(' · ricarica {v}', { v: f2(tutti[i].ricariche[0]) }) : ''}</div>
             </div>
           </Link>
         ))}

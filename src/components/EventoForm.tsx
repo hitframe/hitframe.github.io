@@ -15,8 +15,8 @@ import { numOrNull, Segmented, Sheet, useToast } from './ui'
 import { t as tr } from '../i18n/i18n'
 
 const TITOLI_DEFAULT: Record<TipoEvento, string> = {
-  fuoco: 'Allenamento a fuoco',
-  bianco: 'Allenamento in bianco',
+  fuoco: tr('Allenamento a fuoco'),
+  bianco: tr('Allenamento in bianco'),
   gara: '',
   altro: '',
 }
@@ -46,7 +46,7 @@ function nuovoEvento(data: string, tipo: TipoEvento): Evento {
 
 const garaVuota = (): DettagliGara => ({
   aperturaIscrizione: '',
-  livello: 'Level II',
+  livello: tr('Level II'),
   organizzatore: '',
   iscrizioneUrl: '',
   scadenzaIscrizione: '',
@@ -103,7 +103,7 @@ export default function EventoForm({
     }
     const id = (pulito.id ? await db.eventi.put(pulito) : await db.eventi.add(pulito)) as number
     onSalvato?.(id)
-    toast(evento?.id ? 'Evento aggiornato' : 'Evento aggiunto')
+    toast(evento?.id ? tr('Evento aggiornato') : tr('Evento aggiunto'))
     onClose()
     dopoSalvataggio(id).then((r) => r === 'ok' && toast(tr('Inviato a Google Calendar')))
   }

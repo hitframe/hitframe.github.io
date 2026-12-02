@@ -11,8 +11,8 @@ export const LINGUE: { id: Lingua; nome: string; bandiera: string }[] = [
   { id: 'en', nome: 'English', bandiera: '🇬🇧' },
 ]
 
-/** Finché la traduzione non è completa, l'inglese lo vede solo l'amministratore. */
-export const INGLESE_PRONTO = false
+/** Inglese disponibile a tutti: scelta al primo accesso e in Impostazioni. */
+export const INGLESE_PRONTO = true
 
 const CHIAVE = 'hf-lingua'
 
@@ -22,7 +22,12 @@ function iniziale(): Lingua {
     if (v === 'it' || v === 'en') return v
   } catch { /* niente */ }
   if (!INGLESE_PRONTO) return 'it'
-  return /^it\b/i.test(navigator.language) ? 'it' : 'en'
+  // Chi usava già Hitframe (prima che ci fosse l'inglese) resta in italiano: niente sorprese.
+  let giaUtente = false
+  try { giaUtente = Object.keys(localStorage).some((k) => k.startsWith('hf-') && k !== CHIAVE) } catch { /* niente */ }
+  const l: Lingua = giaUtente || /^it\b/i.test(navigator.language) ? 'it' : 'en'
+  try { localStorage.setItem(CHIAVE, l) } catch { /* niente */ }
+  return l
 }
 
 export const lingua: Lingua = iniziale()
@@ -38,6 +43,20 @@ export function impostaLingua(l: Lingua) {
 const DIZ: Record<Lingua, Record<string, string>> = { it: {}, en: EN }
 
 /** Traduce un testo italiano. I segnaposto {nome} si riempiono con v. */
+/** Separatore decimale della lingua scelta (1,25 in italiano, 1.25 in inglese). */
+export const SEP = lingua === 'en' ? '.' : ','
+/** Codice locale per toLocaleString, date e sintesi vocale. */
+export const LOCALE_TAG = lingua === 'en' ? 'en-GB' : 'it-IT'
+
+/** Posizione in classifica: 28° in italiano, 28th in inglese. */
+export function ord(n: number | string | null | undefined): string {
+  if (n == null || n === '') return ''
+  if (lingua !== 'en') return `${n}°`
+  const k = Number(n), d = k % 100
+  const suf = d >= 11 && d <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' } as Record<number, string>)[k % 10] ?? 'th'
+  return `${n}${suf}`
+}
+
 export function t(s: string, v?: Record<string, string | number | null | undefined>): string {
   let r = DIZ[lingua][s] ?? s
   if (v) r = r.replace(/\{(\w+)\}/g, (m, k: string) => (k in v ? String(v[k] ?? '') : m))

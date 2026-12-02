@@ -5,6 +5,7 @@
 import { getImp, setImp } from '../db/db'
 import { richiesta } from '../lib/rete'
 import { ErroreSolaLettura, solaLettura } from '../licenza/licenza'
+import { lingua } from '../i18n/i18n'
 
 export type Fornitore = 'claude' | 'gemini' | 'openai'
 
@@ -71,8 +72,12 @@ async function leggiErrore(r: Response): Promise<string> {
 }
 
 /** Invia testo (e un'immagine facoltativa) e restituisce il testo della risposta. */
-export async function chiedi(cfg: ConfigAI, req: Richiesta): Promise<string> {
+export async function chiedi(cfg: ConfigAI, req0: Richiesta): Promise<string> {
   if (solaLettura()) throw new ErroreAI(new ErroreSolaLettura().message)
+  // App in inglese: le istruzioni restano in italiano, ma il testo per l'utente esce in inglese.
+  const req: Richiesta = lingua === 'en'
+    ? { ...req0, sistema: `${req0.sistema ?? ''}\n\nIMPORTANT: the user reads the app in English. Write every text meant for the user (answers, tips, questions, plan descriptions) in clear international English, using standard IPSC terminology. Keep JSON keys and any fixed values required by the format exactly as specified.`.trim() }
+    : req0
   const modello = cfg.modello.trim() || MODELLI_DEFAULT[cfg.fornitore]
   const maxToken = req.maxToken ?? 4000
   let r: Response

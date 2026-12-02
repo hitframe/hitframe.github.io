@@ -35,7 +35,7 @@ export default function Io() {
   const profilo = useLiveQuery(() => db.profilo.get('me'))
   const abilita = useAbilita()
   const prop = abilita && profilo ? proposteDaVideo(abilita, profilo) : null
-  const nome = profilo?.nome || 'Tiratore'
+  const nome = profilo?.nome || t('Tiratore')
   const iniziali = nome.split(/\s+/).filter(Boolean).map((x) => x[0]).slice(0, 3).join('').toUpperCase()
   return (
     <div className="page">
@@ -48,21 +48,21 @@ export default function Io() {
       </div>
 
       <Gruppo titolo={t('Tiratore')} evidenza righe={[
-        { to: '/io/atleta', titolo: 'Atleta', sotto: 'Divisione, classe, categoria, mano forte, arma' },
-        { to: '/io/tempi', titolo: 'Tempi tecnici', sotto: 'Estrazione, split, transizioni, ricariche, movimento', segnale: prop?.voci.length ? 'Aggiorna' : undefined },
-        { to: '/io/abilita', titolo: 'Abilità', sotto: 'Questionario e misure dai video' },
-        { to: '/io/gara', titolo: 'Tempi di gara', sotto: 'Short, Medium, Long' },
+        { to: '/io/atleta', titolo: t('Atleta'), sotto: t('Divisione, classe, categoria, mano forte, arma') },
+        { to: '/io/tempi', titolo: t('Tempi tecnici'), sotto: t('Estrazione, split, transizioni, ricariche, movimento'), segnale: prop?.voci.length ? t('Aggiorna') : undefined },
+        { to: '/io/abilita', titolo: t('Abilità'), sotto: t('Questionario e misure dai video') },
+        { to: '/io/gara', titolo: t('Tempi di gara'), sotto: t('Short, Medium, Long') },
       ]} />
 
       <Gruppo titolo={t('Obiettivi e materiale')} righe={[
-        { to: '/io/obiettivi', titolo: 'Obiettivi' },
-        { to: '/attrezzatura', titolo: 'Armi', sotto: 'Colpi, manutenzioni, parti' },
-        { to: '/munizioni', titolo: 'Munizioni e ricariche', sotto: 'Ricette, cronografo, scorte' },
+        { to: '/io/obiettivi', titolo: t('Obiettivi') },
+        { to: '/attrezzatura', titolo: t('Armi'), sotto: t('Colpi, manutenzioni, parti') },
+        { to: '/munizioni', titolo: t('Munizioni e ricariche'), sotto: t('Ricette, cronografo, scorte') },
       ]} />
 
       <Gruppo titolo={t('App')} righe={[
-        { to: '/impostazioni', titolo: 'Impostazioni', sotto: 'Account e sincronizzazione, intelligenza artificiale, licenza, backup' },
-        { to: '/feedback', titolo: 'Invia un feedback', sotto: 'Un problema o un’idea: scrivi a chi sviluppa Hitframe' },
+        { to: '/impostazioni', titolo: t('Impostazioni'), sotto: t('Account e sincronizzazione, intelligenza artificiale, licenza, backup') },
+        { to: '/feedback', titolo: t('Invia un feedback'), sotto: t('Un problema o un’idea: scrivi a chi sviluppa Hitframe') },
       ]} />
     </div>
   )

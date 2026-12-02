@@ -7,6 +7,7 @@
  * lo studio dello stage, il disegno e gli schemi usano il numero della LOCANDINA.
  */
 import type { AnalisiGara } from '../db/types'
+import { t } from '../i18n/i18n'
 
 type ConOrdine = Pick<AnalisiGara, 'ordineGara'> | null | undefined
 
@@ -39,7 +40,7 @@ export function daAbbinamento(mappaRisultati: Record<number, number>): Record<nu
 /** Etichetta breve: "Stage 5" oppure "Stage 5 · n.2 sulla locandina". */
 export function etichettaStage(a: ConOrdine, nGara: number): string {
   const l = sullaLocandina(a, nGara)
-  return l === nGara ? `Stage ${nGara}` : `Stage ${nGara} · n.${l} sulla locandina`
+  return l === nGara ? t('Stage {nGara}', { nGara }) : t('Stage {nGara} · n.{l} sulla locandina', { nGara, l })
 }
 
 /** L'ordine noto per questa gara: quello salvato nell'analisi o, in mancanza, quello ricavato dai risultati. */

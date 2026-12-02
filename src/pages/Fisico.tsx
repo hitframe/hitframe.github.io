@@ -11,7 +11,7 @@ import {
   type Allenamento, type Attrezzo, type Momento, type Obiettivo,
 } from '../fisico/dati'
 import { oggiKey } from '../lib/date'
-import { t as tr } from '../i18n/i18n'
+import { t as tr, LOCALE_TAG } from '../i18n/i18n'
 
 const K_ATTREZZI = 'hf-fisico-attrezzi'
 const nomeDi = (id: string) => (id === 'estrazione' ? ESTRAZIONE.nome : esercizio(id)?.nome ?? id)
@@ -58,14 +58,14 @@ function Elenco() {
 
   return (
     <div className="page">
-      <PageHeader title={tr('Fisico')} sub={fatti.length ? `Questa settimana: ${fatti.length} ${fatti.length === 1 ? 'allenamento' : 'allenamenti'}, ${minuti} minuti` : tr('Allenamento fisico per il tiro dinamico, a casa o al poligono')}
+      <PageHeader title={tr('Fisico')} sub={fatti.length ? tr('Questa settimana: {length} {v1}, {minuti} minuti', { length: fatti.length, v1: fatti.length === 1 ? tr('allenamento') : tr('allenamenti'), minuti }) : tr('Allenamento fisico per il tiro dinamico, a casa o al poligono')}
         actions={<Link to="/fisico/esercizi" className="btn ghost"><Dumbbell size={18} />{' '}{tr('Esercizi')}</Link>} />
 
       <SpazioPartner posto="fisico" zona="alto" />
 
       {vicinaGara && gara && (
         <div className="card avviso">
-          <div><b>{giorniGara === 0 ? tr('Oggi c’è') : giorniGara === 1 ? tr('Domani c’è') : `Tra ${giorniGara} giorni c’è`} {gara.titolo}.</b>{' '}{tr('Solo allenamenti leggeri: gambe fresche e spalle sciolte. Te li metto in cima.')}</div>
+          <div><b>{giorniGara === 0 ? tr('Oggi c’è') : giorniGara === 1 ? tr('Domani c’è') : tr('Tra {giorniGara} giorni c’è', { giorniGara })} {gara.titolo}.</b>{' '}{tr('Solo allenamenti leggeri: gambe fresche e spalle sciolte. Te li metto in cima.')}</div>
         </div>
       )}
 
@@ -85,7 +85,7 @@ function Elenco() {
           <div className="chips">
             {[null, 10, 20, 30].map((m) => (
               <button key={String(m)} type="button" className={`chip${tempo === m ? ' on' : ''}`} aria-pressed={tempo === m} onClick={() => setTempo(m)}>
-                {m == null ? tr('Tutti') : m === 30 ? '30\'+' : `fino a ${m}'`}
+                {m == null ? tr('Tutti') : m === 30 ? '30\'+' : tr('fino a {m}\'', { m })}
               </button>
             ))}
           </div>
@@ -143,12 +143,12 @@ function Dettaglio() {
   return (
     <div className="page">
       <Link to="/fisico" className="btn ghost" style={{ alignSelf: 'flex-start', marginLeft: -8 }}><ArrowLeft size={18} />{' '}{tr('Fisico')}</Link>
-      <PageHeader title={a.nome} sub={`${FORMATI[a.formato]} · ${durataMin(a)} minuti · ${OBIETTIVI[a.obiettivo].nome.toLowerCase()}`} />
+      <PageHeader title={a.nome} sub={tr('{formato} · {min} minuti · {obiettivo}', { formato: FORMATI[a.formato], min: durataMin(a), obiettivo: OBIETTIVI[a.obiettivo].nome.toLowerCase() })} />
       <p className="prose" style={{ margin: 0 }}>{a.descrizione}</p>
       <Link to={`/fisico/via/${a.id}`} className="btn primary btn-grande"><Play size={20} />{' '}{tr('Inizia')}</Link>
       {a.blocchi.map((b, bi) => (
         <section key={bi} className="card">
-          <div className="card-title"><span>{a.blocchi.length > 1 ? `Blocco ${bi + 1}` : tr('Esercizi')}</span>{b.giri > 1 ? <span className="meta" style={{ fontFamily: 'Inter', textTransform: 'none', fontWeight: 500 }}>{tr('{giri} giri', { giri: b.giri })}</span> : null}</div>
+          <div className="card-title"><span>{a.blocchi.length > 1 ? tr('Blocco {v0}', { v0: bi + 1 }) : tr('Esercizi')}</span>{b.giri > 1 ? <span className="meta" style={{ fontFamily: 'Inter', textTransform: 'none', fontWeight: 500 }}>{tr('{giri} giri', { giri: b.giri })}</span> : null}</div>
           <div className="list">
             {passi.filter((p) => p.bi === bi).map((p, k) => (
               <button key={k} type="button" className="item fisico-passo" onClick={() => setVedi(vedi === `${bi}-${k}` ? null : `${bi}-${k}`)} aria-expanded={vedi === `${bi}-${k}`}>
@@ -176,7 +176,7 @@ function Libreria() {
   return (
     <div className="page">
       <Link to="/fisico" className="btn ghost" style={{ alignSelf: 'flex-start', marginLeft: -8 }}><ArrowLeft size={18} />{' '}{tr('Fisico')}</Link>
-      <PageHeader title={tr('Esercizi')} sub={`${ESERCIZI.length} esercizi scelti per il tiro dinamico`} />
+      <PageHeader title={tr('Esercizi')} sub={tr('{length} esercizi scelti per il tiro dinamico', { length: ESERCIZI.length })} />
       {(Object.keys(OBIETTIVI) as Obiettivo[]).map((o) => (
         <section key={o} className="card">
           <div className="card-title"><span>{OBIETTIVI[o].nome}</span></div>
@@ -237,7 +237,7 @@ function parla(testo: string) {
     if (!s) return
     s.cancel()
     const u = new SpeechSynthesisUtterance(testo)
-    u.lang = 'it-IT'
+    u.lang = LOCALE_TAG
     u.rate = 1.05
     s.speak(u)
   } catch { /* nessuna voce */ }
@@ -272,8 +272,8 @@ function Lettore() {
     const es = esercizio(m.es)
     if (audioRef.current) {
       suoni.current.beep(m.tipo === 'lavoro' ? 1400 : 700, m.tipo === 'lavoro' ? 0.35 : 0.2)
-      if (m.tipo === 'lavoro') parla(m.es === 'estrazione' ? 'Estrazione. Attendi il beep.' : `${nomeDi(m.es)}, ${m.durata} secondi${es?.perLato ? ', metà per lato' : ''}`)
-      else if (m.tipo === 'recupero') parla(`Recupero. Poi ${nomeDi(m.es)}`)
+      if (m.tipo === 'lavoro') parla(m.es === 'estrazione' ? tr('Estrazione. Attendi il beep.') : tr('{nome}, {n} secondi', { nome: nomeDi(m.es), n: m.durata }) + (es?.perLato ? tr(', metà per lato') : ''))
+      else if (m.tipo === 'recupero') parla(tr('Recupero. Poi {v0}', { v0: nomeDi(m.es) }))
       else parla(`Preparati: ${nomeDi(m.es)}`)
     }
     try { navigator.vibrate?.(m.tipo === 'lavoro' ? 300 : 120) } catch { /* ignore */ }
@@ -296,7 +296,7 @@ function Lettore() {
         const n = r - dt
         const mm = seq[i]
         if (mm && audioRef.current && Math.ceil(n) !== Math.ceil(r) && Math.ceil(n) <= 3 && Math.ceil(n) >= 1) suoni.current.beep(880, 0.1, 0.35)
-        if (mm && esercizio(mm.es)?.perLato && mm.tipo === 'lavoro' && r > mm.durata / 2 && n <= mm.durata / 2 && audioRef.current) parla('Cambia lato')
+        if (mm && esercizio(mm.es)?.perLato && mm.tipo === 'lavoro' && r > mm.durata / 2 && n <= mm.durata / 2 && audioRef.current) parla(tr('Cambia lato'))
         if (n <= 0) {
           if (i + 1 >= seq.length) { fine(); return 0 }
           setI(i + 1)
@@ -318,7 +318,7 @@ function Lettore() {
   }
   function fine() {
     setStato('fine')
-    if (audioRef.current) { suoni.current.beep(1400, 0.6); parla('Fatto. Ottimo lavoro.') }
+    if (audioRef.current) { suoni.current.beep(1400, 0.6); parla(tr('Fatto. Ottimo lavoro.')) }
     void lock.current?.release().catch(() => {})
   }
   const vai = (k: number) => { if (k < 0 || k >= seq.length) return; setI(k); setResto(seq[k].durata) }
@@ -348,7 +348,7 @@ function Lettore() {
         <button className="btn icon lettore-tondo" aria-label={tr('Chiudi l\'allenamento')} onClick={() => nav(`/fisico/${a.id}`)}><X size={20} /></button>
         <div style={{ textAlign: 'center', minWidth: 0 }}>
           <div style={{ fontWeight: 600, fontSize: 14 }}>{a.nome}</div>
-          <div className="meta">{FORMATI[a.formato]}{m.blocchi > 1 ? ` · blocco ${m.blocco} di ${m.blocchi}` : ''}{' '}{tr('· {v1} alla fine', { v1: mmss(totale - passato) })}</div>
+          <div className="meta">{FORMATI[a.formato]}{m.blocchi > 1 ? tr(' · blocco {blocco} di {blocchi}', { blocco: m.blocco, blocchi: m.blocchi }) : ''}{' '}{tr('· {v1} alla fine', { v1: mmss(totale - passato) })}</div>
         </div>
         <button className="btn icon lettore-tondo" aria-label={audio ? tr('Disattiva voce e beep') : tr('Attiva voce e beep')} aria-pressed={audio} onClick={() => setAudio(!audio)}>{audio ? <Volume2 size={20} /> : <VolumeX size={20} />}</button>
       </div>
@@ -361,7 +361,7 @@ function Lettore() {
           <div className="field" style={{ width: '100%' }}>
             <span className="label">{tr('Com’è andata?')}</span>
             <div className="chips">
-              {['Facile', 'Giusto', 'Impegnativo', 'Duro', 'Durissimo'].map((x, k) => (
+              {[tr('Facile'), tr('Giusto'), tr('Impegnativo'), tr('Duro'), tr('Durissimo')].map((x, k) => (
                 <button key={x} type="button" className={`chip${fatica === k + 1 ? ' on' : ''}`} aria-pressed={fatica === k + 1} onClick={() => setFatica(k + 1)}>{x}</button>
               ))}
             </div>

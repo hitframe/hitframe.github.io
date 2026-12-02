@@ -23,6 +23,7 @@ import Gare from './pages/Gare'
 import Munizioni from './pages/Munizioni'
 import RicettaDettaglio from './pages/RicettaDettaglio'
 import Attrezzatura, { ArmaDettaglio } from './pages/Attrezzatura'
+import { t } from './i18n/i18n'
 
 // Il modulo Analisi gara (con pdf.js) si carica solo quando lo apri
 const AnalisiGare = lazy(() => import('./pages/AnalisiGare'))
@@ -69,7 +70,7 @@ export default function App({ esito }: { esito: EsitoRitorno | null }) {
       })
       .catch((e) => {
         setAccount(null)
-        setFase({ tipo: 'benvenuto', messaggio: e instanceof Error ? e.message : 'Collegamento non riuscito, riprova.' })
+        setFase({ tipo: 'benvenuto', messaggio: e instanceof Error ? e.message : t('Collegamento non riuscito, riprova.') })
       })
   }, [fase.tipo])
 

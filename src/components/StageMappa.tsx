@@ -109,7 +109,7 @@ export default function StageMappa({ img, mappa, onChange, modifica, sovra }: {
       {modifica && (
         <div className="form" style={{ gap: 8 }}>
           <Segmented<Strumento> label={tr('Strumento')} value={strumento} onChange={(v) => { setStrumento(v); if (v !== 'visibilita') setSel(null) }}
-            options={[{ value: 'seleziona', label: 'Sposta' }, { value: 'posizione', label: '+ Posizione' }, { value: 'bersaglio', label: '+ Bersaglio' }, { value: 'visibilita', label: 'Visibilità' }]} />
+            options={[{ value: 'seleziona', label: tr('Sposta') }, { value: 'posizione', label: tr('+ Posizione') }, { value: 'bersaglio', label: tr('+ Bersaglio') }, { value: 'visibilita', label: tr('Visibilità') }]} />
           {strumento === 'bersaglio' && (
             <div className="chips">
               {(Object.keys(TIPI_BERSAGLIO) as TipoBersaglio[]).map((t) => (
@@ -123,7 +123,7 @@ export default function StageMappa({ img, mappa, onChange, modifica, sovra }: {
             {strumento === 'seleziona' && tr('Trascina partenza (S), posizioni e bersagli. Tocca un elemento per modificarlo.')}
             {strumento === 'posizione' && tr('Tocca il punto a terra da cui si spara (box, finestra, porta).')}
             {strumento === 'bersaglio' && tr('Scegli il tipo e tocca il centro del bersaglio sul disegno.')}
-            {strumento === 'visibilita' && (selPos ? `Tocca i bersagli visibili da ${selPos.id}.` : tr('Tocca prima una posizione.'))}
+            {strumento === 'visibilita' && (selPos ? tr('Tocca i bersagli visibili da {id}.', { id: selPos.id }) : tr('Tocca prima una posizione.'))}
           </div>
         </div>
       )}
@@ -208,7 +208,7 @@ export default function StageMappa({ img, mappa, onChange, modifica, sovra }: {
           <div className="row">
             <b>{selBers.id}</b>
             <div className="spacer" />
-            <button className="btn icon ghost" aria-label={`Elimina ${selBers.id}`} onClick={() => {
+            <button className="btn icon ghost" aria-label={tr('Elimina {id}', { id: selBers.id })} onClick={() => {
               aggiorna({
                 bersagli: mappa.bersagli.filter((x) => x.id !== selBers.id).map((x) => ({ ...x, attiva: x.attiva.filter((a) => a !== selBers.id) })),
                 posizioni: mappa.posizioni.map((p) => ({ ...p, vede: p.vede.filter((v) => v !== selBers.id) })),
@@ -255,7 +255,7 @@ export default function StageMappa({ img, mappa, onChange, modifica, sovra }: {
             <b>{selPos.id}</b>
             <input className="input" style={{ flex: 1 }} value={selPos.nota} placeholder={tr('Es. finestra sinistra')} aria-label={tr('Nota posizione')}
               onChange={(e) => aggiorna({ posizioni: mappa.posizioni.map((p) => (p.id === selPos.id ? { ...p, nota: e.target.value } : p)) })} />
-            <button className="btn icon ghost" aria-label={`Elimina ${selPos.id}`} onClick={() => { aggiorna({ posizioni: mappa.posizioni.filter((p) => p.id !== selPos.id) }); setSel(null) }}><Trash2 size={18} /></button>
+            <button className="btn icon ghost" aria-label={tr('Elimina {id}', { id: selPos.id })} onClick={() => { aggiorna({ posizioni: mappa.posizioni.filter((p) => p.id !== selPos.id) }); setSel(null) }}><Trash2 size={18} /></button>
           </div>
           <div className="field">
             <span className="label">{tr('Bersagli visibili da {id}', { id: selPos.id })}</span>

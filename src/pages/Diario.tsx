@@ -69,12 +69,12 @@ export default function Diario() {
         <div className="card">
           <Empty
             icon={<BookOpen size={36} color="var(--faint)" />}
-            text="Il diario è vuoto. Scrivi dopo ogni sessione: cosa ha funzionato, cosa no, come ti sentivi."
+            text={tr('Il diario è vuoto. Scrivi dopo ogni sessione: cosa ha funzionato, cosa no, come ti sentivi.')}
             action={<button className="btn primary" onClick={() => setForm({})}><PenLine size={18} />{' '}{tr('Prima voce')}</button>}
           />
         </div>
       ) : filtrate.length === 0 ? (
-        <div className="card"><Empty text="Nessuna voce trovata." /></div>
+        <div className="card"><Empty text={tr('Nessuna voce trovata.')} /></div>
       ) : (
         perMese.map((g) => (
           <section key={g.mese} className="form" style={{ gap: 8 }}>

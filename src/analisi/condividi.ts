@@ -5,6 +5,7 @@
 import { db, nowIso } from '../db/db'
 import type { AnalisiGara } from '../db/types'
 import { importaPdf } from './importa'
+import { t } from '../i18n/i18n'
 
 export interface PacchettoGara {
   tipo: 'hitframe-strategia'
@@ -41,8 +42,8 @@ export interface EsitoImport { id: number; stage: number; unita: boolean }
 /** Importa un pacchetto. Se la locandina c'è già, aggiunge i segni agli stage che non hai ancora studiato. */
 export async function importaPacchetto(file: File, sostituisci = false): Promise<EsitoImport> {
   let p: PacchettoGara
-  try { p = JSON.parse(await file.text()) } catch { throw new Error('Il file non è una strategia di Hitframe.') }
-  if (p?.tipo !== 'hitframe-strategia' || !p.schemi) throw new Error('Il file non è una strategia di Hitframe.')
+  try { p = JSON.parse(await file.text()) } catch { throw new Error(t('Il file non è una strategia di Hitframe.')) }
+  if (p?.tipo !== 'hitframe-strategia' || !p.schemi) throw new Error(t('Il file non è una strategia di Hitframe.'))
   const nStage = Object.keys(p.schemi).length
 
   const esistente = (await db.analisi.toArray()).find((a) => a.nomeFile === p.nomeFile)
@@ -59,7 +60,7 @@ export async function importaPacchetto(file: File, sostituisci = false): Promise
     id = await importaPdf(new File([daBase64(p.pdf)], p.nomeFile, { type: 'application/pdf' }))
   } else if (p.lettura) {
     id = (await db.analisi.add({ creato: nowIso(), nomeFile: p.nomeFile, pdf: null, lettura: p.lettura, sezione: p.sezione, eventoId: null })) as number
-  } else throw new Error('Nel file manca la locandina.')
+  } else throw new Error(t('Nel file manca la locandina.'))
   await db.analisi.update(id, { schemi: p.schemi, sezione: p.sezione, ...(p.ordineGara ? { ordineGara: p.ordineGara } : {}) })
   return { id, stage: nStage, unita: false }
 }

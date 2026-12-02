@@ -34,7 +34,7 @@ export function ArmaForm({ arma, profilo, primaArma, onClose, onCreata }: { arma
         onCreata?.(id)
       }
     })
-    toast(arma ? 'Arma aggiornata' : 'Arma aggiunta')
+    toast(arma ? t('Arma aggiornata') : t('Arma aggiunta'))
     onClose()
   }
 
@@ -143,7 +143,7 @@ export function VoceForm({ arma, voce, tipo, colpiAttuali, onClose }: {
   }
 
   return (
-    <Sheet title={voce ? `Modifica ${voce.nome.toLowerCase()}` : tipo === 'manutenzione' ? t('Nuova manutenzione') : t('Nuova parte')} onClose={onClose}>
+    <Sheet title={voce ? t('Modifica {v0}', { v0: voce.nome.toLowerCase() }) : tipo === 'manutenzione' ? t('Nuova manutenzione') : t('Nuova parte')} onClose={onClose}>
       <form className="form" onSubmit={salva}>
         <div className="field">
           <label htmlFor="vo-nome">{t('Nome')}</label>
@@ -189,14 +189,14 @@ export function InterventoForm({ arma, colpiAttuali, soloColpi, onClose }: { arm
     const n = Math.round(numOrNull(q) ?? 0)
     await db.interventi.add({
       armaId: arma.id!, data, tipo,
-      titolo: tipo === 'colpi' ? `${n} colpi fuori calendario` : titolo.trim(),
+      titolo: tipo === 'colpi' ? t('{n} colpi fuori calendario', { n }) : titolo.trim(),
       descrizione: descr.trim(),
       colpiArma: colpiAttuali + (tipo === 'colpi' ? n : 0),
       colpiAggiunti: tipo === 'colpi' ? n : undefined,
       costo: numOrNull(costo),
       creato: nowIso(),
     })
-    toast(tipo === 'colpi' ? 'Colpi aggiunti' : 'Intervento registrato')
+    toast(tipo === 'colpi' ? t('Colpi aggiunti') : t('Intervento registrato'))
     onClose()
   }
 

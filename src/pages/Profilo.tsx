@@ -11,31 +11,31 @@ import {
   CATEGORIE, CLASSI, DIVISIONI, FUNZIONAMENTI, RIFERIMENTI_DEFAULT, TEMPI_DEFAULT,
   type DettagliArma, type Funzionamento, type Profilo as P, type RiferimentiGara, type TempiPersonali,
 } from '../db/types'
-import { t as tr } from '../i18n/i18n'
+import { t as tr, SEP } from '../i18n/i18n'
 
 const TEMPI: { k: keyof TempiPersonali; nome: string; desc: string; unita: string }[] = [
-  { k: 'estrazione', nome: 'Estrazione', desc: 'Dal beep al primo colpo, bersaglio a 7 m, mani in posizione di resa', unita: 's' },
-  { k: 'split', nome: 'Split', desc: 'Tra due colpi sullo stesso bersaglio a 7–10 m', unita: 's' },
-  { k: 'transizioneVicina', nome: 'Transizione vicina', desc: 'Tra bersagli a circa 1 m di distanza', unita: 's' },
-  { k: 'transizioneLontana', nome: 'Transizione lontana', desc: 'Tra bersagli distanti o con grande angolo', unita: 's' },
-  { k: 'ricarica', nome: 'Ricarica', desc: 'Dall’ultimo colpo al primo colpo dopo il cambio caricatore', unita: 's' },
-  { k: 'entrataPosizione', nome: 'Entrata in posizione', desc: 'Dall’arrivo in posizione al primo colpo', unita: 's' },
-  { k: 'uscitaPosizione', nome: 'Uscita dalla posizione', desc: 'Dall’ultimo colpo al primo passo', unita: 's' },
-  { k: 'colpoPiastra', nome: 'Colpo su piastra', desc: 'Colpo singolo su metallo a media distanza', unita: 's' },
-  { k: 'velocitaMovimento', nome: 'Velocità di movimento', desc: 'Media tra posizioni, comprese partenza e frenata', unita: 'm/s' },
+  { k: 'estrazione', nome: tr('Estrazione'), desc: tr('Dal beep al primo colpo, bersaglio a 7 m, mani in posizione di resa'), unita: 's' },
+  { k: 'split', nome: 'Split', desc: tr('Tra due colpi sullo stesso bersaglio a 7–10 m'), unita: 's' },
+  { k: 'transizioneVicina', nome: tr('Transizione vicina'), desc: tr('Tra bersagli a circa 1 m di distanza'), unita: 's' },
+  { k: 'transizioneLontana', nome: tr('Transizione lontana'), desc: tr('Tra bersagli distanti o con grande angolo'), unita: 's' },
+  { k: 'ricarica', nome: tr('Ricarica'), desc: tr('Dall’ultimo colpo al primo colpo dopo il cambio caricatore'), unita: 's' },
+  { k: 'entrataPosizione', nome: tr('Entrata in posizione'), desc: tr('Dall’arrivo in posizione al primo colpo'), unita: 's' },
+  { k: 'uscitaPosizione', nome: tr('Uscita dalla posizione'), desc: tr('Dall’ultimo colpo al primo passo'), unita: 's' },
+  { k: 'colpoPiastra', nome: tr('Colpo su piastra'), desc: tr('Colpo singolo su metallo a media distanza'), unita: 's' },
+  { k: 'velocitaMovimento', nome: tr('Velocità di movimento'), desc: tr('Media tra posizioni, comprese partenza e frenata'), unita: 'm/s' },
 ]
 
 const TIPI = ['Short', 'Medium', 'Long'] as const
-const TITOLI: Record<string, string> = { atleta: 'Atleta', tempi: 'Tempi tecnici', abilita: 'Abilità', gara: 'Tempi di gara', obiettivi: 'Obiettivi' }
+const TITOLI: Record<string, string> = { atleta: tr('Atleta'), tempi: tr('Tempi tecnici'), abilita: tr('Abilità'), gara: tr('Tempi di gara'), obiettivi: tr('Obiettivi') }
 const SOTTO: Record<string, string> = {
-  atleta: 'Chi sei e con cosa tiri',
-  tempi: 'I tuoi tempi medi: la base di drill, piani e stime',
-  abilita: 'Questionario e misure dai video',
-  gara: 'Tempi tipici su stage puliti, per Short, Medium e Long',
-  obiettivi: 'Cosa vuoi ottenere in questa stagione',
+  atleta: tr('Chi sei e con cosa tiri'),
+  tempi: tr('I tuoi tempi medi: la base di drill, piani e stime'),
+  abilita: tr('Questionario e misure dai video'),
+  gara: tr('Tempi tipici su stage puliti, per Short, Medium e Long'),
+  obiettivi: tr('Cosa vuoi ottenere in questa stagione'),
 }
-const f2 = (n: number) => n.toFixed(2).replace('.', ',')
-const txt = (n: number | null | undefined) => (n === null || n === undefined ? '' : String(n).replace('.', ','))
+const f2 = (n: number) => n.toFixed(2).replace('.', SEP)
+const txt = (n: number | null | undefined) => (n === null || n === undefined ? '' : String(n).replace('.', SEP))
 
 function testiDa(p: P): Record<string, string> {
   const t: Record<string, string> = {}
@@ -110,7 +110,7 @@ export default function Profilo() {
     if (!p) return
     for (const k of TIPI) {
       if (p.riferimenti[k].max < p.riferimenti[k].min) {
-        toast(`${k}: il massimo è più basso del minimo`)
+        toast(tr('{k}: il massimo è più basso del minimo', { k }))
         return
       }
     }
@@ -162,7 +162,7 @@ export default function Profilo() {
           <div className="field">
             <label htmlFor="p-cat">{tr('Categoria')}</label>
             <select id="p-cat" className="select" value={p.categoria} onChange={(e) => set('categoria', e.target.value)}>
-              {CATEGORIE.map((c) => <option key={c}>{c}</option>)}
+              {CATEGORIE.map((c) => <option key={c} value={c}>{tr(c)}</option>)}
             </select>
           </div>
           <div className="field">
@@ -173,7 +173,7 @@ export default function Profilo() {
         <div className="field">
           <span className="label">{tr('Mano forte')}</span>
           <Segmented label={tr('Mano forte')} value={p.manoForte} onChange={(v) => set('manoForte', v)}
-            options={[{ value: 'destra', label: 'Destra' }, { value: 'sinistra', label: 'Sinistra' }]} />
+            options={[{ value: 'destra', label: tr('Destra') }, { value: 'sinistra', label: tr('Sinistra') }]} />
         </div>
       </section>
       )}
@@ -188,7 +188,7 @@ export default function Profilo() {
           const attuale = await db.profilo.get('me')
           await db.profilo.put({ ...np, obiettivi: attuale?.obiettivi ?? np.obiettivi, aggiornato: nowIso() })
           setSporco(false)
-          toast(`Aggiornati dai video: ${prop.voci.join(', ')}`)
+          toast(tr('Aggiornati dai video: {v0}', { v0: prop.voci.join(', ') }))
         }
         return (
           <section className="card">
@@ -225,7 +225,7 @@ export default function Profilo() {
         <div className="field">
           <label htmlFor="a-funz">{tr('Funzionamento')}</label>
           <select id="a-funz" className="select" value={a.funzionamento} onChange={(e) => setArma('funzionamento', e.target.value as Funzionamento)}>
-            {(Object.keys(FUNZIONAMENTI) as Funzionamento[]).map((k) => <option key={k} value={k}>{FUNZIONAMENTI[k]}</option>)}
+            {(Object.keys(FUNZIONAMENTI) as Funzionamento[]).map((k) => <option key={k} value={k}>{tr(FUNZIONAMENTI[k])}</option>)}
           </select>
           <span className="hint">
             {a.funzionamento === 'dasa' && tr('Le stime aggiungono il primo colpo in doppia azione dalla condizione di pronto.')}

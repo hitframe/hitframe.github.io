@@ -133,7 +133,7 @@ export default function Home() {
         )}
       </section>
 
-      <div className="stats zone" aria-label={t('Questo mese')} style={{ gridTemplateColumns: "repeat(3, minmax(0, 1fr))" }}>
+      <div className="stats zone" aria-label={t('Questo mese')} style={{ gridTemplateColumns: 'repeat(3, minmax(0, 1fr))' }}>
         <div className="stat"><div className="v" style={{ color: 'var(--fuoco)' }}>{fuoco}</div><div className="l">{t('A fuoco questo mese')}</div></div>
         <div className="stat"><div className="v" style={{ color: 'var(--bianco)' }}>{bianco}</div><div className="l">{t('In bianco questo mese')}</div></div>
         <div className="stat"><div className="v">{colpi}</div><div className="l">{t('Colpi sparati')}</div></div>
@@ -185,7 +185,7 @@ export default function Home() {
           {prossimi.length ? (
             <div className="list">{prossimi.map((e) => <EventoItem key={e.id} e={e} onClick={() => setEventoAperto(e)} />)}</div>
           ) : (
-            <Empty text="Nessun allenamento in programma." action={<Link to="/calendario?nuovo=fuoco" className="btn">{t('Pianifica')}</Link>} />
+            <Empty text={t('Nessun allenamento in programma.')} action={<Link to="/calendario?nuovo=fuoco" className="btn">{t('Pianifica')}</Link>} />
           )}
         </section>
 
@@ -204,7 +204,7 @@ export default function Home() {
               ))}
             </div>
           ) : (
-            <Empty text="Ancora nessuna voce." action={<button className="btn" onClick={() => setDiario({})}>{t('Scrivi')}</button>} />
+            <Empty text={t('Ancora nessuna voce.')} action={<button className="btn" onClick={() => setDiario({})}>{t('Scrivi')}</button>} />
           )}
         </section>
       </div>
@@ -237,17 +237,17 @@ function AvvisiMateriale() {
         if (a.eventoId && sez) colpiA.set(a.eventoId, profiloGara(sez.stages).colpi)
       }
       const f = fabbisogno(eventi, sc.pronte, oggi, (g) => colpiA.get(g.id!) ?? null)
-      if (f && f.mancano > 0) out.push({ testo: `Munizioni: ne mancano circa ${f.mancano} per ${f.gara.titolo}`, to: '/munizioni', tipo: 'munizioni' })
+      if (f && f.mancano > 0) out.push({ testo: t('Munizioni: ne mancano circa {mancano} per {titolo}', { mancano: f.mancano, titolo: f.gara.titolo }), to: '/munizioni', tipo: 'munizioni' })
     }
     const basso = comp.filter((c) => c.sogliaMinima !== null && c.quantita <= c.sogliaMinima)
-    if (basso.length) out.push({ testo: `Da riordinare: ${basso.map((c) => c.nome).join(', ')}`, to: '/munizioni?vista=magazzino', tipo: 'munizioni' })
+    if (basso.length) out.push({ testo: t('Da riordinare: {v0}', { v0: basso.map((c) => c.nome).join(', ') }), to: '/munizioni?vista=magazzino', tipo: 'munizioni' })
     return out
   }, [oggi]) ?? []
   const [aperto, setAperto] = useState(false)
   if (!dati.length) return null
   return (
     <>
-      <button className="btn icon ghost avviso-triangolo" aria-label={`Attenzione: ${dati.length} avvisi sul materiale`} title={t('Materiale')} onClick={() => setAperto(true)}>
+      <button className="btn icon ghost avviso-triangolo" aria-label={t('Attenzione: {length} avvisi sul materiale', { length: dati.length })} title={t('Materiale')} onClick={() => setAperto(true)}>
         <AlertTriangle size={24} />
         {dati.length > 1 && <span className="avviso-numero">{dati.length}</span>}
       </button>

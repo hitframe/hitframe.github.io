@@ -31,7 +31,7 @@ async function scriviFile(token: string, path: string, base64: string, messaggio
   const r = await gh(token, path, { method: 'PUT', body: JSON.stringify({ message: messaggio, content: base64, branch: 'main', ...(sha ? { sha } : {}) }) })
   if (!r.ok) {
     const t = await r.text()
-    throw new Error(r.status === 401 ? 'Chiave GitHub non valida o scaduta.' : r.status === 404 ? `Il repository ${REPO} non esiste o la chiave non lo vede.` : r.status === 403 ? 'La chiave GitHub non ha il permesso di scrivere nel repository.' : `GitHub ${r.status}: ${t.slice(0, 160)}`)
+    throw new Error(r.status === 401 ? tr('Chiave GitHub non valida o scaduta.') : r.status === 404 ? tr('Il repository {REPO} non esiste o la chiave non lo vede.', { REPO }) : r.status === 403 ? tr('La chiave GitHub non ha il permesso di scrivere nel repository.') : tr('GitHub {status}: {v1}', { status: r.status, v1: t.slice(0, 160) }))
   }
 }
 
@@ -50,7 +50,7 @@ async function preparaLogo(f: File, larghezza: number): Promise<string> {
 
 const nuovo = (tipo: Annuncio['tipo']): Bozza => ({
   id: `${tipo}-${Date.now().toString(36)}`, tipo, attivo: true, posti: ['oggi'],
-  etichetta: tipo === 'partner' ? 'Partner di Hitframe' : 'Pubblicità', nome: '', messaggio: '', link: '', sfondoLogo: tipo === 'partner' ? 'tondo' : 'nessuno',
+  etichetta: tipo === 'partner' ? tr('Partner di Hitframe') : tr('Pubblicità'), nome: '', messaggio: '', link: '', sfondoLogo: tipo === 'partner' ? 'tondo' : 'nessuno',
 })
 
 export default function GestioneAnnunci() {
@@ -91,18 +91,18 @@ export default function GestioneAnnunci() {
         const { nuovoLogo, ...resto } = a
         if (nuovoLogo) {
           const nome = `${a.id}-${Date.now().toString(36)}.png`
-          setStato(`Carico il logo di ${a.nome || a.id}…`)
-          await scriviFile(token.trim(), `loghi/${nome}`, nuovoLogo.split(',')[1], `Logo ${a.nome || a.id}`)
+          setStato(tr('Carico il logo di {v0}…', { v0: a.nome || a.id }))
+          await scriviFile(token.trim(), `loghi/${nome}`, nuovoLogo.split(',')[1], tr('Logo {v0}', { v0: a.nome || a.id }))
           resto.logo = `${BASE_REMOTA}loghi/${nome}`
         }
         spazi.push(resto)
       }
       const dati: Annunci = { ...pubblicati, aggiornato: new Date().toISOString(), spazi }
-      setStato('Pubblico gli annunci…')
-      await scriviFile(token.trim(), 'annunci.json', b64(JSON.stringify(dati, null, 2) + '\n'), 'Aggiornamento dall’app')
+      setStato(tr('Pubblico gli annunci…'))
+      await scriviFile(token.trim(), 'annunci.json', b64(JSON.stringify(dati, null, 2) + '\n'), tr('Aggiornamento dall’app'))
       imposta(dati)
       setModificato(false)
-      setStato('Pubblicato. Gli utenti lo vedono entro qualche minuto, alla prossima apertura dell’app.')
+      setStato(tr('Pubblicato. Gli utenti lo vedono entro qualche minuto, alla prossima apertura dell’app.'))
       toast(tr('Annunci pubblicati'))
     } catch (e) {
       setStato((e as Error).message)
@@ -128,7 +128,7 @@ export default function GestioneAnnunci() {
           {aperto === a.id && (
             <>
               <label className="check"><input type="checkbox" checked={a.attivo} onChange={(e) => cambia(a.id, { attivo: e.target.checked })} />{' '}{tr('Visibile')}</label>
-              <Segmented label={tr('Tipo')} value={a.tipo} onChange={(v) => cambia(a.id, { tipo: v })} options={[{ value: 'partner', label: 'Partner' }, { value: 'pubblicita', label: 'Pubblicità' }]} />
+              <Segmented label={tr('Tipo')} value={a.tipo} onChange={(v) => cambia(a.id, { tipo: v })} options={[{ value: 'partner', label: tr('Partner') }, { value: 'pubblicita', label: tr('Pubblicità') }]} />
               <div className="field">
                 <span className="label">{tr('Dove compare')}</span>
                 <div className="chips">
@@ -141,7 +141,7 @@ export default function GestioneAnnunci() {
               {POSTI.filter((p) => a.posti.includes(p.id) && POSIZIONI[p.id].length > 1).map((p) => (
                 <div key={p.id} className="field">
                   <span className="label">{tr('Dove, in {nome}', { nome: p.nome })}</span>
-                  <Segmented label={`Dove, in ${p.nome}`} value={posizioneDi(a, p.id)}
+                  <Segmented label={tr('Dove, in {nome}', { nome: p.nome })} value={posizioneDi(a, p.id)}
                     onChange={(v) => cambia(a.id, { posizioni: { ...a.posizioni, [p.id]: v } })}
                     options={POSIZIONI[p.id].map((x) => ({ value: x.id, label: x.nome }))} />
                 </div>
@@ -160,7 +160,7 @@ export default function GestioneAnnunci() {
                 </label>
                 <span className="meta" style={{ fontSize: 12 }}>{tr('Meglio un PNG trasparente. Un logo bianco si legge bene sullo sfondo scuro dell’app.')}</span>
               </div>
-              <Segmented label={tr('Sfondo del logo')} value={a.sfondoLogo} onChange={(v) => cambia(a.id, { sfondoLogo: v })} options={[{ value: 'nessuno', label: 'Trasparente' }, { value: 'tondo', label: 'Cerchio bianco' }]} />
+              <Segmented label={tr('Sfondo del logo')} value={a.sfondoLogo} onChange={(v) => cambia(a.id, { sfondoLogo: v })} options={[{ value: 'nessuno', label: tr('Trasparente') }, { value: 'tondo', label: tr('Cerchio bianco') }]} />
               <button className="btn ghost danger" style={{ alignSelf: 'flex-start' }} onClick={() => elimina(a.id)}><Trash2 size={18} />{' '}{tr('Togli')}</button>
             </>
           )}

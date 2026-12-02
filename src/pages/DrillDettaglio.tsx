@@ -28,7 +28,7 @@ function Andamento({ valori, obiettivo }: { valori: number[]; obiettivo: number 
   // tempo minore (più veloce) = più in alto
   const y = (v: number) => P + ((v - min) / (max - min || 1)) * (H - 2 * P)
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} width="100%" height={H} role="img" aria-label={`Ultime ${valori.length} prove, da ${fmt2(valori[0])} a ${fmt2(valori[valori.length - 1])} secondi`}>
+    <svg viewBox={`0 0 ${W} ${H}`} width="100%" height={H} role="img" aria-label={t('Ultime {length} prove, da {v1} a {v2} secondi', { length: valori.length, v1: fmt2(valori[0]), v2: fmt2(valori[valori.length - 1]) })}>
       {obiettivo && <line x1={P} x2={W - P} y1={y(obiettivo)} y2={y(obiettivo)} stroke="var(--accent)" strokeDasharray="4 4" strokeWidth={1.5} />}
       <polyline fill="none" stroke="var(--text)" strokeWidth={2} points={valori.map((v, i) => `${x(i)},${y(v)}`).join(' ')} />
       {valori.map((v, i) => <circle key={i} cx={x(i)} cy={y(v)} r={3} fill="var(--text)" />)}
@@ -76,7 +76,7 @@ export default function DrillDettaglio() {
         const fatte = prove.filter((p) => p.eventoId === sessione.id).length
         return (
           <div className="sessione-banner">
-            <span style={{ flex: 1, minWidth: 160 }}>{t('Sessione')}{' '}<b>{sessione.titolo}</b>{i >= 0 ? ` · drill ${i + 1} di ${lista.length}` : ''}{fatte ? ` · ${fatte} ${fatte === 1 ? 'prova registrata' : 'prove registrate'} qui` : ''}
+            <span style={{ flex: 1, minWidth: 160 }}>{t('Sessione')}{' '}<b>{sessione.titolo}</b>{i >= 0 ? t(' · drill {v0} di {length}', { v0: i + 1, length: lista.length }) : ''}{fatte ? ` · ${fatte} ${fatte === 1 ? t('prova registrata') : t('prove registrate')} qui` : ''}
             </span>
             {prec && <Link className="btn ghost" style={{ minHeight: 34 }} to={`/allenamento/${prec}?evento=${sessione.id}`}><ChevronLeft size={16} />{' '}{t('Prec.')}</Link>}
             {succ && <Link className="btn ghost" style={{ minHeight: 34 }} to={`/allenamento/${succ}?evento=${sessione.id}`}>{t('Succ.')}{' '}<ChevronRight size={16} /></Link>}
@@ -86,7 +86,7 @@ export default function DrillDettaglio() {
       <header className="page-header">
         <div>
           <h1>{d.nome}</h1>
-          <div className="sub">{d.categoria} · {d.modalita === 'fuoco' ? t('a fuoco') : t('in bianco')}{d.personale ? t(' · personale') : ''}</div>
+          <div className="sub">{t(d.categoria)} · {d.modalita === 'fuoco' ? t('a fuoco') : t('in bianco')}{d.personale ? t(' · personale') : ''}</div>
         </div>
         <div className="row">
           <button className="btn icon ghost" aria-label={isPreferito(d.id) ? t('Togli dai preferiti') : t('Aggiungi ai preferiti')} aria-pressed={isPreferito(d.id)} onClick={() => commuta(d.id)}>
@@ -162,7 +162,7 @@ export default function DrillDettaglio() {
             ))}
           </div>
         ) : (
-          <Empty text="Nessuna prova su questo drill." />
+          <Empty text={t('Nessuna prova su questo drill.')} />
         )}
       </section>
 

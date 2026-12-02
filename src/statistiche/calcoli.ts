@@ -2,6 +2,7 @@ import type { AnalisiGara } from '../db/types'
 import { leggiDateGara } from '../analisi/date'
 import { analizza, type RisultatoGara } from '../risultati/motore'
 import { punteggioReale } from '../risultati/reale'
+import { t as tx, SEP } from '../i18n/i18n'
 
 export type Corso = 'Short' | 'Medium' | 'Long'
 
@@ -37,8 +38,8 @@ export interface PuntoGara {
 }
 
 const abbrevia = (g: string) => g
-  .replace(/CAMPIONATO/gi, 'Camp.').replace(/NATIONAL/gi, 'Naz.').replace(/ITALIANO|ITALIAN/gi, 'Ita').replace(/FEDERALE/gi, 'Fed.')
-  .replace(/PROVA/gi, 'prova').replace(/TROFEO/gi, 'Trofeo').replace(/\s+-\s+.*$/, '').replace(/\s+/g, ' ').trim().slice(0, 26)
+  .replace(/CAMPIONATO/gi, tx('Camp.')).replace(/NATIONAL/gi, tx('Naz.')).replace(/ITALIANO|ITALIAN/gi, tx('Ita')).replace(/FEDERALE/gi, tx('Fed.'))
+  .replace(/PROVA/gi, 'prova').replace(/TROFEO/gi, tx('Trofeo')).replace(/\s+-\s+.*$/, '').replace(/\s+/g, ' ').trim().slice(0, 26)
 
 /** Tipo di corso dal libretto abbinato, se c'è. */
 export function tipiDaLibretto(r: RisultatoGara, analisi: AnalisiGara[]): Record<number, Corso> | undefined {
@@ -103,31 +104,31 @@ export function puntiForzaDebolezza(p: PuntoGara[]): Giudizio[] {
   const n = p.length
   const veloce = p.filter((x) => x.tempoRel < 1).length
   const tr = m((x) => x.tempoRel)
-  if (veloce >= Math.ceil(n / 2)) out.push({ tipo: 'forte', titolo: 'Velocità', testo: `Più veloce della media dei primi 10 in ${veloce} gare su ${n} (in media ${Math.round((1 - tr) * 100)}% di tempo in meno).` })
-  else if (tr > 1.08) out.push({ tipo: 'debole', titolo: 'Velocità', testo: `In media il ${Math.round((tr - 1) * 100)}% più lento dei primi 10: movimento e transizioni sono il margine da recuperare.` })
+  if (veloce >= Math.ceil(n / 2)) out.push({ tipo: 'forte', titolo: tx('Velocità'), testo: tx('Più veloce della media dei primi 10 in {veloce} gare su {n} (in media {v2}% di tempo in meno).', { veloce, n, v2: Math.round((1 - tr) * 100) }) })
+  else if (tr > 1.08) out.push({ tipo: 'debole', titolo: tx('Velocità'), testo: tx('In media il {v0}% più lento dei primi 10: movimento e transizioni sono il margine da recuperare.', { v0: Math.round((tr - 1) * 100) }) })
   // A e miss solo dalle gare con il Verify: senza, i colpi non si conoscono
   const pv = p.filter((x) => x.verify), nv = pv.length
   const mv = (f: (x: PuntoGara) => number) => pv.reduce((a, x) => a + f(x), 0) / Math.max(1, nv)
   if (nv) {
     const gapA = mv((x) => x.aPctTop10 - x.aPct)
-    if (gapA > 0.03) out.push({ tipo: 'debole', titolo: 'Zone A', testo: `Colpi in A al ${Math.round(mv((x) => x.aPct) * 100)}% contro il ${Math.round(mv((x) => x.aPctTop10) * 100)}% dei primi 10: è il distacco più costante.` })
-    else if (gapA < 0) out.push({ tipo: 'forte', titolo: 'Zone A', testo: `Precisione in A pari o migliore dei primi 10 (${Math.round(mv((x) => x.aPct) * 100)}%).` })
+    if (gapA > 0.03) out.push({ tipo: 'debole', titolo: tx('Zone A'), testo: tx('Colpi in A al {v0}% contro il {v1}% dei primi 10: è il distacco più costante.', { v0: Math.round(mv((x) => x.aPct) * 100), v1: Math.round(mv((x) => x.aPctTop10) * 100) }) })
+    else if (gapA < 0) out.push({ tipo: 'forte', titolo: tx('Zone A'), testo: tx('Precisione in A pari o migliore dei primi 10 ({v0}%).', { v0: Math.round(mv((x) => x.aPct) * 100) }) })
     const mi = mv((x) => x.mancati100), mi10 = mv((x) => x.mancati100Top10)
     const costo = pv.reduce((a, x) => a + x.costoErrori, 0)
-    if (mi > mi10 * 1.2 && mi > 0.8) out.push({ tipo: 'debole', titolo: 'Miss', testo: `${mi.toFixed(1).replace('.', ',')} miss ogni 100 colpi contro ${mi10.toFixed(1).replace('.', ',')} dei primi 10. In ${nv} gare ti sono costati ${costo.toFixed(0)} punti gara.` })
-    else if (mi <= mi10) out.push({ tipo: 'forte', titolo: 'Miss', testo: `Miss sotto la media dei primi 10 (${mi.toFixed(1).replace('.', ',')} ogni 100 colpi).` })
+    if (mi > mi10 * 1.2 && mi > 0.8) out.push({ tipo: 'debole', titolo: tx('Miss'), testo: tx('{v0} miss ogni 100 colpi contro {v1} dei primi 10. In {nv} gare ti sono costati {v3} punti gara.', { v0: mi.toFixed(1).replace('.', SEP), v1: mi10.toFixed(1).replace('.', SEP), nv, v3: costo.toFixed(0) }) })
+    else if (mi <= mi10) out.push({ tipo: 'forte', titolo: tx('Miss'), testo: tx('Miss sotto la media dei primi 10 ({v0} ogni 100 colpi).', { v0: mi.toFixed(1).replace('.', SEP) }) })
   }
   // Tendenze nel tempo
   if (n >= 3) {
     const pr = pendenza(p.map((x) => x.reale))
-    if (pr > 0.5) out.push({ tipo: 'forte', titolo: 'Livello in crescita', testo: `Il punteggio reale sale di circa ${pr.toFixed(1).replace('.', ',')} a gara: dal ${p[0].reale.toFixed(1).replace('.', ',')} al ${p[n - 1].reale.toFixed(1).replace('.', ',')}, al netto di chi c'era in gara.` })
-    else if (pr < -0.5) out.push({ tipo: 'debole', titolo: 'Livello in calo', testo: `Il punteggio reale scende di circa ${(-pr).toFixed(1).replace('.', ',')} a gara, al netto della forza del campo.` })
+    if (pr > 0.5) out.push({ tipo: 'forte', titolo: tx('Livello in crescita'), testo: tx('Il punteggio reale sale di circa {v0} a gara: dal {v1} al {v2}, al netto di chi c\'era in gara.', { v0: pr.toFixed(1).replace('.', SEP), v1: p[0].reale.toFixed(1).replace('.', SEP), v2: p[n - 1].reale.toFixed(1).replace('.', SEP) }) })
+    else if (pr < -0.5) out.push({ tipo: 'debole', titolo: tx('Livello in calo'), testo: tx('Il punteggio reale scende di circa {v0} a gara, al netto della forza del campo.', { v0: (-pr).toFixed(1).replace('.', SEP) }) })
     const pt = pendenza(p.map((x) => x.tempoRel))
     const pa = nv >= 3 ? pendenza(pv.map((x) => x.aPct)) : 0, pm = nv >= 3 ? pendenza(pv.map((x) => x.mancati100)) : 0
-    if (pa > 0.01) out.push({ tipo: 'forte', titolo: 'Precisione in crescita', testo: `Le A salgono di circa ${Math.round(pa * 100)} punti a gara: dal ${Math.round(pv[0].aPct * 100)}% al ${Math.round(pv[nv - 1].aPct * 100)}%.` })
-    if (pm < -0.15) out.push({ tipo: 'forte', titolo: 'Meno miss', testo: `Da ${pv[0].mancati100.toFixed(1).replace('.', ',')} a ${pv[nv - 1].mancati100.toFixed(1).replace('.', ',')} miss ogni 100 colpi.` })
-    if (pt > 0.02 && pa > 0) out.push({ tipo: 'debole', titolo: 'Velocità in calo', testo: `Stai guadagnando precisione ma perdi tempo: dal ${Math.round(p[0].tempoRel * 100)} al ${Math.round(p[n - 1].tempoRel * 100)} rispetto ai primi 10 (100 = loro media). Ora che le A tengono, rialza il ritmo.` })
-    else if (pt > 0.02) out.push({ tipo: 'debole', titolo: 'Velocità in calo', testo: `Tempo relativo ai primi 10 in aumento gara dopo gara.` })
+    if (pa > 0.01) out.push({ tipo: 'forte', titolo: tx('Precisione in crescita'), testo: tx('Le A salgono di circa {v0} punti a gara: dal {v1}% al {v2}%.', { v0: Math.round(pa * 100), v1: Math.round(pv[0].aPct * 100), v2: Math.round(pv[nv - 1].aPct * 100) }) })
+    if (pm < -0.15) out.push({ tipo: 'forte', titolo: tx('Meno miss'), testo: tx('Da {v0} a {v1} miss ogni 100 colpi.', { v0: pv[0].mancati100.toFixed(1).replace('.', SEP), v1: pv[nv - 1].mancati100.toFixed(1).replace('.', SEP) }) })
+    if (pt > 0.02 && pa > 0) out.push({ tipo: 'debole', titolo: tx('Velocità in calo'), testo: tx('Stai guadagnando precisione ma perdi tempo: dal {v0} al {v1} rispetto ai primi 10 (100 = loro media). Ora che le A tengono, rialza il ritmo.', { v0: Math.round(p[0].tempoRel * 100), v1: Math.round(p[n - 1].tempoRel * 100) }) })
+    else if (pt > 0.02) out.push({ tipo: 'debole', titolo: tx('Velocità in calo'), testo: tx('Tempo relativo ai primi 10 in aumento gara dopo gara.') })
   }
   const corsi: Corso[] = ['Short', 'Medium', 'Long']
   const perCorso = corsi.map((c) => {
@@ -139,8 +140,8 @@ export function puntiForzaDebolezza(p: PuntoGara[]): Giudizio[] {
     const ord = [...perCorso].sort((a, b) => b.pct - a.pct)
     const nome = (c: Corso) => (c === 'Short' ? 'corti' : c === 'Medium' ? 'medi' : 'lunghi')
     if (ord[0].pct - ord[ord.length - 1].pct > 3) {
-      out.push({ tipo: 'forte', titolo: `Stage ${nome(ord[0].c)}`, testo: `Il tuo terreno: ${ord[0].pct.toFixed(1).replace('.', ',')} di punteggio reale medio su ${ord[0].k} stage.` })
-      out.push({ tipo: 'debole', titolo: `Stage ${nome(ord[ord.length - 1].c)}`, testo: `${ord[ord.length - 1].pct.toFixed(1).replace('.', ',')} di punteggio reale medio su ${ord[ord.length - 1].k} stage: qui perdi di più.` })
+      out.push({ tipo: 'forte', titolo: tx('Stage {v0}', { v0: nome(ord[0].c) }), testo: tx('Il tuo terreno: {v0} di punteggio reale medio su {k} stage.', { v0: ord[0].pct.toFixed(1).replace('.', SEP), k: ord[0].k }) })
+      out.push({ tipo: 'debole', titolo: tx('Stage {v0}', { v0: nome(ord[ord.length - 1].c) }), testo: tx('{v0} di punteggio reale medio su {k} stage: qui perdi di più.', { v0: ord[ord.length - 1].pct.toFixed(1).replace('.', SEP), k: ord[ord.length - 1].k }) })
     }
   }
   return out

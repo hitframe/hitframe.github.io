@@ -7,11 +7,11 @@ import { db, normalizzaProfilo, nowIso } from '../db/db'
 import type { Prova, TempiPersonali } from '../db/types'
 import { oggiKey } from '../lib/date'
 import { numOrNull, Segmented, Sheet, useToast } from './ui'
-import { t as tr } from '../i18n/i18n'
+import { t as tr, SEP } from '../i18n/i18n'
 
 const NOMI_TEMPI: Partial<Record<keyof TempiPersonali, string>> = {
-  estrazione: 'Estrazione', split: 'Split', transizioneVicina: 'Transizione vicina', transizioneLontana: 'Transizione lontana',
-  ricarica: 'Ricarica', colpoPiastra: 'Colpo su piastra',
+  estrazione: tr('Estrazione'), split: 'Split', transizioneVicina: tr('Transizione vicina'), transizioneLontana: tr('Transizione lontana'),
+  ricarica: tr('Ricarica'), colpoPiastra: tr('Colpo su piastra'),
 }
 
 function Stepper({ label, value, onChange }: { label: string; value: number; onChange: (n: number) => void }) {
@@ -19,9 +19,9 @@ function Stepper({ label, value, onChange }: { label: string; value: number; onC
     <div className="stepper">
       <span className="label">{label}</span>
       <div className="row" style={{ flexWrap: 'nowrap', gap: 6 }}>
-        <button type="button" className="btn icon" onClick={() => onChange(Math.max(0, value - 1))} aria-label={`Meno ${label}`}><Minus size={18} /></button>
+        <button type="button" className="btn icon" onClick={() => onChange(Math.max(0, value - 1))} aria-label={tr('Meno {label}', { label })}><Minus size={18} /></button>
         <span className="stepper-v" aria-live="polite">{value}</span>
-        <button type="button" className="btn icon" onClick={() => onChange(value + 1)} aria-label={`Più ${label}`}><Plus size={18} /></button>
+        <button type="button" className="btn icon" onClick={() => onChange(value + 1)} aria-label={tr('Più {label}', { label })}><Plus size={18} /></button>
       </div>
     </div>
   )
@@ -47,7 +47,7 @@ export default function ProvaForm({
   const [did, setDid] = useState(drillId ?? 'bill')
   const drill = trovaDrill(did, personali)
   const mod = modalita ?? drill?.modalita ?? 'fuoco'
-  const [tempoTxt, setTempoTxt] = useState(tempo ? tempo.toFixed(2).replace('.', ',') : '')
+  const [tempoTxt, setTempoTxt] = useState(tempo ? tempo.toFixed(2).replace('.', SEP) : '')
   const [zone, setZone] = useState({ A: drill?.colpi ?? 0, C: 0, D: 0, M: 0, NS: 0 })
   const [major, setMajor] = useState<boolean | null>(null)
   const [pulite, setPulite] = useState(1)
@@ -82,7 +82,7 @@ export default function ProvaForm({
       riuscita: mod === 'bianco' ? pulite >= ripetizioni : undefined,
       par: par ?? null,
       eventoId,
-      note: mod === 'bianco' ? [`${pulite}/${ripetizioni} pulite entro il par`, note].filter(Boolean).join(' · ') : note,
+      note: mod === 'bianco' ? [tr('{pulite}/{ripetizioni} pulite entro il par', { pulite, ripetizioni }), note].filter(Boolean).join(' · ') : note,
     }
     const id = (await db.prove.add(prova)) as number
     onSalvata?.(id)
@@ -185,7 +185,7 @@ export default function ProvaForm({
             </div>
             <div className="row">
               <span className="meta" style={{ color: 'var(--muted)', fontSize: 13 }}>
-                {tr('{totColpi} colpi a bersaglio', { totColpi })}{drill && totColpi !== drill.colpi ? ` (il drill ne prevede ${drill.colpi})` : ''}{colpi.length ? ` · ${colpi.length} rilevati dal timer` : ''}
+                {tr('{totColpi} colpi a bersaglio', { totColpi })}{drill && totColpi !== drill.colpi ? tr(' (il drill ne prevede {colpi})', { colpi: drill.colpi }) : ''}{colpi.length ? tr(' · {length} rilevati dal timer', { length: colpi.length }) : ''}
               </span>
               <div className="spacer" />
               <span className="hf-big">{tr('HF {v1}', { v1: fmt2(hf) })}</span>

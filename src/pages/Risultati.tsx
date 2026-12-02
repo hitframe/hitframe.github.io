@@ -12,9 +12,9 @@ import { componiLettura, type Schermata } from '../risultati/schermate'
 import type { EsitoOcr } from '../risultati/ocr'
 import { getImp, setImp } from '../db/db'
 import { Plus, Star, X } from 'lucide-react'
-import { t as tr } from '../i18n/i18n'
+import { t as tr, SEP } from '../i18n/i18n'
 
-const TIPI = { overall: 'Classifica generale', stage: 'Classifiche degli stage', verify: 'Verify (Score Verification)' }
+const TIPI = { overall: tr('Classifica generale'), stage: tr('Classifiche degli stage'), verify: tr('Verify (Score Verification)') }
 
 export default function Risultati() {
   const toast = useToast()
@@ -63,18 +63,18 @@ export default function Risultati() {
       const esito = await leggiScreenshot(immagini, setAvanz)
       if (!esito.schermate.some((x) => x.tipo === 'stage')) {
         setErrore(esito.schermate.length
-          ? 'Ho letto la classifica generale ma nessuno stage: aggiungi gli screenshot di ogni stage (menu in alto su “Stage 1”, “Stage 2”…).'
-          : 'Non riconosco questi screenshot. Servono quelli della pagina dei risultati di PractiScore, con la tabella intera (Name, %, Pts, Time, A, C, D, M).')
+          ? tr('Ho letto la classifica generale ma nessuno stage: aggiungi gli screenshot di ogni stage (menu in alto su “Stage 1”, “Stage 2”…).')
+          : tr('Non riconosco questi screenshot. Servono quelli della pagina dei risultati di PractiScore, con la tabella intera (Name, %, Pts, Time, A, C, D, M).'))
         return
       }
       const data = esito.data ?? oggiKey()
       const gare = await db.eventi.where('tipo').equals('gara').toArray()
       const vicina = gare.filter((g) => Math.abs(Date.parse(g.data) - Date.parse(data)) <= 3 * 86400000)
         .sort((a, b) => Math.abs(Date.parse(a.data) - Date.parse(data)) - Math.abs(Date.parse(b.data) - Date.parse(data)))[0]
-      setRevisione({ ...esito, data, gara: vicina?.titolo ?? `Gara del ${fmtMedio(data)}` })
+      setRevisione({ ...esito, data, gara: vicina?.titolo ?? tr('Gara del {v0}', { v0: fmtMedio(data) }) })
     } catch (e) {
       console.error(e)
-      setErrore(navigator.onLine ? 'Non riesco a leggere questi screenshot.' : 'La prima lettura degli screenshot scarica il motore di lettura (circa 6 MB): collegati a internet e riprova. Dopo funziona anche offline.')
+      setErrore(navigator.onLine ? tr('Non riesco a leggere questi screenshot.') : tr('La prima lettura degli screenshot scarica il motore di lettura (circa 6 MB): collegati a internet e riprova. Dopo funziona anche offline.'))
     } finally {
       setStato('')
       setAvanz('')
@@ -83,7 +83,7 @@ export default function Risultati() {
   }
 
   async function importaScreenshot(rev: EsitoOcr & { gara: string }) {
-    const { lettura } = componiLettura(rev.schermate, rev.gara.trim() || 'Gara')
+    const { lettura } = componiLettura(rev.schermate, rev.gara.trim() || tr('Gara'))
     const lf: LetturaFile = { lettura, data: rev.data, scartati: rev.scartati, schermate: true }
     setRevisione(null)
     const io = profilo?.nome ? cercaTiratore(lettura, profilo.nome) : null
@@ -102,8 +102,8 @@ export default function Risultati() {
       const valide = gare.filter((g) => Object.keys(g.lettura.stage).length)
       if (!valide.length) {
         setErrore(gare.length
-          ? 'Manca il PDF delle classifiche degli stage (Stage Results): serve per i calcoli. Aggiungilo insieme agli altri.'
-          : 'Non riconosco questi PDF. Servono i risultati esportati dal sistema di gara: Overall, Stage Results e Score Verification.')
+          ? tr('Manca il PDF delle classifiche degli stage (Stage Results): serve per i calcoli. Aggiungilo insieme agli altri.')
+          : tr('Non riconosco questi PDF. Servono i risultati esportati dal sistema di gara: Overall, Stage Results e Score Verification.'))
         return
       }
       const daScegliere: LetturaFile[] = []
@@ -115,7 +115,7 @@ export default function Risultati() {
       }
       if (daScegliere.length) prossima(daScegliere)
       else if (valide.length === 1) { toast(tr('Risultati importati')); navigate(`/risultati/${ultimo}`) }
-      else toast(`${valide.length} gare importate`)
+      else toast(tr('{length} gare importate', { length: valide.length }))
     } catch (e) {
       console.error(e)
       setErrore(tr('Non riesco a leggere questi PDF.'))
@@ -141,7 +141,7 @@ export default function Risultati() {
         {errore && <div className="card avviso"><AlertTriangle size={18} color="var(--accent)" style={{ flexShrink: 0 }} /> {errore}</div>}
       </section>
 
-      {risultati && risultati.length === 0 && <div className="card"><Empty icon={<Medal size={28} />} text="Nessuna gara importata." /></div>}
+      {risultati && risultati.length === 0 && <div className="card"><Empty icon={<Medal size={28} />} text={tr('Nessuna gara importata.')} /></div>}
       {risultati && risultati.length > 0 && (
         <div className="list">
           {risultati.map((r) => {
@@ -151,7 +151,7 @@ export default function Risultati() {
                 <Medal size={22} color="var(--accent)" />
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div className="title">{r.gara}</div>
-                  <div className="meta">{fmtMedio(r.data)} · {r.divisione} · {me ? `${me.pos}° su ${r.concorrenti.length}${r.fonte === 'screenshot' ? '+' : ''} · ${me.pct.toFixed(2).replace('.', ',')}%` : ''}</div>
+                  <div className="meta">{fmtMedio(r.data)} · {r.divisione} · {me ? `${tr('{pos}° su {n}', { pos: me.pos, n: `${r.concorrenti.length}${r.fonte === 'screenshot' ? '+' : ''}` })} · ${me.pct.toFixed(2).replace('.', SEP)}%` : ''}</div>
                 </div>
                 <ChevronRight size={18} color="var(--faint)" />
               </Link>
@@ -168,7 +168,7 @@ export default function Risultati() {
         <Sheet title={tr('Chi sei in classifica?')} onClose={() => prossima(coda)}>
           <p className="prose" style={{ marginTop: 0 }}><b>{scelta.lettura.gara}</b></p>
           <p className="prose" style={{ marginTop: 0 }}>
-            {profilo?.nome ? `Non trovo “${profilo.nome}”.` : tr('Nel profilo manca il nome.')}{' '}{tr('Scegli il tuo nome:')}{' '}{scelta.lettura.tipi.map((t) => TIPI[t]).join(', ')} letti.
+            {profilo?.nome ? tr('Non trovo “{nome}”.', { nome: profilo.nome }) : tr('Nel profilo manca il nome.')}{' '}{tr('Scegli il tuo nome:')}{' '}{tr('{tipi} letti.', { tipi: scelta.lettura.tipi.map((t) => TIPI[t]).join(', ') })}
           </p>
           <input className="input" placeholder={tr('Cerca cognome')} value={filtro} onChange={(e) => setFiltro(e.target.value)} aria-label={tr('Cerca cognome')} />
           <div className="list" style={{ marginTop: 10, maxHeight: 360, overflow: 'auto' }}>
@@ -214,15 +214,15 @@ function Rivali({ risultati }: { risultati: RisultatoGara[] }) {
               <div key={n} className="item" style={{ display: 'block' }}>
                 <div className="row">
                   <div className="title" style={{ flex: 1 }}>{n}{riferimento === n && <span className="badge" style={{ marginLeft: 8, color: 'var(--accent)' }}>{tr('Riferimento')}</span>}</div>
-                  <button className="btn ghost icon" aria-pressed={riferimento === n} aria-label={riferimento === n ? `${n} non è più il riferimento` : `Usa ${n} come riferimento`}
+                  <button className="btn ghost icon" aria-pressed={riferimento === n} aria-label={riferimento === n ? tr('{n} non è più il riferimento', { n }) : tr('Usa {n} come riferimento', { n })}
                     onClick={() => setImp('riferimento', riferimento === n ? '' : n)}><Crosshair size={16} color={riferimento === n ? 'var(--accent)' : undefined} /></button>
-                  <button className="btn ghost icon" aria-label={`Smetti di seguire ${n}`} onClick={async () => { await setImp('rivali', rivali.filter((x) => x !== n)); if (riferimento === n) await setImp('riferimento', '') }}><X size={16} /></button>
+                  <button className="btn ghost icon" aria-label={tr('Smetti di seguire {n}', { n })} onClick={async () => { await setImp('rivali', rivali.filter((x) => x !== n)); if (riferimento === n) await setImp('riferimento', '') }}><X size={16} /></button>
                 </div>
                 <div className="meta">
                   {gare.length === 0 ? tr('Non presente nelle gare importate (stessa divisione).') : gare.map(({ r, c, io }) => {
                     const d = (io?.punti ?? 0) - c!.punti
                     const pct = c!.punti ? ((io?.punti ?? 0) / c!.punti) * 100 : 0
-                    return <div key={r.id}>{tr('{gara}: {pos}° · tu {pos2}° ·', { gara: r.gara, pos: c!.pos, pos2: io?.pos })}{' '}{d >= 0 ? `+${d.toFixed(1).replace('.', ',')}` : d.toFixed(1).replace('.', ',')}{' '}{tr('punti')}{riferimento === n ? ` · sei al ${pct.toFixed(1).replace('.', ',')}%` : ''}</div>
+                    return <div key={r.id}>{tr('{gara}: {pos}° · tu {pos2}° ·', { gara: r.gara, pos: c!.pos, pos2: io?.pos })}{' '}{d >= 0 ? `+${d.toFixed(1).replace('.', SEP)}` : d.toFixed(1).replace('.', SEP)}{' '}{tr('punti')}{riferimento === n ? tr(' · sei al {v0}%', { v0: pct.toFixed(1).replace('.', SEP) }) : ''}</div>
                   })}
                 </div>
               </div>
@@ -251,11 +251,11 @@ function RevisioneScreenshot({ rev, onChange, onClose, onImporta }: {
           <div key={x.file + i} className="item" style={{ alignItems: 'center' }}>
             <ImageIcon size={18} color="var(--faint)" />
             <div style={{ flex: 1, minWidth: 0 }}>
-              <div className="title">{x.tipo === 'match' ? tr('Classifica generale') : `Stage ${x.stage}`}{x.stageDedotto ? <span className="meta" style={{ color: 'var(--accent)' }}>{' '}{tr('· numero dedotto, controlla')}</span> : null}</div>
+              <div className="title">{x.tipo === 'match' ? tr('Classifica generale') : tr('Stage {stage}', { stage: x.stage })}{x.stageDedotto ? <span className="meta" style={{ color: 'var(--accent)' }}>{' '}{tr('· numero dedotto, controlla')}</span> : null}</div>
               <div className="meta" style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{tr('{length} tiratori · {file}', { length: x.righe.length, file: x.file })}</div>
             </div>
             {x.tipo === 'stage' && (
-              <select className="select" style={{ width: 'auto', minHeight: 36 }} aria-label={`Stage di ${x.file}`} value={String(x.stage)} onChange={(e) => cambiaStage(i, +e.target.value)}>
+              <select className="select" style={{ width: 'auto', minHeight: 36 }} aria-label={tr('Stage di {file}', { file: x.file })} value={String(x.stage)} onChange={(e) => cambiaStage(i, +e.target.value)}>
                 {Array.from({ length: Math.max(12, ...doppi.map((n) => n ?? 0)) }, (_, k) => k + 1).map((n) => <option key={n} value={n}>{tr('Stage {n}', { n })}</option>)}
               </select>
             )}
@@ -265,7 +265,7 @@ function RevisioneScreenshot({ rev, onChange, onClose, onImporta }: {
       {riepilogo.dubbi.length > 0 && (
         <div className="card avviso" style={{ marginTop: 10 }}>
           <AlertTriangle size={18} color="var(--accent)" style={{ flexShrink: 0 }} />
-          <div>{tr('Da verificare:')}{' '}{riepilogo.dubbi.map((d) => `${d.nome} (stage ${d.stage})`).join(', ')}{tr('. Gli altri numeri tornano con l’aritmetica del punteggio.')}</div>
+          <div>{tr('Da verificare:')}{' '}{riepilogo.dubbi.map((d) => tr('{nome} (stage {n})', { nome: d.nome, n: d.stage })).join(', ')}{tr('. Gli altri numeri tornano con l’aritmetica del punteggio.')}</div>
         </div>
       )}
       {rev.scartati.length > 0 && <p className="prose" style={{ fontSize: 13 }}>{tr('Non riconosciuti: {v1}.', { v1: rev.scartati.join(', ') })}</p>}

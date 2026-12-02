@@ -30,7 +30,7 @@ export default function AnalisiGare() {
       const id = await importaPdf(file, gara?.id ?? null)
       nav(`/analisi-gara/${id}`)
     } catch (e) {
-      setErrore(e instanceof Error ? e.message : 'Lettura non riuscita.')
+      setErrore(e instanceof Error ? e.message : tr('Lettura non riuscita.'))
     } finally {
       setLettura(false)
     }
@@ -43,11 +43,11 @@ export default function AnalisiGare() {
     try {
       const r = await importaPacchetto(file)
       toast(r.unita
-        ? (r.stage ? `Aggiunti i segni di ${r.stage} ${r.stage === 1 ? 'stage' : 'stage'} alla tua locandina` : 'Avevi già studiato tutti gli stage: i tuoi segni restano')
-        : `Strategia importata: ${r.stage} stage studiati`)
+        ? (r.stage ? tr('Aggiunti i segni di {stage} {v1} alla tua locandina', { stage: r.stage, v1: 'stage' }) : tr('Avevi già studiato tutti gli stage: i tuoi segni restano'))
+        : tr('Strategia importata: {stage} stage studiati', { stage: r.stage }))
       nav(`/analisi-gara/${r.id}`)
     } catch (e) {
-      setErrore(e instanceof Error ? e.message : 'Importazione non riuscita.')
+      setErrore(e instanceof Error ? e.message : tr('Importazione non riuscita.'))
     } finally {
       setLettura(false)
     }
@@ -102,7 +102,7 @@ export default function AnalisiGare() {
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div className="title">{sez.info.nome || a.nomeFile}</div>
                     <div className="meta">
-                      {[sez.info.date, sez.info.livello, `${sez.stages.length} stage · ${colpi} colpi`].filter(Boolean).join(' · ')}
+                      {[sez.info.date, sez.info.livello, tr('{length} stage · {colpi} colpi', { length: sez.stages.length, colpi })].filter(Boolean).join(' · ')}
                     </div>
                   </div>
                   {a.lettura.sezioni.length > 1 && <span className="badge">{sez.etichetta}</span>}
@@ -111,7 +111,7 @@ export default function AnalisiGare() {
             })}
           </div>
         ) : (
-          <Empty text="Nessuna gara ancora. Carica il PDF di briefing: lo trovi sulla pagina della gara su MA.RE. o sul sito del club." />
+          <Empty text={tr('Nessuna gara ancora. Carica il PDF di briefing: lo trovi sulla pagina della gara su MA.RE. o sul sito del club.')} />
         )}
       </section>
     </div>

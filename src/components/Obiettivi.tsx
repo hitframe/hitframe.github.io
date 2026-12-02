@@ -7,7 +7,7 @@ import { fmt } from '../lib/date'
 import { ETICHETTE_STATO, nuovoObiettivo, tappeSuggerite, valuta, type DatiAtleta, type Stato } from '../obiettivi/valuta'
 import { puntiGara } from '../statistiche/calcoli'
 import { numOrNull, Segmented, Sheet, useToast } from './ui'
-import { t as tr } from '../i18n/i18n'
+import { t as tr, SEP } from '../i18n/i18n'
 
 export const COLORI_STATO: Record<Stato, string> = {
   raggiunto: 'var(--ok)', 'in-linea': 'var(--ok)', attenzione: 'var(--accent)', 'fuori-strada': 'var(--fuoco)', 'pochi-dati': 'var(--muted)',
@@ -32,10 +32,10 @@ async function salvaObiettivi(f: (l: Obiettivo[]) => Obiettivo[]) {
 }
 
 const TIPI: { value: TipoObiettivo; label: string }[] = [
-  { value: 'media', label: 'Media %' },
-  { value: 'reale', label: 'Punt. reale' },
-  { value: 'evento', label: 'Traguardo' },
-  { value: 'libero', label: 'Libero' },
+  { value: 'media', label: tr('Media %') },
+  { value: 'reale', label: tr('Punt. reale') },
+  { value: 'evento', label: tr('Traguardo') },
+  { value: 'libero', label: tr('Libero') },
 ]
 
 /** Scheda di un obiettivo con il giudizio sull'andamento. */
@@ -43,14 +43,14 @@ export function CardObiettivo({ o, dati, onModifica, compatta = false }: { o: Ob
   const v = valuta(o, dati)
   const toast = useToast()
   const segna = (i: number) => salvaObiettivi((l) => l.map((x) => (x.id === o.id ? { ...x, tappe: x.tappe.map((t, k) => (k === i ? { ...t, fatto: !t.fatto } : t)) } : x)))
-    .then(() => toast(o.tappe[i].fatto ? 'Tappa riaperta' : 'Tappa completata'))
+    .then(() => toast(o.tappe[i].fatto ? tr('Tappa riaperta') : tr('Tappa completata')))
   return (
     <div className="obiettivo">
       <div className="row" style={{ alignItems: 'flex-start', gap: 10 }}>
         <Flag size={18} color={COLORI_STATO[v.stato]} style={{ marginTop: 3, flexShrink: 0 }} />
         <div style={{ flex: 1, minWidth: 0 }}>
           <div className="title">{o.titolo || tr('Obiettivo')}</div>
-          <div className="meta">{o.orizzonte === 'breve' ? tr('Breve termine') : tr('Lungo termine')}{' '}{tr('· entro {v1}', { v1: fmt(o.entro, 'd MMM yyyy') })}{o.classe ? ` · classe ${o.classe}` : ''}</div>
+          <div className="meta">{o.orizzonte === 'breve' ? tr('Breve termine') : tr('Lungo termine')}{' '}{tr('· entro {v1}', { v1: fmt(o.entro, 'd MMM yyyy') })}{o.classe ? tr(' · classe {classe}', { classe: o.classe }) : ''}</div>
           <span className="badge" style={{ color: COLORI_STATO[v.stato], marginTop: 6, display: 'inline-block' }}>{ETICHETTE_STATO[v.stato]}</span>
         </div>
         {onModifica && <button className="btn icon ghost" style={{ width: 36, minHeight: 36 }} aria-label={tr('Modifica obiettivo')} onClick={onModifica}><Pencil size={16} /></button>}
@@ -86,7 +86,7 @@ function EditorObiettivo({ iniziale, onClose }: { iniziale: Obiettivo; onClose: 
   const toast = useToast()
   const [o, setO] = useState<Obiettivo>(iniziale)
   const [nuovaTappa, setNuovaTappa] = useState('')
-  const [testiNum, setTestiNum] = useState({ min: iniziale.min?.toString().replace('.', ',') ?? '', max: iniziale.max?.toString().replace('.', ',') ?? '' })
+  const [testiNum, setTestiNum] = useState({ min: iniziale.min?.toString().replace('.', SEP) ?? '', max: iniziale.max?.toString().replace('.', SEP) ?? '' })
   const set = <K extends keyof Obiettivo>(k: K, v: Obiettivo[K]) => setO((p) => ({ ...p, [k]: v }))
   const esiste = !!iniziale.titolo
   const suggerite = tappeSuggerite(o).filter((s) => !o.tappe.some((t) => t.testo === s))
@@ -96,7 +96,7 @@ function EditorObiettivo({ iniziale, onClose }: { iniziale: Obiettivo; onClose: 
     if (!o.titolo.trim()) return
     const pulito = { ...o, titolo: o.titolo.trim(), min: numOrNull(testiNum.min) ?? undefined, max: numOrNull(testiNum.max) ?? undefined }
     await salvaObiettivi((l) => (l.some((x) => x.id === o.id) ? l.map((x) => (x.id === o.id ? pulito : x)) : [...l, pulito]))
-    toast(esiste ? 'Obiettivo aggiornato' : 'Obiettivo aggiunto')
+    toast(esiste ? tr('Obiettivo aggiornato') : tr('Obiettivo aggiunto'))
     onClose()
   }
   async function elimina() {
@@ -114,7 +114,7 @@ function EditorObiettivo({ iniziale, onClose }: { iniziale: Obiettivo; onClose: 
     <Sheet title={esiste ? tr('Modifica obiettivo') : tr('Nuovo obiettivo')} onClose={onClose}>
       <form className="form" onSubmit={salva}>
         <Segmented<'breve' | 'lungo'> label={tr('Orizzonte')} value={o.orizzonte} onChange={(v) => set('orizzonte', v)}
-          options={[{ value: 'breve', label: 'Breve termine' }, { value: 'lungo', label: 'Lungo termine' }]} />
+          options={[{ value: 'breve', label: tr('Breve termine') }, { value: 'lungo', label: tr('Lungo termine') }]} />
         <div className="field">
           <label htmlFor="ob-titolo">{tr('Obiettivo')}</label>
           <input id="ob-titolo" className="input" value={o.titolo} onChange={(e) => set('titolo', e.target.value)}

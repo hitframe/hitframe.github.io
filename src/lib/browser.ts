@@ -1,3 +1,4 @@
+import { t } from '../i18n/i18n'
 /**
  * Su iPhone l'app installata apre i link esterni in un browser interno.
  * Qui si sceglie una volta in quale browser aprirli (Safari, Chrome…), con gli schemi URL di iOS.
@@ -10,7 +11,7 @@ export const BROWSER: { id: Browser; nome: string }[] = [
   { id: 'firefox', nome: 'Firefox' },
   { id: 'edge', nome: 'Edge' },
   { id: 'brave', nome: 'Brave' },
-  { id: 'app', nome: 'Dentro Hitframe' },
+  { id: 'app', nome: t('Dentro Hitframe') },
 ]
 
 const CHIAVE = 'hf-browser'

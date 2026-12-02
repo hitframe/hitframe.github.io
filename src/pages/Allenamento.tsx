@@ -73,7 +73,7 @@ export default function Allenamento() {
   }, [prove])
 
   const filtrati = elenco.filter((d) => (modo === 'tutti' || d.modalita === modo) && (!cat || d.categoria === cat) && (!soloPreferiti || preferiti.includes(d.id)))
-  const nomeDrill = (id: string) => elenco.find((d) => d.id === id)?.nome ?? 'Drill eliminato'
+  const nomeDrill = (id: string) => elenco.find((d) => d.id === id)?.nome ?? t('Drill eliminato')
 
   const storicoPerGiorno = useMemo(() => {
     const g: { data: string; prove: Prova[] }[] = []
@@ -99,7 +99,7 @@ export default function Allenamento() {
       />
 
       <Segmented label={t('Vista')} value={vista} onChange={(v) => setParams(v === 'drill' ? {} : { vista: v }, { replace: true })}
-        options={[{ value: 'drill', label: 'Drill' }, { value: 'storico', label: `Storico (${prove.length})` }]} />
+        options={[{ value: 'drill', label: t('Drill') }, { value: 'storico', label: t('Storico ({length})', { length: prove.length }) }]} />
 
       {vista === 'drill' ? (
         <>
@@ -122,7 +122,7 @@ export default function Allenamento() {
                   <button key={p.id} className="item" style={{ textAlign: 'left' }} onClick={() => setProgramma(p)}>
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div className="title">{p.nome}</div>
-                      <div className="meta">{p.sottotitolo}{st ? ` · in calendario, ${st.fatte} di ${st.tot} fatte` : ''}</div>
+                      <div className="meta">{p.sottotitolo}{st ? t(' · in calendario, {fatte} di {tot} fatte', { fatte: st.fatte, tot: st.tot }) : ''}</div>
                     </div>
                   </button>
                 )
@@ -132,17 +132,17 @@ export default function Allenamento() {
 
           <div className="row">
             <Segmented label={t('Modalità')} value={modo} onChange={setModo}
-              options={[{ value: 'tutti', label: 'Tutti' }, { value: 'fuoco', label: 'A fuoco' }, { value: 'bianco', label: 'In bianco' }]} />
+              options={[{ value: 'tutti', label: t('Tutti') }, { value: 'fuoco', label: t('A fuoco') }, { value: 'bianco', label: t('In bianco') }]} />
             <button className={`chip-giorno${soloPreferiti ? ' attivo' : ''}`} style={{ padding: '0 12px', minHeight: 40 }} aria-pressed={soloPreferiti} onClick={() => setSoloPreferiti(!soloPreferiti)}>
               <Star size={15} style={{ verticalAlign: -2, marginRight: 4 }} fill={soloPreferiti ? 'currentColor' : 'none'} />{t('Preferiti')}{preferiti.length ? ` (${preferiti.length})` : ''}
             </button>
             <select className="select" style={{ width: 'auto', flex: 1 }} aria-label={t('Categoria')} value={cat} onChange={(e) => setCat(e.target.value)}>
               <option value="">{t('Tutte le categorie')}</option>
-              {CATEGORIE_DRILL.map((c) => <option key={c}>{c}</option>)}
+              {CATEGORIE_DRILL.map((c) => <option key={c} value={c}>{t(c)}</option>)}
             </select>
           </div>
 
-          {soloPreferiti && filtrati.length === 0 && <div className="card"><Empty icon={<Star size={26} />} text="Nessun preferito: apri un drill e tocca la stella in alto." /></div>}
+          {soloPreferiti && filtrati.length === 0 && <div className="card"><Empty icon={<Star size={26} />} text={t('Nessun preferito: apri un drill e tocca la stella in alto.')} /></div>}
           <div className="drill-grid">
             {filtrati.map((d) => <DrillCard key={d.id} d={d} prove={perDrill.get(d.id) ?? []} obiettivo={profilo ? obiettivoPer(d, profilo.classe) : null} preferito={isPreferito(d.id)} onPreferito={() => commuta(d.id)} />)}
           </div>
@@ -150,7 +150,7 @@ export default function Allenamento() {
         </>
       ) : prove.length === 0 ? (
         <div className="card">
-          <Empty text="Nessuna prova registrata. Usa il timer o registra a mano tempo e zone." action={<Link to="/timer" className="btn primary"><TimerIcon size={18} />{' '}{t('Apri il timer')}</Link>} />
+          <Empty text={t('Nessuna prova registrata. Usa il timer o registra a mano tempo e zone.')} action={<Link to="/timer" className="btn primary"><TimerIcon size={18} />{' '}{t('Apri il timer')}</Link>} />
         </div>
       ) : (
         storicoPerGiorno.map((g) => (
@@ -193,7 +193,7 @@ function DrillCard({ d, prove, obiettivo, compatta, preferito, onPreferito }: { 
     <Link to={`/allenamento/${d.id}`} className={`drill-card${compatta ? ' compatta' : ''}`}>
       <div className="row" style={{ flexWrap: 'nowrap', gap: 8 }}>
         <span className={`dot ${d.modalita}`} aria-hidden="true" />
-        <span className="meta" style={{ flex: 1 }}>{d.categoria}{d.personale ? t(' · personale') : ''}</span>
+        <span className="meta" style={{ flex: 1 }}>{t(d.categoria)}{d.personale ? t(' · personale') : ''}</span>
         {raggiunto && <Trophy size={16} color="var(--accent)" aria-label={t('Obiettivo raggiunto')} />}
         {onPreferito && (
           <button className="btn icon ghost" style={{ minHeight: 28, width: 28, height: 28, margin: '-6px -6px -6px 0' }} aria-label={preferito ? t('Togli dai preferiti') : t('Aggiungi ai preferiti')} aria-pressed={preferito}

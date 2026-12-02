@@ -9,6 +9,7 @@ import type { Profilo } from '../db/types'
 import { metri, TIPI_BERSAGLIO, type BersaglioMappa, type MappaStage, type PosizioneMappa } from './mappa'
 import { CAPIENZA, PERC_PUNTI } from './motore'
 import type { StageLetto } from './tipi'
+import { t as tr, SEP } from '../i18n/i18n'
 
 export type Stile = 'aggressivo' | 'conservativo'
 
@@ -46,7 +47,7 @@ interface Parametri {
   ab: (a: Parameters<typeof livello>[1]) => number
 }
 
-const fmt = (n: number) => n.toFixed(1).replace('.', ',')
+const fmt = (n: number) => n.toFixed(1).replace('.', SEP)
 
 /* ---------- Costi elementari ---------- */
 
@@ -173,7 +174,7 @@ export function calcolaPiano(m: MappaStage, s: StageLetto, profilo: ProfiloPiano
     if (![...vede.values()].some((v) => v.has(b.id))) {
       const vicina = [...m.posizioni].sort((x, y) => metri(m, x, b) - metri(m, y, b))[0]
       vede.get(vicina.id)!.add(b.id)
-      avvisi.push(`${b.id} non risulta visibile da nessuna posizione: assegnato a ${vicina.id}.`)
+      avvisi.push(tr('{id} non risulta visibile da nessuna posizione: assegnato a {id2}.', { id: b.id, id2: vicina.id }))
     }
   }
   const vicinaPer = new Map<string, PosizioneMappa>()
@@ -297,10 +298,10 @@ function costruisciPassi(
   const partiInPosizione = metri(m, m.partenza, primo) <= 1.5
   passi.push({
     tipo: 'partenza',
-    titolo: partiInPosizione ? `Partenza in ${primo.id}` : 'Partenza',
+    titolo: partiInPosizione ? tr('Partenza in {id}', { id: primo.id }) : tr('Partenza'),
     dettaglio: [
-      partenzaTesto || m.partenza.nota || 'Posizione di partenza da briefing',
-      !partiInPosizione ? (k.aggressivo ? `Primo passo verso ${primo.id} con l’estrazione: arma in mano entro due passi.` : `Estrai mentre ti muovi verso ${primo.id}, mire pronte all’arrivo.`) : 'Piedi già orientati verso il primo bersaglio.',
+      partenzaTesto || m.partenza.nota || tr('Posizione di partenza da briefing'),
+      !partiInPosizione ? (k.aggressivo ? tr('Primo passo verso {id} con l’estrazione: arma in mano entro due passi.', { id: primo.id }) : tr('Estrai mentre ti muovi verso {id}, mire pronte all’arrivo.', { id: primo.id })) : tr('Piedi già orientati verso il primo bersaglio.'),
     ].join(' '),
     tempo: tPart,
   })
@@ -328,10 +329,10 @@ function costruisciPassi(
         let costo: number
         if (ricMov >= 3 || k.aggressivo && ricMov >= 2) {
           costo = Math.max(0.15, t.ricarica - corsa * (ricMov >= 4 ? 0.9 : 0.7))
-          dett += ` Ricarica in movimento appena lasci ${prec.id ?? 'la posizione'}${rimasti > 0 ? ` (ne restano ${rimasti})` : ''}.`
+          dett += tr(' Ricarica in movimento appena lasci {v0}{v1}.', { v0: prec.id ?? tr('la posizione'), v1: rimasti > 0 ? tr(' (ne restano {rimasti})', { rimasti }) : '' })
         } else {
           costo = t.ricarica
-          dett += ` Ricarica da fermo prima di muoverti${rimasti > 0 ? ` (ne restano ${rimasti})` : ''}.`
+          dett += tr(' Ricarica da fermo prima di muoverti{v0}.', { v0: rimasti > 0 ? tr(' (ne restano {rimasti})', { rimasti }) : '' })
         }
         tMov += costo
         rimasti = cap
@@ -348,9 +349,9 @@ function costruisciPassi(
         const risparmio = Math.min(entrata(profilo, k) * 0.8, 0.25 * daMovimento.length * (mov - 2))
         tMov -= risparmio
         inMovimento.push(...daMovimento.map((b) => b.id))
-        dett += ` Ingaggia ${daMovimento.map((b) => b.id).join(' e ')} mentre arrivi, senza fermarti.`
+        dett += tr(' Ingaggia {v0} mentre arrivi, senza fermarti.', { v0: daMovimento.map((b) => b.id).join(' e ') })
       }
-      passi.push({ tipo: 'movimento', titolo: `Verso ${p.id}`, dettaglio: dett, tempo: tMov })
+      passi.push({ tipo: 'movimento', titolo: tr('Verso {id}', { id: p.id }), dettaglio: dett, tempo: tMov })
       tempo += tMov
     }
 
@@ -366,8 +367,8 @@ function costruisciPassi(
       const colpi = TIPI_BERSAGLIO[b.tipo].colpi
       const note: string[] = []
       if (b.attiva.length) note.push(`attiva ${b.attiva.join(', ')}`)
-      if (b.mobile) note.push(k.ab('mobili') >= 3 && k.aggressivo ? 'al primo passaggio' : 'aspetta il momento giusto')
-      if (b.parziale) note.push('coperto: mira stretta')
+      if (b.mobile) note.push(k.ab('mobili') >= 3 && k.aggressivo ? tr('al primo passaggio') : tr('aspetta il momento giusto'))
+      if (b.parziale) note.push(tr('coperto: mira stretta'))
       if (d >= 15) note.push(`${Math.round(d)} m`)
       ingaggi.push({ bersaglio: b.id, colpi, tempo: tt, nota: note.join(' · ') || undefined })
       ordine[b.id] = nOrdine++
@@ -376,8 +377,8 @@ function costruisciPassi(
       rimasti -= colpi
       punti += (TIPI_BERSAGLIO[b.tipo].metallo ? 5 : colpi * puntiPerColpo) - c.puntiPersi - c.penalita
       penalitaAttese += c.penalita
-      if (TIPI_BERSAGLIO[b.tipo].metallo && c.colpiExtra > 0.2) rischi.push(`${b.id} (${TIPI_BERSAGLIO[b.tipo].nome.toLowerCase()} a ${Math.round(d)} m): circa ${Math.round(c.colpiExtra * 100)}% di colpo in più.`)
-      if (b.parziale && c.penalita > 1.2) rischi.push(`${b.id} coperto: rischio no-shoot o miss.`)
+      if (TIPI_BERSAGLIO[b.tipo].metallo && c.colpiExtra > 0.2) rischi.push(tr('{id} ({v1} a {v2} m): circa {v3}% di colpo in più.', { id: b.id, v1: TIPI_BERSAGLIO[b.tipo].nome.toLowerCase(), v2: Math.round(d), v3: Math.round(c.colpiExtra * 100) }))
+      if (b.parziale && c.penalita > 1.2) rischi.push(tr('{id} coperto: rischio no-shoot o miss.', { id: b.id }))
       ultimo = b
     }
     rimasti -= extraAttesi
@@ -385,7 +386,7 @@ function costruisciPassi(
       tipo: 'posizione',
       titolo: `${p.id}${p.nota ? ` · ${p.nota}` : ''}`,
       dettaglio: ordinati.length
-        ? `${ordinati.map((b) => `${b.id}${TIPI_BERSAGLIO[b.tipo].colpi > 1 ? '×2' : ''}`).join(' → ')}${prossima ? `. Esci verso ${prossima.id} con l’ultimo colpo.` : '. Fine stage.'}`
+        ? `${ordinati.map((b) => `${b.id}${TIPI_BERSAGLIO[b.tipo].colpi > 1 ? '×2' : ''}`).join(' → ')}${prossima ? tr('. Esci verso {id} con l’ultimo colpo.', { id: prossima.id }) : tr('. Fine stage.')}`
         : '—',
       tempo: tPos,
       posizione: p.id,
@@ -395,11 +396,11 @@ function costruisciPassi(
     prec = p
   })
 
-  if (colpiTot < s.colpi) avvisi.push(`La mappa conta ${colpiTot} colpi, il briefing ne indica ${s.colpi}: controlla i bersagli.`)
+  if (colpiTot < s.colpi) avvisi.push(tr('La mappa conta {colpiTot} colpi, il briefing ne indica {colpi}: controlla i bersagli.', { colpiTot, colpi: s.colpi }))
   if (bersagli.length !== s.bersagli.carta + s.bersagli.miniCarta + s.bersagli.popper + s.bersagli.miniPopper + s.bersagli.piastre) {
-    avvisi.push('Il numero di bersagli sulla mappa non corrisponde al briefing.')
+    avvisi.push(tr('Il numero di bersagli sulla mappa non corrisponde al briefing.'))
   }
-  if (inMovimento.length && k.ab('movimento') <= 3) rischi.push('Tiro in movimento: punti a rischio se il ritmo dei piedi non è costante.')
+  if (inMovimento.length && k.ab('movimento') <= 3) rischi.push(tr('Tiro in movimento: punti a rischio se il ritmo dei piedi non è costante.'))
   const puntiAttesi = Math.max(0, Math.min(s.puntiMax || punti, punti))
   return {
     stile,
@@ -423,10 +424,10 @@ export function consiglio(a: Piano, c: Piano): { scelta: Stile; testo: string } 
   const diffT = c.tempo - a.tempo
   const diffHf = (a.hf - c.hf) / (c.hf || 1)
   if (diffHf > 0.04) {
-    return { scelta: 'aggressivo', testo: `L’aggressivo fa risparmiare ${fmt(diffT)} s e alza l’hit factor atteso del ${Math.round(diffHf * 100)}%: con le tue abilità il rischio vale.` }
+    return { scelta: 'aggressivo', testo: tr('L’aggressivo fa risparmiare {v0} s e alza l’hit factor atteso del {v1}%: con le tue abilità il rischio vale.', { v0: fmt(diffT), v1: Math.round(diffHf * 100) }) }
   }
   if (diffHf < -0.01) {
-    return { scelta: 'conservativo', testo: `Il conservativo rende di più: l’aggressivo rischia più punti di quanto fa guadagnare in tempo.` }
+    return { scelta: 'conservativo', testo: tr('Il conservativo rende di più: l’aggressivo rischia più punti di quanto fa guadagnare in tempo.') }
   }
-  return { scelta: 'conservativo', testo: `Differenza minima (${fmt(Math.max(0, diffT))} s): vai sul conservativo e porta a casa i punti.` }
+  return { scelta: 'conservativo', testo: tr('Differenza minima ({v0} s): vai sul conservativo e porta a casa i punti.', { v0: fmt(Math.max(0, diffT)) }) }
 }

@@ -11,9 +11,9 @@ import type { BersaglioColpo, Corsa, TipoBersaglioColpo, TipoIntervallo } from '
 import { trovaDrill, tuttiDrill, majorDiDefault } from '../allenamento/servizi'
 import { fmt } from '../lib/date'
 import { CHIAVE_ARRIVO, daRunSplit, metriDa, NOMI_TIPO, provaDaCorsa, sintesiCorsa, valida } from '../video/corse'
-import { t as tr } from '../i18n/i18n'
+import { t as tr, SEP } from '../i18n/i18n'
 
-const f2 = (n: number | null | undefined) => (n == null ? '—' : n.toFixed(2).replace('.', ','))
+const f2 = (n: number | null | undefined) => (n == null ? '—' : n.toFixed(2).replace('.', SEP))
 const TIPI_SCELTA: TipoIntervallo[] = ['split', 'transizione', 'ricarica', 'movimento', 'ricaricaMov', 'lungo']
 
 function leggiArrivo(): Omit<Corsa, 'id'> | null {
@@ -29,11 +29,11 @@ function leggiArrivo(): Omit<Corsa, 'id'> | null {
 
 /** Pagina con chiave sull'id: una run nuova o un'altra run ripartono da zero. */
 const FONTE_DATA: Record<NonNullable<Corsa['dataFonte']>, string> = {
-  video: 'Presa dai dati del video.',
-  file: 'Presa dalla data del file: controlla che sia giusta.',
-  manuale: 'Scelta da te.',
-  evento: 'Presa dalla sessione o gara collegata.',
-  oggi: 'Data da verificare: scegli il giorno in cui hai girato il video.',
+  video: tr('Presa dai dati del video.'),
+  file: tr('Presa dalla data del file: controlla che sia giusta.'),
+  manuale: tr('Scelta da te.'),
+  evento: tr('Presa dalla sessione o gara collegata.'),
+  oggi: tr('Data da verificare: scegli il giorno in cui hai girato il video.'),
 }
 const dataSicura = (c: Pick<Corsa, 'dataFonte'>) => c.dataFonte === 'video' || c.dataFonte === 'manuale' || c.dataFonte === 'evento'
 
@@ -139,7 +139,7 @@ function VideoRun({ id }: { id?: string }) {
         toast(tr('Run aggiornata'))
       }
     } catch (e) {
-      toast(e instanceof Error ? e.message : 'Salvataggio non riuscito')
+      toast(e instanceof Error ? e.message : tr('Salvataggio non riuscito'))
     }
   }
 
@@ -171,7 +171,7 @@ function VideoRun({ id }: { id?: string }) {
         <div className="field">
           <span>{tr('È di')}</span>
           <Segmented label={tr('Contesto della run')} value={c.contesto} onChange={(v) => set('contesto', v)}
-            options={[{ value: 'allenamento', label: 'Allenamento' }, { value: 'gara', label: 'Gara' }, { value: 'libero', label: 'Altro' }]} />
+            options={[{ value: 'allenamento', label: tr('Allenamento') }, { value: 'gara', label: tr('Gara') }, { value: 'libero', label: tr('Altro') }]} />
         </div>
 
         {c.contesto === 'allenamento' && (
@@ -217,7 +217,7 @@ function VideoRun({ id }: { id?: string }) {
                   {numeriStage.map((n) => {
                     const nL = sullaLocandina(ordine, n)
                     const st = analisi?.lettura.sezioni[analisi.sezione]?.stages.find((x) => x.numero === nL)
-                    return <option key={n} value={n}>{tr('Stage {n}', { n })}{nL !== n ? ` (n.${nL} locandina)` : ''}{st ? ` · ${st.tipo} ${st.colpi} colpi` : ''}</option>
+                    return <option key={n} value={n}>{tr('Stage {n}', { n })}{nL !== n ? tr(' (n.{nL} locandina)', { nL }) : ''}{st ? tr(' · {tipo} {colpi} colpi', { tipo: st.tipo, colpi: st.colpi }) : ''}</option>
                   })}
                 </select>
               ) : (
@@ -225,7 +225,7 @@ function VideoRun({ id }: { id?: string }) {
               )}
             </label>
             {mioStage && (
-              <p className="prose" style={{ margin: 0, fontSize: 13 }}>{tr('Dal Verify: {v1} s, HF {v3}.', { v1: f2(mioStage.tempo), v3: mioStage.hf.toFixed(4).replace('.', ',') })}{c.tempoTimer == null && <> <button type="button" className="btn ghost" onClick={() => set('tempoTimer', mioStage.tempo)}>{tr('Usa il tempo ufficiale')}</button></>}
+              <p className="prose" style={{ margin: 0, fontSize: 13 }}>{tr('Dal Verify: {v1} s, HF {v3}.', { v1: f2(mioStage.tempo), v3: mioStage.hf.toFixed(4).replace('.', SEP) })}{c.tempoTimer == null && <> <button type="button" className="btn ghost" onClick={() => set('tempoTimer', mioStage.tempo)}>{tr('Usa il tempo ufficiale')}</button></>}
               </p>
             )}
           </>
@@ -253,19 +253,19 @@ function VideoRun({ id }: { id?: string }) {
                 <span className="run-t">{f2(t)}</span>
                 <span className="run-g">{i ? `+${f2(gap)}` : f2(gap)}</span>
                 {i === 0 ? <span className="run-tipo">{c.partenzaStandard ? tr('Estrazione') : NOMI_TIPO.primo}</span> : (
-                  <select className="select run-tipo" aria-label={`Tipo dell'intervallo prima del colpo ${i + 1}`} value={c.tipi[i]}
+                  <select className="select run-tipo" aria-label={tr('Tipo dell\'intervallo prima del colpo {v0}', { v0: i + 1 })} value={c.tipi[i]}
                     onChange={(e) => set('tipi', c.tipi.map((x, j) => (j === i ? (e.target.value as TipoIntervallo) : x)))}>
                     {TIPI_SCELTA.map((k) => <option key={k} value={k}>{NOMI_TIPO[k]}</option>)}
                   </select>
                 )}
                 <div className="run-bers">
-                  <select className="select" aria-label={`Bersaglio del colpo ${i + 1}`} value={bers(i)?.tipo ?? 'carta'}
+                  <select className="select" aria-label={tr('Bersaglio del colpo {v0}', { v0: i + 1 })} value={bers(i)?.tipo ?? 'carta'}
                     onChange={(e) => setBers(i, { tipo: e.target.value as TipoBersaglioColpo })}>
                     <option value="carta">{tr('Carta')}</option>
                     <option value="mini">{tr('Mini')}</option>
                     <option value="ferro">{tr('Ferro')}</option>
                   </select>
-                  <input className="input" inputMode="numeric" aria-label={`Distanza del colpo ${i + 1} in metri`}
+                  <input className="input" inputMode="numeric" aria-label={tr('Distanza del colpo {v0} in metri', { v0: i + 1 })}
                     placeholder={c.distanzaTipica ? `${c.distanzaTipica} m` : 'm'} value={distanzaShot(i) ?? ''}
                     onChange={(e) => setBers(i, { distanza: Number(e.target.value.replace(',', '.')) || null })} />
                 </div>

@@ -20,12 +20,12 @@ import { inAltreDivisioni, analizza, avversariVicini, colpiStage, confronto, con
 import { Crosshair } from 'lucide-react'
 import { getImp, setImp } from '../db/db'
 import { Star } from 'lucide-react'
-import { t as tr } from '../i18n/i18n'
+import { t as tr, SEP, ord } from '../i18n/i18n'
 
 type Vista = 'riepilogo' | 'stage' | 'avversari' | 'allenamento'
 const addGiorni = (k: string, g: number) => new Date(Date.parse(k) + g * 86400000).toISOString().slice(0, 10)
-const f1 = (n: number) => n.toFixed(1).replace('.', ',')
-const f2 = (n: number) => n.toFixed(2).replace('.', ',')
+const f1 = (n: number) => n.toFixed(1).replace('.', SEP)
+const f2 = (n: number) => n.toFixed(2).replace('.', SEP)
 const pc = (n: number) => `${Math.round(n * 100)}%`
 const nomeBreve = (n: string) => n.split(',').map((x) => x.trim().toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase())).reverse().join(' ')
 
@@ -92,20 +92,20 @@ export default function RisultatoDettaglio() {
       <header className="page-header">
         <div>
           <h1>{r.gara}</h1>
-          <div className="sub">{fmtMedio(r.data)} · {r.divisione} · {nomeBreve(a.me.nome)} #{a.me.num}{a.me.cls ? ` · classe ${a.me.cls}` : ''}</div>
+          <div className="sub">{fmtMedio(r.data)} · {r.divisione} · {nomeBreve(a.me.nome)} #{a.me.num}{a.me.cls ? tr(' · classe {classe}', { classe: a.me.cls }) : ''}</div>
         </div>
       </header>
 
       <section className="hero">
         <div className="kicker">{tr('Classifica {divisione}', { divisione: r.divisione })}</div>
         <div className="countdown" style={{ marginTop: 6 }}>
-          <span className="n">{a.base.pos}°</span><span className="u">{tr('su {totale}', { totale: a.totale })}{r.fonte === 'screenshot' ? '+' : ''}</span>
+          <span className="n">{ord(a.base.pos)}</span><span className="u">{tr('su {totale}', { totale: a.totale })}{r.fonte === 'screenshot' ? '+' : ''}</span>
           <span className="spacer" />
           <span className="badge" style={{ fontSize: 14 }}>{f2(a.base.pct)}%</span>
         </div>
         <div className="meta" style={{ color: 'var(--muted)', marginTop: 6 }}>
-          {tr('{v0} punti', { v0: f1(a.base.punti) })}{a.me.cls ? ` · ${a.posClasse}° di ${a.totClasse} in classe ${a.me.cls}` : ''}
-          {a.sopra ? ` · ${f1(a.sopra.punti - a.base.punti)} punti dal ${a.sopra.pos}°` : ''}
+          {tr('{v0} punti', { v0: f1(a.base.punti) })}{a.me.cls ? tr(' · {posClasse}° di {totClasse} in classe {cls}', { posClasse: a.posClasse, totClasse: a.totClasse, cls: a.me.cls }) : ''}
+          {a.sopra ? tr(' · {v0} punti dal {pos}°', { v0: f1(a.sopra.punti - a.base.punti), pos: a.sopra.pos }) : ''}
         </div>
       </section>
 
@@ -117,13 +117,13 @@ export default function RisultatoDettaglio() {
       )}
 
       <Segmented<Vista> label={tr('Sezione')} value={vista} onChange={setVista}
-        options={[{ value: 'riepilogo', label: 'Riepilogo' }, { value: 'stage', label: 'Stage' }, { value: 'avversari', label: 'Avversari' }, { value: 'allenamento', label: 'Allena' }]} />
+        options={[{ value: 'riepilogo', label: tr('Riepilogo') }, { value: 'stage', label: tr('Stage') }, { value: 'avversari', label: tr('Avversari') }, { value: 'allenamento', label: tr('Allena') }]} />
 
       {vista === 'riepilogo' && armi.length > 0 && (
         <div className="field" style={{ marginBottom: 0 }}>
           <label htmlFor="ris-arma">{tr('Arma usata in questa gara')}</label>
           <select id="ris-arma" className="input" value={r.armaId ?? ''} onChange={(e) => db.risultati.update(r.id!, { armaId: e.target.value ? +e.target.value : null })}>
-            <option value="">{`Automatica (${armaDiGara({ data: r.data, armaId: null }, armi)?.nome || 'nessuna'})`}</option>
+            <option value="">{tr('Automatica ({v0})', { v0: armaDiGara({ data: r.data, armaId: null }, armi)?.nome || tr('nessuna') })}</option>
             {armi.map((x) => <option key={x.id} value={x.id}>{x.nome || x.modello}</option>)}
           </select>
         </div>
@@ -134,7 +134,7 @@ export default function RisultatoDettaglio() {
       {vista === 'riepilogo' && <AltreDivisioni r={r} />}
       {vista === 'riepilogo' && (
         <DiarioCollegato eventoId={r.eventoId} date={[addGiorni(r.data, -2), addGiorni(r.data, -1), r.data]} titolo={tr('Testa e sensazioni')}
-          invito="Com’eri arrivato a questa gara? Sonno, concentrazione, cosa è andato bene: scrivilo, entra nelle statistiche." />
+          invito={tr('Com’eri arrivato a questa gara? Sonno, concentrazione, cosa è andato bene: scrivilo, entra nelle statistiche.')} />
       )}
       {vista === 'stage' && <Stage a={a} r={r} libretto={libretto ?? null} />}
       {vista === 'avversari' && <Avversari r={r} />}
@@ -198,7 +198,7 @@ function AltreDivisioni({ r }: { r: RisultatoGara }) {
               <div key={x.divisione} className="item" style={{ padding: '10px 12px' }}>
                 <div style={{ flex: 1 }}>
                   <div className="title">{x.divisione}</div>
-                  <div className="meta">{tr('{pos}° su {tot}', { pos: x.pos, tot: x.tot })}{r.concorrenti.find((c) => c.num === r.mioNum)?.cls ? ` · ${x.posClasse}° tra i ${x.totClasse} di classe ${r.concorrenti.find((c) => c.num === r.mioNum)!.cls}` : ''}{x.major ? ` · in major ${x.major.pos}° (${f1(x.major.pct)}%)` : ''}</div>
+                  <div className="meta">{tr('{pos}° su {tot}', { pos: x.pos, tot: x.tot })}{r.concorrenti.find((c) => c.num === r.mioNum)?.cls ? tr(' · {posClasse}° tra i {totClasse} di classe {cls}', { posClasse: x.posClasse, totClasse: x.totClasse, cls: r.concorrenti.find((c) => c.num === r.mioNum)!.cls }) : ''}{x.major ? tr(' · in major {pos}° ({v1}%)', { pos: x.major.pos, v1: f1(x.major.pct) }) : ''}</div>
                 </div>
                 <b>{f1(x.pct)}%</b>
               </div>
@@ -221,7 +221,7 @@ function Scenario({ titolo, sotto, ris, base }: { titolo: string; sotto: string;
         <div className="meta">{sotto}</div>
       </div>
       <div style={{ textAlign: 'right' }}>
-        <div style={{ fontFamily: 'var(--display)', fontStyle: 'italic', fontWeight: 800, fontSize: 24, color: salto > 0 ? 'var(--accent)' : undefined }}>{ris.pos}°</div>
+        <div style={{ fontFamily: 'var(--display)', fontStyle: 'italic', fontWeight: 800, fontSize: 24, color: salto > 0 ? 'var(--accent)' : undefined }}>{ord(ris.pos)}</div>
         <div className="meta">{f1(ris.pct)}%{salto > 0 ? ` · +${salto}` : ''}</div>
       </div>
     </div>
@@ -237,10 +237,10 @@ function Riepilogo({ a, r }: { a: Analisi; r: RisultatoGara }) {
       <section className="card">
         <div className="card-title">{tr('E se…')}</div>
         <div className="list">
-          <Scenario titolo={tr('Senza miss e procedure')} sotto="I miss diventano A, via le penalità" ris={a.scenari.senzaErrori} base={a.base} />
-          <Scenario titolo={tr('Con la precisione dei primi 10')} sotto={`Stessi tempi, punti al ${pc(a.top10.precisione)} del massimo`} ris={a.scenari.precisioneTop10} base={a.base} />
-          <Scenario titolo={tr('Il 5% più veloce')} sotto="Stessi punti, tempi ridotti del 5%" ris={a.scenari.veloce5} base={a.base} />
-          <Scenario titolo={tr('Tutte A (limite teorico)')} sotto="Stessi tempi, ogni colpo in A" ris={a.scenari.tutteA} base={a.base} />
+          <Scenario titolo={tr('Senza miss e procedure')} sotto={tr('I miss diventano A, via le penalità')} ris={a.scenari.senzaErrori} base={a.base} />
+          <Scenario titolo={tr('Con la precisione dei primi 10')} sotto={tr('Stessi tempi, punti al {v0} del massimo', { v0: pc(a.top10.precisione) })} ris={a.scenari.precisioneTop10} base={a.base} />
+          <Scenario titolo={tr('Il 5% più veloce')} sotto={tr('Stessi punti, tempi ridotti del 5%')} ris={a.scenari.veloce5} base={a.base} />
+          <Scenario titolo={tr('Tutte A (limite teorico)')} sotto={tr('Stessi tempi, ogni colpo in A')} ris={a.scenari.tutteA} base={a.base} />
         </div>
         {a.scenari.senzaErrori && a.me.cls && <p className="prose" style={{ fontSize: 13, margin: '10px 0 0' }}>{tr('Senza errori saresti stato {posClasse}° in classe {cls}.', { posClasse: a.scenari.senzaErrori.posClasse, cls: a.me.cls })}</p>}
       </section>
@@ -298,12 +298,12 @@ function Stage({ a, r, libretto }: { a: Analisi; r: RisultatoGara; libretto: Lib
     <section className="card">
       <div className="card-title">
         <span>{tr('Stage')}</span>
-        <Segmented<'numero' | 'costo'> label={tr('Ordine')} value={ordine} onChange={setOrdine} options={[{ value: 'costo', label: 'Dove hai perso' }, { value: 'numero', label: 'In ordine' }]} />
+        <Segmented<'numero' | 'costo'> label={tr('Ordine')} value={ordine} onChange={setOrdine} options={[{ value: 'costo', label: tr('Dove hai perso') }, { value: 'numero', label: tr('In ordine') }]} />
       </div>
       {!libretto && <p className="prose" style={{ margin: '0 0 10px', fontSize: 13 }}>{tr('Carica la locandina della gara in Analisi gara per vedere anche metalli, no-shoot e attivazioni di ogni stage.')}</p>}
       {ab && (
         <div className="card avviso" style={{ marginBottom: 10 }}>
-          <div style={{ flex: 1 }}>{tr('I numeri dei risultati non seguono la locandina: ho abbinato gli stage da punti, no-shoot, metalli e tempi.')}{ab.manuale ? tr(' Abbinamento verificato da te.') : ab.incerti.length ? ` ${ab.incerti.length} da verificare.` : ''}
+          <div style={{ flex: 1 }}>{tr('I numeri dei risultati non seguono la locandina: ho abbinato gli stage da punti, no-shoot, metalli e tempi.')}{ab.manuale ? tr(' Abbinamento verificato da te.') : ab.incerti.length ? tr(' {length} da verificare.', { length: ab.incerti.length }) : ''}
           </div>
           <button className="btn" style={{ minHeight: 36 }} onClick={() => setVerifica(true)}>{tr('Verifica')}</button>
         </div>
@@ -326,7 +326,7 @@ function Stage({ a, r, libretto }: { a: Analisi; r: RisultatoGara; libretto: Lib
                 if (!sr) return null
                 return (
                   <div className="meta" style={{ marginTop: 2 }}>{tr('Reale')}{' '}<b style={{ color: 'var(--text)' }}>{f1(sr.indice)}</b>
-                    {sr.precisione !== null ? ` · precisione ${f1(sr.precisione)}` : ''}{sr.velocita !== null ? ` · velocità ${f1(sr.velocita)}` : ''}
+                    {sr.precisione !== null ? ` · precisione ${f1(sr.precisione)}` : ''}{sr.velocita !== null ? tr(' · velocità {v0}', { v0: f1(sr.velocita) }) : ''}
                     {` · vincitore ${Math.round(sr.vincitore)}`}
                   </div>
                 )
@@ -335,13 +335,13 @@ function Stage({ a, r, libretto }: { a: Analisi; r: RisultatoGara; libretto: Lib
                 const c = corse.find((z) => z.stage === x.n)
                 if (!c) return null
                 const v = sintesiCorsa(c)
-                const p = (n: number | null) => (n == null ? null : n.toFixed(2).replace('.', ','))
+                const p = (n: number | null) => (n == null ? null : n.toFixed(2).replace('.', SEP))
                 return (
                   <Link to={`/video/run/${c.id}`} className="meta video-stage" style={{ marginTop: 4, display: 'block' }}>
                     <Clapperboard size={13} style={{ verticalAlign: -2 }} /> <b style={{ color: 'var(--text)' }}>{tr('Dal video:')}</b>
                     {' '}{tr('primo colpo {v2}', { v2: p(v.primo) })}{v.split != null ? ` · split ${p(v.split)}` : ''}{v.transizione != null ? ` · transizioni ${p(v.transizione)}` : ''}
-                    {v.ricariche.length ? ` · ricarica ${p(v.ricariche.reduce((a, b) => a + b, 0) / v.ricariche.length)}` : ''}
-                    {v.movimenti.length ? ` · movimenti ${p(v.movimenti.reduce((a, b) => a + b, 0))} in tutto` : ''}
+                    {v.ricariche.length ? tr(' · ricarica {v}', { v: p(v.ricariche.reduce((a, b) => a + b, 0) / v.ricariche.length) }) : ''}
+                    {v.movimenti.length ? tr(' · movimenti {v0} in tutto', { v0: p(v.movimenti.reduce((a, b) => a + b, 0)) }) : ''}
                   </Link>
                 )
               })()}
@@ -353,7 +353,7 @@ function Stage({ a, r, libretto }: { a: Analisi; r: RisultatoGara; libretto: Lib
                 return (
                   <div className="meta" style={{ marginTop: 4 }}>
                     <b style={{ color: 'var(--text)' }}>{tr('Locandina: stage {numero}', { numero: st.numero })}</b>{ab!.incerti.includes(x.n) && !ab!.manuale ? <span style={{ color: 'var(--accent)' }}>{' '}{tr('(da verificare)')}</span> : ''}{' · '}
-                    {[met ? `${met} metalli` : '', st.bersagli.noShoot ? `${st.bersagli.noShoot} no-shoot` : '', st.flag.mobili ? 'attivazioni' : '', st.flag.manoDebole ? 'mano debole' : st.flag.manoForte ? 'mano forte' : ''].filter(Boolean).join(' · ') || tr('solo carta')}
+                    {[met ? `${met} metalli` : '', st.bersagli.noShoot ? `${st.bersagli.noShoot} no-shoot` : '', st.flag.mobili ? 'attivazioni' : '', st.flag.manoDebole ? tr('mano debole') : st.flag.manoForte ? tr('mano forte') : ''].filter(Boolean).join(' · ') || tr('solo carta')}
                     {' · '}<Link to={`/analisi-gara/${libretto!.id}/stage/${st.numero}`}>{tr('studio dello stage')}</Link>
                   </div>
                 )
@@ -416,11 +416,11 @@ function VerificaAbbinamento({ r, libretto, onClose }: { r: RisultatoGara; libre
                   <div className="title">{tr('Classifica stage {rn} · {v3} punti', { rn, v3: r.valoreStage[rn] })}{ab.incerti.includes(rn) && !ab.manuale ? <span style={{ color: 'var(--accent)', fontWeight: 600 }}>{' '}{tr('· da verificare')}</span> : ''}</div>
                   <div className="meta">{tr('Tu:')}{' '}{s ? `${f2(s.tempo)} s · ${s.A ?? '?'}A ${s.C ?? '?'}C${s.MI ? ` ${s.MI}M` : ''}` : '—'}</div>
                 </div>
-                <select className="select" style={{ width: 'auto' }} aria-label={`Stage della locandina per lo stage ${rn}`} value={mappa[rn]} onChange={(e) => scegli(rn, Number(e.target.value))}>
+                <select className="select" style={{ width: 'auto' }} aria-label={tr('Stage della locandina per lo stage {rn}', { rn })} value={mappa[rn]} onChange={(e) => scegli(rn, Number(e.target.value))}>
                   {opzioni.map((z) => <option key={z.numero} value={z.numero}>{tr('Locandina {numero}', { numero: z.numero })}</option>)}
                 </select>
               </div>
-              {st && libretto.pdf && <div style={{ marginTop: 8 }}><StageDisegno analisiId={libretto.id} pdf={libretto.pdf} pagina={st.pagina} tagliaY={st.tabellaTopY} cimaY={st.disegnoTopY} alt={`Disegno dello stage ${st.numero} del libretto`} /></div>}
+              {st && libretto.pdf && <div style={{ marginTop: 8 }}><StageDisegno analisiId={libretto.id} pdf={libretto.pdf} pagina={st.pagina} tagliaY={st.tabellaTopY} cimaY={st.disegnoTopY} alt={tr('Disegno dello stage {numero} del libretto', { numero: st.numero })} /></div>}
             </div>
           )
         })}
@@ -455,10 +455,10 @@ function Avversari({ r }: { r: RisultatoGara }) {
         <div className="card-title" style={{ marginBottom: 0 }}>{tr('Avversari diretti')}</div>
         <p className="prose" style={{ margin: 0, fontSize: 13 }}>{tr('Ci sono i 3 sopra e i 3 sotto di te e gli avversari che segui (')}<Star size={12} style={{ verticalAlign: -1 }} />{tr('), che ritrovo da soli in ogni gara che importi. Scrivi un nome per aggiungerne altri.')}</p>
         <input className="input" list="elenco-tiratori" placeholder={tr('Nome e cognome')} aria-label={tr('Cerca tiratore')} value={cerca} onChange={(e) => setCerca(e.target.value)} />
-        <datalist id="elenco-tiratori">{candidati.map((c) => <option key={c.num} value={nomeLeggibile(c.nome)}>{c.pos}° {c.cls}</option>)}</datalist>
+        <datalist id="elenco-tiratori">{candidati.map((c) => <option key={c.num} value={nomeLeggibile(c.nome)}>{ord(c.pos)} {c.cls}</option>)}</datalist>
         {cerca.trim() && (trovato ? (
           <div className="row">
-            <span style={{ flex: 1, fontSize: 14 }}>{trovato.pos}° {nomeLeggibile(trovato.nome)}{trovato.cls ? ` · ${trovato.cls}` : ''}</span>
+            <span style={{ flex: 1, fontSize: 14 }}>{ord(trovato.pos)} {nomeLeggibile(trovato.nome)}{trovato.cls ? ` · ${trovato.cls}` : ''}</span>
             <button className="btn" onClick={() => aggiungi(false)}><Plus size={16} />{' '}{tr('Solo qui')}</button>
             <button className="btn primary" onClick={() => aggiungi(true)}><Star size={16} />{' '}{tr('Segui sempre')}</button>
           </div>
@@ -471,7 +471,7 @@ function Avversari({ r }: { r: RisultatoGara }) {
         return (
           <section key={num} className="card">
             <div className="card-title">
-              <span>{numRivali.includes(num) && <Star size={14} color="var(--accent)" style={{ verticalAlign: -2, marginRight: 4 }} />}{c.o.pos}° {nomeBreve(c.o.nome)}{c.o.cls ? ` · ${c.o.cls}` : ''}</span>
+              <span>{numRivali.includes(num) && <Star size={14} color="var(--accent)" style={{ verticalAlign: -2, marginRight: 4 }} />}{ord(c.o.pos)} {nomeBreve(c.o.nome)}{c.o.cls ? ` · ${c.o.cls}` : ''}</span>
               <button className="btn ghost icon" aria-label={tr('Togli avversario')} onClick={async () => {
                 if (numRivali.includes(num)) await setImp('rivali', rivali.filter((n) => trovaPerNome(r, n)?.num !== num))
                 await imposta(base.filter((x) => x !== num))
@@ -513,7 +513,7 @@ function Allenamento({ a, r }: { a: Analisi; r: RisultatoGara }) {
     if (!s?.id) { toast(tr('Nessuna sessione a fuoco in calendario: creala e riprova')); return }
     const lista = [...new Set([...(s.drill ?? []), ...drill.filter((d) => DRILLS.find((x) => x.id === d)?.modalita === 'fuoco')])]
     await db.eventi.update(s.id, { drill: lista })
-    toast(`Drill aggiunti alla sessione del ${fmtMedio(s.data)}`)
+    toast(tr('Drill aggiunti alla sessione del {v0}', { v0: fmtMedio(s.data) }))
   }
 
   return (
@@ -569,12 +569,12 @@ function Riferimento({ r }: { r: RisultatoGara }) {
       <section className="card form">
         <div className="card-title" style={{ marginBottom: 0 }}><span><Crosshair size={18} style={{ verticalAlign: -3 }} />{' '}{tr('Il tuo riferimento')}</span></div>
         <p className="prose" style={{ margin: 0, fontSize: 13 }}>
-          {nome ? `${nome} non era in questa gara (${r.divisione}).` : tr('Scegli un tiratore costante da usare come metro: ti confronto con lui stage per stage, in ogni gara.')}
+          {nome ? tr('{nome} non era in questa gara ({divisione}).', { nome, divisione: r.divisione }) : tr('Scegli un tiratore costante da usare come metro: ti confronto con lui stage per stage, in ogni gara.')}
           {nome ? tr(' Puoi sceglierne un altro.') : ''}
         </p>
         <div className="row">
           <input className="input" style={{ flex: 1 }} list="rif-tiratori" placeholder={tr('Nome e cognome')} aria-label={tr('Tiratore di riferimento')} value={cerca} onChange={(e) => setCerca(e.target.value)} />
-          <datalist id="rif-tiratori">{altri.map((c) => <option key={c.num} value={nomeLeggibile(c.nome)}>{c.pos}° {c.cls}</option>)}</datalist>
+          <datalist id="rif-tiratori">{altri.map((c) => <option key={c.num} value={nomeLeggibile(c.nome)}>{ord(c.pos)} {c.cls}</option>)}</datalist>
           <button className="btn primary" disabled={!trovato} onClick={async () => {
             if (!trovato) return
             const n = nomeLeggibile(trovato.nome)
@@ -598,7 +598,7 @@ function Riferimento({ r }: { r: RisultatoGara }) {
       </div>
       <p className="prose" style={{ margin: 0 }}>
         {c.diff >= 0 ? <>{tr('Gli stai davanti di')}{' '}<b>{f1(c.diff)}</b>{' '}{tr('punti gara')}</> : <>{tr('Ti sta davanti di')}{' '}<b>{f1(-c.diff)}</b>{' '}{tr('punti gara')}</>}
-        {c.completo ? <>{tr(': sei')}{' '}{c.dTempo <= 0 ? <><b>{f2(-c.dTempo)}{' '}{tr('s più veloce')}</b></> : <><b>{tr('{v0} s più lento', { v0: f2(c.dTempo) })}</b></>}{' '}{tr('in totale e hai fatto')}{' '}<b>{c.dPts >= 0 ? `${c.dPts} punti in più` : `${-c.dPts} punti in meno`}</b>.</> : '.'}
+        {c.completo ? <>{tr(': sei')}{' '}{c.dTempo <= 0 ? <><b>{f2(-c.dTempo)}{' '}{tr('s più veloce')}</b></> : <><b>{tr('{v0} s più lento', { v0: f2(c.dTempo) })}</b></>}{' '}{tr('in totale e hai fatto')}{' '}<b>{c.dPts >= 0 ? tr('{dPts} punti in più', { dPts: c.dPts }) : tr('{v0} punti in meno', { v0: -c.dPts })}</b>.</> : '.'}
         {c.mio && c.suo && <>{' '}{tr('Colpi in A: {v1} contro {v3}; miss e no-shoot: {mancati} contro {mancati2}.', { v1: pc(c.mio.aPct), v3: pc(c.suo.aPct), mancati: c.mio.mancati, mancati2: c.suo.mancati })}</>}
       </p>
       {c.conSuoiPunti && c.conSuoiTempi && (

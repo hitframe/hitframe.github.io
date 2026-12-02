@@ -7,13 +7,14 @@
  */
 import * as ed from '@noble/ed25519'
 import { useSyncExternalStore } from 'react'
+import { t } from '../i18n/i18n'
 
 export const CHIAVE_PUBBLICA = '_LbVDOhxqrCuRYejwkSbLTekYqhyJFxAwXfOvWOsIuw'
 export const GIORNI_PROVA = 14
 export const CONTATTO = 'giuseppedeangelis.ipsc@gmail.com'
 
 export type TipoLicenza = 'g14' | 'g30' | 'perpetua'
-export const NOMI_LICENZA: Record<TipoLicenza, string> = { g14: '14 giorni', g30: '30 giorni', perpetua: 'Perpetua' }
+export const NOMI_LICENZA: Record<TipoLicenza, string> = { g14: t('14 giorni'), g30: t('30 giorni'), perpetua: t('Perpetua') }
 export const GIORNI_LICENZA: Record<TipoLicenza, number | null> = { g14: 14, g30: 30, perpetua: null }
 
 export interface DatiLicenza {
@@ -47,14 +48,14 @@ export async function chiavePubblicaDa(privata: string) {
 export async function leggiLicenza(chiave: string): Promise<DatiLicenza | string> {
   const k = chiave.trim().replace(/\s+/g, '')
   const m = k.match(/^HF1-([A-Za-z0-9_-]+)\.([A-Za-z0-9_-]+)$/)
-  if (!m) return 'Il codice non ha il formato giusto: deve iniziare con HF1-.'
+  if (!m) return t('Il codice non ha il formato giusto: deve iniziare con HF1-.')
   try {
     const payload = b64u.dec(m[1])
     const ok = await ed.verifyAsync(b64u.dec(m[2]), payload, b64u.dec(CHIAVE_PUBBLICA))
-    if (!ok) return 'Codice non valido.'
+    if (!ok) return t('Codice non valido.')
     return JSON.parse(new TextDecoder().decode(payload)) as DatiLicenza
   } catch {
-    return 'Codice non valido.'
+    return t('Codice non valido.')
   }
 }
 
@@ -110,5 +111,5 @@ export function scadenzaPer(t: TipoLicenza, da = oggi()): string | null {
 }
 
 export class ErroreSolaLettura extends Error {
-  constructor() { super('Periodo di prova finito: Hitframe è in sola lettura. Inserisci una licenza in Impostazioni per continuare.') }
+  constructor() { super(t('Periodo di prova finito: Hitframe è in sola lettura. Inserisci una licenza in Impostazioni per continuare.')) }
 }

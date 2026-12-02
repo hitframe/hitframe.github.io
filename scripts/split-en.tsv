@@ -1,0 +1,269 @@
+Torna a Hitframe	Back to Hitframe
+Nuovo video	New video
+Carica il video	Load the video
+Split dal video POV	Splits from your POV video
+Beep, colpi e split	Beep, shots and splits
+dal tuo video	from your video
+Carichi la run, trovo il beep del RO e ogni colpo. Il video resta sul telefono.	Load the run, I find the RO's beep and every shot. The video stays on your phone.
+Scegli il video	Choose the video
+oppure trascinalo qui dal Mac	or drag it here from your computer
+Come si usa	How to use it
+Scegli il video. Se è lungo, prendilo da «File» invece che da «Foto».	Choose the video. If it's long, pick it from «Files» instead of «Photos».
+Scrivi tempo e colpi del timer: il conteggio si allinea da solo.	Enter the timer's time and shots: the count aligns by itself.
+Scorri la timeline col dito, controlla ogni colpo e correggi col cursore.	Scroll the timeline with your finger, check every shot and fix it with the cursor.
+Vai su Esporta: video con grafica, solo grafica o dati.	Go to Export: video with graphics, graphics only or data.
+Run salvate	Saved runs
+Riproduci	Play
+Grafica	Graphics
+Posizione nel video	Position in the video
+Velocità: normale	Speed: normal
+Meno zoom	Zoom out
+Più zoom	Zoom in
+Timeline: trascina per scorrere, due dita per lo zoom, tocca per saltare	Timeline: drag to scroll, two fingers to zoom, tap to jump
+Vai al beep	Go to the beep
+Colpo precedente	Previous shot
+Fotogramma precedente	Previous frame
+Fotogramma successivo	Next frame
+Colpo successivo	Next shot
+Correzioni nel punto del cursore	Corrections at the cursor
+Colpo	Shot
+Togli	Remove
+Beep qui	Beep here
+Fine qui	End here
+Annulla	Undo
+Leggo l'audio…	Reading the audio…
+Dal timer	From the timer
+facoltativo, ma rende il conteggio più preciso	optional, but makes the count more accurate
+Tempo (s)	Time (s)
+Colpi	Shots
+Tempo ufficiale: il totale coincide col timer del RO	Official time: the total matches the RO's timer
+L'ultimo colpo resta dov'è, sposto di pochi millisecondi l'inizio del conteggio. Gli split non cambiano.	The last shot stays where it is, I shift the start of the count by a few milliseconds. The splits don't change.
+Gara / stage	Match / stage
+es. Top Training · Stage 6	e.g. Top Training · Stage 6
+Data della run	Run date
+tocca una riga per vederla nel video	tap a row to see it in the video
+Dal beep	From the beep
+Tipo e bersaglio	Type and target
+Distanza tipica dei bersagli (m)	Typical target distance (m)
+Tocca la matita di un colpo per indicare ricarica, movimento, ferro o un bersaglio più lontano: in Hitframe i tempi finiscono nella fascia giusta e il confronto con il profilo è più vero.	Tap a shot's pencil to mark a reload, movement, steel or a farther target: in Hitframe the times go into the right band and the comparison with your profile is more accurate.
+Cosa c'è prima del colpo	What comes before the shot
+Bersaglio	Target
+Distanza (m)	Distance (m)
+altra distanza in metri	other distance in metres
+Stesso bersaglio e distanza ai colpi dopo	Same target and distance for the following shots
+Fatto	Done
+Sensibilità del motore	Engine sensitivity
+Sensibilità:	Sensitivity:
+A sinistra più severo (meno rumori), a destra più permissivo (meno colpi persi).	Left is stricter (less noise), right is more permissive (fewer missed shots).
+Split minimo:	Minimum split:
+Evita di contare l'eco come secondo colpo.	Avoids counting the echo as a second shot.
+Togli tutte le correzioni a mano	Remove all manual corrections
+Porta i tempi in Hitframe: li colleghi all'allenamento, a un drill o allo stage della gara, e aggiornano le tue abilità. Se ti serve il video con la grafica, esportalo prima: uscendo da qui il video si chiude.	Bring the times into Hitframe: you link them to a training session, a drill or a match stage, and they update your skills. If you need the video with graphics, export it first: leaving here closes the video.
+Salva in Hitframe	Save in Hitframe
+Storico	History
+Salva questa run	Save this run
+CSV di tutte le run	CSV of all runs
+Esporta	Export
+Cosa vuoi esportare	What do you want to export
+Video con grafica	Video with graphics
+Il tuo video con tempo, colpi e split sopra. Pronto per Instagram.	Your video with time, shots and splits on top. Ready for Instagram.
+Solo la grafica	Graphics only
+Da mettere sopra al video in CapCut, LumaFusion, Final Cut o Premiere.	To put over the video in CapCut, LumaFusion, Final Cut or Premiere.
+Dati e taratura	Data and calibration
+CSV per Excel o Numbers, JSON, e il pacchetto che insegna al motore la tua camera.	CSV for Excel or Numbers, JSON, and the package that teaches the engine your camera.
+Maschera	Mask
+Nome	Name
+Pulita	Clean
+Scritta in alto a sinistra	Text at top left
+Es. MARIO ROSSI	E.g. JOHN SMITH
+Stile	Style
+Solo numeri	Numbers only
+Durata	Length
+Solo la run	Run only
+Video intero	Whole video
+Risoluzione	Resolution
+Originale	Original
+Formato della grafica	Graphics format
+Video su verde chroma	Video on chroma green
+PNG trasparenti	Transparent PNGs
+Logo del poligono in alto a destra	Range logo at top right
+Nessuno	None
+Scritta in alto al centro	Text at top centre
+vuota = niente scritta	empty = no text
+Crea video	Create video
+Salva o condividi	Save or share
+Sull'iPhone si apre il menu Condividi: scegli «Salva video» per averlo nel Rullino, oppure mandalo direttamente a CapCut o Instagram.	On iPhone the Share menu opens: choose «Save Video» to put it in your Camera Roll, or send it straight to CapCut or Instagram.
+Scarica gli split (CSV)	Download the splits (CSV)
+Scarica i dati completi (JSON)	Download the full data (JSON)
+Copia gli split negli appunti	Copy the splits to the clipboard
+Pacchetto taratura per Claude	Calibration package for Claude
+Il pacchetto contiene l'audio della run e i colpi come li hai corretti tu. Allegalo nella chat: così il motore impara la tua camera.	The package contains the run's audio and the shots as you corrected them. Attach it in the chat: that way the engine learns your camera.
+Post per Instagram	Instagram post
+dai dati di questa run	from this run's data
+Formato	Format
+Reel POV	POV Reel
+Carosello domande e risposte	Q&A carousel
+Post singolo	Single post
+Tono	Tone
+Sobrio	Understated
+Tecnico	Technical
+Autoironico	Self-deprecating
+Cosa vuoi raccontare	What you want to tell
+(facoltativo)	(optional)
+es. primo stage del match, mancato un popper, ricarica lenta	e.g. first stage of the match, missed a popper, slow reload
+Scrivi caption e hashtag	Write caption and hashtags
+Copia il testo da incollare in Claude	Copy the text to paste into Claude
+Scrive Claude con il tuo account: nessun costo in più. Il risultato lo puoi modificare qui sotto prima di copiarlo.	Claude writes it with your account: no extra cost. You can edit the result below before copying it.
+Proposta	Proposal
+Testo del post	Post text
+Copia tutto	Copy all
+Un'altra versione	Another version
+Senza volto e senza fare il guru: i numeri della run parlano da soli.	No face and no guru talk: the run's numbers speak for themselves.
+Sezioni	Sections
+Errore tecnico: 	Technical error: 
+ (riga 	 (line 
+). Mandami uno screenshot di questa riga.	). Send me a screenshot of this line.
+. Mandami uno screenshot di questa riga.	. Send me a screenshot of this line.
+Dettagli copiati: incollali nella chat	Details copied: paste them in the chat
+Leggo l'audio… (1/3)	Reading the audio… (1/3)
+Leggo l'audio… (2/3)	Reading the audio… (2/3)
+Leggo l'audio… (3/3)	Reading the audio… (3/3)
+Presa dal video.	Taken from the video.
+Presa dalla data del file: controllala.	Taken from the file date: check it.
+Non trovo la data nel video: scegli il giorno della run.	I can't find the date in the video: choose the day of the run.
+Scelta da te.	Chosen by you.
+File grande (	Large file (
+ GB): provo, ma se si blocca taglia la run e ricaricala.	 GB): I'll try, but if it freezes trim the run and load it again.
+Questo video non ha una traccia audio: senza audio non posso trovare beep e colpi.	This video has no audio track: without audio I can't find the beep and shots.
+Non riesco a leggere l'audio di questo file.	I can't read the audio of this file.
+ Puoi comunque scorrere il video. Tocca questa riga per copiare i dettagli e mandameli.	 You can still scroll through the video. Tap this line to copy the details and send them to me.
+Beep non trovato. Porta il cursore sul beep e premi «Beep qui».	Beep not found. Move the cursor to the beep and press «Beep here».
+tolto a mano	removed by hand
+dopo la fine	after the end
+ Allineato al tempo ufficiale 	 Aligned to the official time 
+ s (inizio conteggio spostato di 	 s (count start shifted by 
+ L'ultimo colpo cade a 	 The last shot falls at 
+ s, lontano dal timer (	 s, far from the timer (
+): controlla colpi e «Fine qui».	): check shots and «End here».
+Beep a 	Beep at 
+ (a mano)	 (by hand)
+ colpi	 shots
+ da verificare (tratteggiati)	 to check (dashed)
+aggiunti 	added 
+ per arrivare ai colpi del timer	 to reach the timer's shot count
+esclusi 	excluded 
+ oltre i colpi del timer	 beyond the timer's shot count
+finale allineato al tempo del timer	end aligned to the timer's time
+fine run messa a mano	run end set by hand
+ Controlla l'ultimo colpo: arriva 	 Check the last shot: it comes 
+ s dopo il precedente.	 s after the previous one.
+ Beep incerto: nell'audio non c'è un bip chiaro (vento? camera partita tardi?). Controllalo e, se serve, usa «Beep qui».	 Uncertain beep: there's no clear beep in the audio (wind? camera started late?). Check it and, if needed, use «Beep here».
+ Il telefono ha letto solo 	 The phone only read 
+ s di audio su 	 s of audio out of 
+: dopo quel punto non posso contare colpi.	: after that point I can't count shots.
+ Trovati 	 Found 
+ colpi su 	 shots out of 
+: controllali con le frecce.	: check them with the arrows.
+Primo colpo	First shot
+da verificare	to check
+aggiunto: verifica	added: check
+a mano	by hand
+Primo (s)	First (s)
+Split medio	Average split
+Diff. dal timer	Diff. from timer
+Split migliore	Best split
+ · la più lunga	 · the longest
+Il video risulta avviato ma non avanza. Tocca questa riga per copiare i dettagli e mandameli.	The video seems started but isn't advancing. Tap this line to copy the details and send them to me.
+Il video si è fermato da solo. Tocca questa riga per copiare i dettagli e mandameli.	The video stopped by itself. Tap this line to copy the details and send them to me.
+Il video avanza ma la pagina non si aggiorna. Tocca questa riga per copiare i dettagli e mandameli.	The video is advancing but the page isn't updating. Tap this line to copy the details and send them to me.
+Il video non parte (	The video won't start (
+). Tocca questa riga per copiare i dettagli e mandameli.	). Tap this line to copy the details and send them to me.
+Velocità: 	Speed: 
+un quarto	a quarter
+Velocità normale	Normal speed
+Rallentatore ½	Slow motion ½
+Rallentatore ¼	Slow motion ¼
+Beep non ancora impostato	Beep not set yet
+Nessun colpo	No shots
+Sei dopo l'ultimo colpo	You're after the last shot
+Sei prima del primo colpo	You're before the first shot
+Analisi in corso…	Analysing…
+Prima del colpo 1	Before shot 1
+Dopo l'ultimo (	After the last (
+Tra colpo 	Between shot 
+Errore tecnico (	Technical error (
+Prima metti il beep	Set the beep first
+Prima del beep non si contano colpi	Shots before the beep don't count
+C'è già un colpo qui	There's already a shot here
+Colpo 	Shot 
+ aggiunto	 added
+Nessun colpo vicino al cursore	No shot near the cursor
+ tolto	 removed
+Porta il cursore sull'ultimo colpo della run	Move the cursor to the run's last shot
+Fine run al colpo 	Run end at shot 
+Correzioni tolte	Corrections removed
+Aspetta un attimo e riprova	Wait a moment and try again
+Download avviato	Download started
+Carica prima un video	Load a video first
+Split copiati	Splits copied
+Copia non riuscita in questo browser	Copy failed in this browser
+Non riesco a passare i dati: usa “Scarica i dati (JSON)”	I can't pass the data: use “Download the data (JSON)”
+ · estrazione 	 · draw 
+Ricarica in movimento	Reload on the move
+Ricarica in mov.	Reload on move
+Applicato a 	Applied to 
+ colpi · 	 shots · 
+Run salvata nello storico	Run saved in the history
+Questo browser non permette di salvare: usa il CSV	This browser doesn't allow saving: use the CSV
+Storico vuoto	History is empty
+Un MP4 con la grafica su fondo magenta. In CapCut: Overlay, poi Rimuovi sfondo e Chroma key sul magenta. Lo stesso in LumaFusion.	An MP4 with the graphics on a magenta background. In CapCut: Overlay, then Remove background and Chroma key on magenta. Same in LumaFusion.
+Crea il video	Create the video
+Crea lo ZIP della grafica	Create the graphics ZIP
+Crea il video della grafica	Create the graphics video
+Logo GDA in alto a sinistra.	GDA logo at top left.
+Logo Revint in alto a sinistra, Vado La Mola a destra.	Revint logo at top left, Vado La Mola on the right.
+Il tuo nome o le iniziali al posto di GDA.	Your name or initials instead of GDA.
+Solo tempo, colpi e split: niente loghi né scritte.	Only time, shots and splits: no logos or text.
+Sull'iPhone si apre il menu Condividi: scegli «Salva in File», poi passalo al Mac.	On iPhone the Share menu opens: choose «Save to Files», then move it to your computer.
+Prima carica il video e controlla il beep	Load the video and check the beep first
+Pronto: tocca «Salva o condividi»	Ready: tap «Save or share»
+Non riuscito	Failed
+Creazione non riuscita: 	Creation failed: 
+. Prova con 1080p e «Solo la run».	. Try 1080p and «Run only».
+Fotogramma 	Frame 
+Unisco l'audio…	Merging the audio…
+ · audio originale	 · original audio
+Allinealo a 	Align it to 
+ s del video originale.	 s of the original video.
+Allinealo all'inizio del video.	Align it to the start of the video.
+questo browser non può creare video	this browser can't create videos
+Registro in tempo reale… tieni la pagina aperta	Recording in real time… keep the page open
+ · primo fotogramma a 	 · first frame at 
+ s del video	 s of the video
+questo browser non può creare video: aggiorna iOS o usa Safari	this browser can't create videos: update iOS or use Safari
+Registro in tempo reale… tieni la pagina aperta e lo schermo acceso	Recording in real time… keep the page open and the screen on
+ s · modalità compatibile	 s · compatibility mode
+Nessuna AI collegata: metti la chiave in Hitframe › Io › Impostazioni › Assistente AI, oppure copia il testo e incollalo nell'app Claude.	No AI connected: add the key in Hitframe › Me › Settings › AI assistant, or copy the text and paste it into the Claude app.
+Scrive l'AI collegata in Hitframe con la tua chiave. Il risultato lo puoi modificare qui sotto prima di copiarlo.	The AI connected in Hitframe writes it with your key. You can edit the result below before copying it.
+Carica prima una run	Load a run first
+Copiato: incollalo in Claude	Copied: paste it into Claude
+Copia non riuscita	Copy failed
+Nessuna AI collegata: usa «Copia il testo»	No AI connected: use «Copy the text»
+L'AI sta scrivendo…	The AI is writing…
+Permesso negato: usa «Copia il testo»	Permission denied: use «Copy the text»
+Troppe richieste: riprova tra poco	Too many requests: try again shortly
+Non riuscito: riprova	Failed: try again
+Copiato: incollalo su Instagram	Copied: paste it into Instagram
+Seleziona e copia a mano	Select and copy by hand
+Tempo	Time
+Primo	First
+modificabile	editable
+<tr><td colspan="4" class="muted">Nessun colpo.</td></tr>	<tr><td colspan="4" class="muted">No shots.</td></tr>
+<b>Colpo 	<b>Shot 
+COLPI	SHOTS
+TEMPO	TIME
+<span class="hint">Carica una run per avere i numeri.</span>	<span class="hint">Load a run to get the numbers.</span>
+metà	half
+motore 3.2 · b24	engine 3.2 · b24
+Nessuna run salvata.	No saved runs.
+<li class="hint">Nessuna run salvata.</li>	<li class="hint">No saved runs.</li>

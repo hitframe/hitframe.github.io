@@ -5,6 +5,7 @@
 import type { BersaglioColpo, Classe, Corsa, Prova, TempiPersonali, TipoBersaglioColpo, TipoIntervallo } from '../db/types'
 import type { Drill } from '../allenamento/drills'
 import { misuraTempi } from '../allenamento/drills'
+import { t as tr } from '../i18n/i18n'
 
 /** Dati come li esporta GDA Split (JSON, storico, passaggio diretto). */
 export interface RunSplit {
@@ -28,7 +29,7 @@ export const CHIAVE_ARRIVO = 'hf-split-in-arrivo'
 export const CHIAVE_STORICO_SPLIT = 'gda-split-history'
 
 export const NOMI_TIPO: Record<TipoIntervallo, string> = {
-  primo: 'Primo colpo', split: 'Split', transizione: 'Transizione', ricarica: 'Ricarica', movimento: 'Movimento', ricaricaMov: 'Ricarica in movimento', lungo: 'Da indicare',
+  primo: tr('Primo colpo'), split: 'Split', transizione: tr('Transizione'), ricarica: tr('Ricarica'), movimento: tr('Movimento'), ricaricaMov: tr('Ricarica in movimento'), lungo: tr('Da indicare'),
 }
 
 /** Prima classificazione dai soli tempi: sotto 0,5 s split, sotto 1 s transizione, oltre lo decide il tiratore. */
@@ -62,7 +63,7 @@ export function daRunSplit(r: RunSplit): Omit<Corsa, 'id'> {
     creato: new Date().toISOString(),
     data,
     dataFonte: fonte,
-    titolo: (r.stage || r.file || 'Run').trim(),
+    titolo: (r.stage || r.file || tr('Run')).trim(),
     file: r.file ?? '',
     colpi,
     tipi,
@@ -99,20 +100,20 @@ export const impronta = (c: Pick<Corsa, 'file' | 'colpi'>) => `${c.file}|${c.col
 export type Metrica = 'estrazione' | 'primoColpo' | 'split' | 'transizione' | 'ricarica' | 'movimento' | 'ricaricaMov'
 
 export const METRICHE: { k: Metrica; nome: string; desc: string; profilo?: keyof TempiPersonali }[] = [
-  { k: 'estrazione', nome: 'Estrazione', desc: 'Dal beep al primo colpo, da mani in resa e arma in fondina', profilo: 'estrazione' },
-  { k: 'primoColpo', nome: 'Primo colpo in gara', desc: 'Dal beep al primo colpo negli stage, qualunque partenza' },
-  { k: 'split', nome: 'Split', desc: 'Tra due colpi sullo stesso bersaglio', profilo: 'split' },
-  { k: 'transizione', nome: 'Transizione', desc: 'Tra un bersaglio e il successivo, senza spostarti' },
-  { k: 'ricarica', nome: 'Ricarica', desc: 'Dall’ultimo colpo al primo dopo il cambio caricatore', profilo: 'ricarica' },
-  { k: 'movimento', nome: 'Movimento', desc: 'Dall’ultimo colpo in una posizione al primo nella successiva' },
-  { k: 'ricaricaMov', nome: 'Ricarica in movimento', desc: 'Cambio caricatore mentre ti sposti: dall’ultimo colpo al primo nella nuova posizione' },
+  { k: 'estrazione', nome: tr('Estrazione'), desc: tr('Dal beep al primo colpo, da mani in resa e arma in fondina'), profilo: 'estrazione' },
+  { k: 'primoColpo', nome: tr('Primo colpo in gara'), desc: tr('Dal beep al primo colpo negli stage, qualunque partenza') },
+  { k: 'split', nome: 'Split', desc: tr('Tra due colpi sullo stesso bersaglio'), profilo: 'split' },
+  { k: 'transizione', nome: tr('Transizione'), desc: tr('Tra un bersaglio e il successivo, senza spostarti') },
+  { k: 'ricarica', nome: tr('Ricarica'), desc: tr('Dall’ultimo colpo al primo dopo il cambio caricatore'), profilo: 'ricarica' },
+  { k: 'movimento', nome: tr('Movimento'), desc: tr('Dall’ultimo colpo in una posizione al primo nella successiva') },
+  { k: 'ricaricaMov', nome: tr('Ricarica in movimento'), desc: tr('Cambio caricatore mentre ti sposti: dall’ultimo colpo al primo nella nuova posizione') },
 ]
 
 export interface Campione { v: number; data: string; corsaId?: number; d: number | null; bers: TipoBersaglioColpo }
 
 /** Fasce per confrontare tempi omogenei: la base è "carta fino a 8 m" (come i tempi del profilo). */
 export type Fascia = 'base' | 'media' | 'lunga' | 'ferro' | 'mini'
-export const NOMI_FASCIA: Record<Fascia, string> = { base: 'carta fino a 8\u00a0m', media: 'carta 9–15\u00a0m', lunga: 'carta oltre 15\u00a0m', ferro: 'su ferro', mini: 'mini carta' }
+export const NOMI_FASCIA: Record<Fascia, string> = { base: tr('carta fino a 8 m'), media: 'carta 9–15\u00a0m', lunga: tr('carta oltre 15 m'), ferro: 'su ferro', mini: tr('mini carta') }
 export function fasciaDi(c: Pick<Campione, 'd' | 'bers'>): Fascia {
   if (c.bers === 'ferro') return 'ferro'
   if (c.bers === 'mini') return 'mini'
@@ -293,6 +294,6 @@ export function provaDaCorsa(c: Corsa, drillId: string, major: boolean): Omit<Pr
     major,
     hf: null,
     eventoId: c.eventoId,
-    note: `Da GDA Split${c.file ? ` · ${c.file}` : ''}`,
+    note: tr('Da GDA Split{v0}', { v0: c.file ? ` · ${c.file}` : '' }),
   }
 }

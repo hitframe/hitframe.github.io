@@ -10,7 +10,7 @@ import { fmtMedio, fromKey, toKey } from '../lib/date'
 import { Sheet, useToast } from './ui'
 import { t as tr } from '../i18n/i18n'
 
-const GIORNI = ['Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab', 'Dom'] // indice 0 = lunedì
+const GIORNI = [tr('Lun'), tr('Mar'), tr('Mer'), tr('Gio'), tr('Ven'), tr('Sab'), tr('Dom')] // indice 0 = lunedì
 
 interface Sessione { data: string; tipo: 'fuoco' | 'bianco'; fase: FaseProgramma; nFase: number; drill: Drill[] }
 
@@ -71,7 +71,7 @@ export default function ProgrammaForm({ programma: p, onClose }: { programma: Pr
     for (const s of sessioni) {
       const ev: Evento = {
         tipo: s.tipo,
-        titolo: `${s.tipo === 'fuoco' ? 'Fuoco' : 'In bianco'} · ${p.nome} · ${s.fase.titolo}`,
+        titolo: `${s.tipo === 'fuoco' ? tr('Fuoco') : tr('In bianco')} · ${p.nome} · ${s.fase.titolo}`,
         data: s.data,
         dataFine: s.data,
         ora: s.tipo === 'fuoco' ? oraFuoco : oraBianco,
@@ -87,7 +87,7 @@ export default function ProgrammaForm({ programma: p, onClose }: { programma: Pr
       }
       ids.push((await db.eventi.add(ev)) as number)
     }
-    toast(`${ids.length} sessioni aggiunte al calendario`)
+    toast(tr('{length} sessioni aggiunte al calendario', { length: ids.length }))
     onClose()
     for (const id of ids) await dopoSalvataggio(id)
   }

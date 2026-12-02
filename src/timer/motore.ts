@@ -1,3 +1,4 @@
+import { t as tr } from '../i18n/i18n'
 /**
  * Shot timer nel browser: beep con Web Audio e rilevamento dei colpi dal microfono
  * con un AudioWorklet (precisione al campione, nessuna dipendenza dal frame rate).
@@ -191,8 +192,8 @@ export class ShotTimer {
       }
     } catch (e) {
       const msg = e instanceof DOMException && e.name === 'NotAllowedError'
-        ? 'Permesso del microfono negato: abilitalo nelle impostazioni del browser.'
-        : 'Audio non disponibile su questo dispositivo.'
+        ? tr('Permesso del microfono negato: abilitalo nelle impostazioni del browser.')
+        : tr('Audio non disponibile su questo dispositivo.')
       this.on.errore?.(msg)
       this.imposta('pronto')
     }

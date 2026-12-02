@@ -8,13 +8,13 @@ import { obiettivoPer } from '../allenamento/drills'
 import { fmt2, trovaDrill, tuttiDrill } from '../allenamento/servizi'
 import { db, getImp, normalizzaProfilo, setImp } from '../db/db'
 import { OPZIONI_DEFAULT, ShotTimer, type OpzioniTimer, type Ritardo, type StatoTimer } from '../timer/motore'
-import { t as tr } from '../i18n/i18n'
+import { t as tr, SEP } from '../i18n/i18n'
 
 const ETICHETTE: Record<StatoTimer, string> = {
-  pronto: 'Pronto',
+  pronto: tr('Pronto'),
   attesa: 'Standby…',
-  ascolto: 'In ascolto',
-  fermo: 'Fermo',
+  ascolto: tr('In ascolto'),
+  fermo: tr('Fermo'),
 }
 
 export default function Timer() {
@@ -68,7 +68,7 @@ export default function Timer() {
   useEffect(() => {
     if (drill) {
       setModo(drill.modalita)
-      if (drill.modalita === 'bianco' && profilo) setParTxt(obiettivoPer(drill, profilo.classe).toFixed(2).replace('.', ','))
+      if (drill.modalita === 'bianco' && profilo) setParTxt(obiettivoPer(drill, profilo.classe).toFixed(2).replace('.', SEP))
     }
   }, [drill?.id, profilo?.classe]) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -120,7 +120,7 @@ export default function Timer() {
   // a fine giro, se la ripetizione è attiva, conta il recupero e riparte
   useEffect(() => {
     if (stato !== 'fermo' || !cicloRef.current.inCiclo) return
-    if (ciclo.giri && giro >= ciclo.giri) { cicloRef.current.inCiclo = false; setInCiclo(false); toast(`Serie finita: ${giro} ripetizioni`); return }
+    if (ciclo.giri && giro >= ciclo.giri) { cicloRef.current.inCiclo = false; setInCiclo(false); toast(tr('Serie finita: {giro} ripetizioni', { giro })); return }
     let resta = ciclo.recupero
     setConto(resta)
     window.clearInterval(cicloRef.current.attesa)
@@ -167,7 +167,7 @@ export default function Timer() {
 
       <div className="fields-2">
         <Segmented label={tr('Modalità')} value={modo} onChange={(v) => { setModo(v); setColpi([]) }}
-          options={[{ value: 'fuoco', label: 'A fuoco' }, { value: 'bianco', label: 'In bianco' }]} />
+          options={[{ value: 'fuoco', label: tr('A fuoco') }, { value: 'bianco', label: tr('In bianco') }]} />
         <select className="select" aria-label={tr('Drill')} value={drillId} onChange={(e) => setDrillId(e.target.value)}>
           <option value="">{tr('Nessun drill')}</option>
           {elenco.filter((d) => d.modalita === modo).map((d) => <option key={d.id} value={d.id}>{d.nome}</option>)}
@@ -179,7 +179,7 @@ export default function Timer() {
           <div className="field">
             <span className="label">{tr('Partenza')}</span>
             <Segmented<Ritardo> label={tr('Ritardo partenza')} value={opz.ritardo} onChange={(v) => salvaOpzioni({ ...opz, ritardo: v })}
-              options={[{ value: 'casuale', label: `Casuale ${opz.ritardoMin}–${opz.ritardoMax} s` }, { value: 'fisso', label: `Fisso ${opz.ritardoFisso} s` }, { value: 'immediato', label: 'Subito' }]} />
+              options={[{ value: 'casuale', label: tr('Casuale {ritardoMin}–{ritardoMax} s', { ritardoMin: opz.ritardoMin, ritardoMax: opz.ritardoMax }) }, { value: 'fisso', label: tr('Fisso {ritardoFisso} s', { ritardoFisso: opz.ritardoFisso }) }, { value: 'immediato', label: tr('Subito') }]} />
           </div>
           {modo === 'fuoco' && (
             <>
@@ -206,7 +206,7 @@ export default function Timer() {
 
       <section className={`timer-display${parFlash ? ' flash' : ''}`} aria-live="polite">
         <div className="timer-stato">
-          {inCiclo && conto != null ? `Recupero · riparte tra ${conto} s` : ETICHETTE[stato]}{modo === 'fuoco' && attivo ? ` · ${colpi.length} colpi` : ''}
+          {inCiclo && conto != null ? tr('Recupero · riparte tra {conto} s', { conto }) : ETICHETTE[stato]}{modo === 'fuoco' && attivo ? tr(' · {n} colpi', { n: colpi.length }) : ''}
           {inCiclo && <>{' '}{tr('· ripetizione {giro}', { giro })}{ciclo.giri ? ` di ${ciclo.giri}` : ''}</>}
         </div>
         <div className="timer-tempo">{modo === 'fuoco' ? fmt2(ultimo ?? 0) : par ? fmt2(par) : '—'}</div>
@@ -274,14 +274,14 @@ export default function Timer() {
         <section className="card">
           <div className="card-title">{tr('Colpi')}</div>
           <table className="colpi">
-            <thead><tr><th>#</th><th>{tr('Tempo')}</th><th>{tr('Split')}</th><th><span className="sr-only">{tr('Elimina')}</span></th></tr></thead>
+            <thead><tr><th>#</th><th>{tr('Tempo')}</th><th>{'Split'}</th><th><span className="sr-only">{tr('Elimina')}</span></th></tr></thead>
             <tbody>
               {colpi.map((c, i) => (
                 <tr key={i}>
                   <td>{i + 1}</td>
                   <td>{fmt2(c)}</td>
                   <td>{i ? fmt2(c - colpi[i - 1]) : '—'}</td>
-                  <td>{!attivo && <button className="btn icon ghost" onClick={() => rimuovi(i)} aria-label={`Elimina colpo ${i + 1} (eco)`}><X size={16} /></button>}</td>
+                  <td>{!attivo && <button className="btn icon ghost" onClick={() => rimuovi(i)} aria-label={tr('Elimina colpo {v0} (eco)', { v0: i + 1 })}><X size={16} /></button>}</td>
                 </tr>
               ))}
             </tbody>

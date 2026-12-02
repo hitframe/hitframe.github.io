@@ -10,9 +10,9 @@ import { Empty, PageHeader } from '../components/ui'
 import { db } from '../db/db'
 import { TIPI_EVENTO, type Evento, type TipoEvento } from '../db/types'
 import { capitalize, fmt, fmtLungo, fromKey, oggiKey, toKey } from '../lib/date'
-import { t as tr } from '../i18n/i18n'
+import { t as tr, LOCALE_TAG } from '../i18n/i18n'
 
-const DOW = ['Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab', 'Dom']
+const DOW = [tr('Lun'), tr('Mar'), tr('Mer'), tr('Gio'), tr('Ven'), tr('Sab'), tr('Dom')]
 
 export default function Calendario() {
   const [params, setParams] = useSearchParams()
@@ -92,7 +92,7 @@ export default function Calendario() {
                 className={cls}
                 onClick={() => setSelezionato(k)}
                 onDoubleClick={() => setForm({ data: k })}
-                aria-label={`${d.toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long' })}${evs.length ? `, ${evs.length} eventi` : ''}`}
+                aria-label={`${d.toLocaleDateString(LOCALE_TAG, { weekday: 'long', day: 'numeric', month: 'long' })}${evs.length ? `, ${evs.length} eventi` : ''}`}
                 aria-pressed={k === selezionato}
               >
                 {d.getDate()}
@@ -122,7 +122,7 @@ export default function Calendario() {
             {delGiorno.map((e) => <EventoItem key={e.id} e={e} conData={false} onClick={() => setForm({ evento: e })} />)}
           </div>
         ) : (
-          <Empty text="Niente in programma." action={
+          <Empty text={tr('Niente in programma.')} action={
             <div className="row" style={{ justifyContent: 'center' }}>
               <button className="btn" onClick={() => setForm({ data: selezionato, tipo: 'fuoco' })}><span className="dot fuoco" />{' '}{tr('Fuoco')}</button>
               <button className="btn" onClick={() => setForm({ data: selezionato, tipo: 'bianco' })}><span className="dot bianco" />{' '}{tr('In bianco')}</button>

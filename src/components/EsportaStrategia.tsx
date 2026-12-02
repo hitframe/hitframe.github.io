@@ -17,7 +17,7 @@ import StageScheda, { type DatiScheda } from './StageScheda'
 import { Sheet, useToast } from './ui'
 import { t } from '../i18n/i18n'
 
-const etichettaProfilo = (p: { divisione: string; classe: string }) => `${p.divisione} · classe ${p.classe}`
+const etichettaProfilo = (p: { divisione: string; classe: string }) => t('{divisione} · classe {classe}', { divisione: p.divisione, classe: p.classe })
 
 /** Lo stage che stai guardando: immagine o PDF. */
 export function EsportaStage({ d, onClose }: { d: DatiScheda; onClose: () => void }) {
@@ -28,16 +28,16 @@ export function EsportaStage({ d, onClose }: { d: DatiScheda; onClose: () => voi
 
   async function esegui(tipo: 'jpg' | 'pdf') {
     if (!nodo.current) return
-    setLavoro(tipo === 'jpg' ? 'Preparo l’immagine…' : 'Preparo il PDF…')
+    setLavoro(tipo === 'jpg' ? t('Preparo l’immagine…') : t('Preparo il PDF…'))
     try {
       const blob = tipo === 'jpg' ? await jpegDaNodo(nodo.current) : await pdfDaNodo(nodo.current, { classe: 'per-pdf' })
-      const esito = await condividiOScarica(new File([blob], `${nome}.${tipo}`, { type: tipo === 'jpg' ? 'image/jpeg' : 'application/pdf' }), `Stage ${d.nGara}`)
-      if (esito === 'scaricato') toast(tipo === 'jpg' ? 'Immagine salvata' : 'PDF salvato')
+      const esito = await condividiOScarica(new File([blob], `${nome}.${tipo}`, { type: tipo === 'jpg' ? 'image/jpeg' : 'application/pdf' }), t('Stage {nGara}', { nGara: d.nGara }))
+      if (esito === 'scaricato') toast(tipo === 'jpg' ? t('Immagine salvata') : t('PDF salvato'))
     } catch { toast(t('Non riesco a creare il file')) } finally { setLavoro('') }
   }
 
   return (
-    <Sheet title={`Condividi lo stage ${d.nGara}`} onClose={onClose}>
+    <Sheet title={t('Condividi lo stage {nGara}', { nGara: d.nGara })} onClose={onClose}>
       <div className="form">
         <div className="row">
           <button className="btn primary" onClick={() => esegui('jpg')} disabled={!!lavoro}><Share2 size={18} />{' '}{t('Immagine')}</button>
@@ -84,7 +84,7 @@ export function EsportaGara({ a, onClose }: { a: AnalisiGara; onClose: () => voi
 
   async function pdf() {
     if (!nodo.current) return
-    setLavoro('Preparo il PDF di tutti gli stage…')
+    setLavoro(t('Preparo il PDF di tutti gli stage…'))
     try {
       const blob = await pdfDaNodo(nodo.current, { nuovaPagina: true, classe: 'per-pdf' })
       const esito = await condividiOScarica(new File([blob], `${nomeFileDa(gara)}-strategia.pdf`, { type: 'application/pdf' }), gara)
@@ -93,7 +93,7 @@ export function EsportaGara({ a, onClose }: { a: AnalisiGara; onClose: () => voi
   }
 
   async function file() {
-    setLavoro('Preparo il file per il team…')
+    setLavoro(t('Preparo il file per il team…'))
     try {
       const p = await creaPacchetto(a, profilo?.nome ?? '')
       const blob = new Blob([JSON.stringify(p)], { type: 'application/json' })

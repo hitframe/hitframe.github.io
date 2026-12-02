@@ -10,9 +10,9 @@ import { Empty, PageHeader, useToast } from '../components/ui'
 import { db, getImp, setImp } from '../db/db'
 import { fmt } from '../lib/date'
 import { costruisciQuadro, ISTRUZIONI_AI, NOMI_CLASSI, riassuntoPerAI, type CommentoAI } from '../quadro/calcoli'
-import { t as tr } from '../i18n/i18n'
+import { t as tr, SEP } from '../i18n/i18n'
 
-const f1 = (n: number) => n.toFixed(1).replace('.', ',')
+const f1 = (n: number) => n.toFixed(1).replace('.', SEP)
 
 export default function Quadro() {
   const toast = useToast()
@@ -37,7 +37,7 @@ export default function Quadro() {
       const c = estraiJson<CommentoAI>(testo)
       await setImp('quadroAI', { data: new Date().toISOString(), c })
     } catch (e) {
-      setErrore(e instanceof ErroreAI ? e.message : 'Commento non riuscito, riprova')
+      setErrore(e instanceof ErroreAI ? e.message : tr('Commento non riuscito, riprova'))
     } finally {
       setOccupato(false)
     }
@@ -48,11 +48,11 @@ export default function Quadro() {
   const mioRecente = ultime.length ? ultime.reduce((a, p) => a + p.reale, 0) / ultime.length : 0
   return (
     <div className="page">
-      <PageHeader title={tr('Il mio quadro')} sub={q.periodo ? `Dal ${fmt(q.periodo.da, 'd MMM yyyy')} al ${fmt(q.periodo.a, 'd MMM yyyy')}` : tr('Storico, crescita e dove puoi arrivare')} />
+      <PageHeader title={tr('Il mio quadro')} sub={q.periodo ? tr('Dal {v0} al {v1}', { v0: fmt(q.periodo.da, 'd MMM yyyy'), v1: fmt(q.periodo.a, 'd MMM yyyy') }) : tr('Storico, crescita e dove puoi arrivare')} />
 
       {q.gare === 0 ? (
         <div className="card">
-          <Empty icon={<Medal size={28} />} text="Importa i risultati delle tue gare: qui trovi lo storico, la crescita e il livello a cui puoi ambire."
+          <Empty icon={<Medal size={28} />} text={tr('Importa i risultati delle tue gare: qui trovi lo storico, la crescita e il livello a cui puoi ambire.')}
             action={<Link to="/risultati" className="btn primary">{tr('Vai a Risultati')}</Link>} />
         </div>
       ) : (
@@ -122,7 +122,7 @@ export default function Quadro() {
           <div className="stat"><div className="v">{q.allenamento.colpi}</div><div className="l">{tr('Colpi sparati')}</div></div>
         </div>
         {q.testa ? (
-          <p className="prose" style={{ margin: '10px 0 0', fontSize: 14 }}>{tr('Dal diario ({voci} voci): umore {v3}/5, energia {v5}/5, concentrazione {v7}/5', { voci: q.testa.voci, v3: f1(q.testa.umore), v5: f1(q.testa.energia), v7: f1(q.testa.concentrazione) })}{q.testa.sonno ? `, ${f1(q.testa.sonno)} ore di sonno` : ''}.
+          <p className="prose" style={{ margin: '10px 0 0', fontSize: 14 }}>{tr('Dal diario ({voci} voci): umore {v3}/5, energia {v5}/5, concentrazione {v7}/5', { voci: q.testa.voci, v3: f1(q.testa.umore), v5: f1(q.testa.energia), v7: f1(q.testa.concentrazione) })}{q.testa.sonno ? tr(', {v0} ore di sonno', { v0: f1(q.testa.sonno) }) : ''}.
           </p>
         ) : <p className="prose" style={{ margin: '10px 0 0', fontSize: 14 }}>{tr('Scrivi nel diario: umore, energia e concentrazione entrano nel quadro.')}</p>}
       </section>

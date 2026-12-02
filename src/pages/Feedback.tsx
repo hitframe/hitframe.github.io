@@ -10,13 +10,13 @@ import { VERSIONE } from '../lib/versione'
 import { t } from '../i18n/i18n'
 
 type Tipo = 'problema' | 'idea' | 'altro'
-const OGGETTO: Record<Tipo, string> = { problema: 'Problema', idea: 'Idea', altro: 'Feedback' }
+const OGGETTO: Record<Tipo, string> = { problema: t('Problema'), idea: t('Idea'), altro: t('Feedback') }
 
 export function infoTecniche(): string {
   const standalone = (navigator as Navigator & { standalone?: boolean }).standalone === true || matchMedia('(display-mode: standalone)').matches
   return [
-    `Hitframe ${VERSIONE}`,
-    `Schermo ${window.screen.width}×${window.screen.height}${standalone ? ' · app installata' : ' · browser'}`,
+    t('Hitframe {VERSIONE}', { VERSIONE }),
+    t('Schermo {width}×{height}{v2}', { width: window.screen.width, height: window.screen.height, v2: standalone ? t(' · app installata') : t(' · browser') }),
     navigator.userAgent,
   ].join('\n')
 }
@@ -31,14 +31,14 @@ export default function Feedback() {
   const [testo, setTesto] = useState('')
   const [tecniche, setTecniche] = useState(true)
   const corpo = `${testo.trim()}${tecniche ? `\n\n— — —\n${infoTecniche()}` : ''}`
-  const oggetto = `Hitframe · ${OGGETTO[tipo]}`
+  const oggetto = t('Hitframe · {v0}', { v0: OGGETTO[tipo] })
 
   return (
     <div className="page">
       <PageHeader title={t('Invia un feedback')} sub={t('Un problema, un’idea, qualcosa che non è chiaro: arriva direttamente a chi sviluppa Hitframe.')} />
       <section className="card form">
         <Segmented label={t('Tipo di feedback')} value={tipo} onChange={setTipo}
-          options={[{ value: 'problema', label: 'Problema' }, { value: 'idea', label: 'Idea' }, { value: 'altro', label: 'Altro' }]} />
+          options={[{ value: 'problema', label: t('Problema') }, { value: 'idea', label: t('Idea') }, { value: 'altro', label: t('Altro') }]} />
         <div className="field">
           <label htmlFor="fb-testo">{tipo === 'problema' ? t('Cosa è successo? In quale schermata?') : tipo === 'idea' ? t('Cosa ti piacerebbe avere?') : t('Scrivi qui')}</label>
           <textarea id="fb-testo" className="input" rows={7} value={testo} onChange={(e) => setTesto(e.target.value)}
@@ -50,7 +50,7 @@ export default function Feedback() {
           <a className={`btn primary${testo.trim() ? '' : ' disabilitato'}`} aria-disabled={!testo.trim()}
             href={testo.trim() ? linkEmail(oggetto, corpo) : undefined}><Mail size={18} />{' '}{t('Invia con l’email')}</a>
           <button className="btn" disabled={!testo.trim()} onClick={async () => {
-            try { await navigator.clipboard.writeText(`${oggetto}\n\n${corpo}`); toast(`Copiato: invialo a ${CONTATTO}`) } catch { toast(t('Non riesco a copiare')) }
+            try { await navigator.clipboard.writeText(`${oggetto}\n\n${corpo}`); toast(t('Copiato: invialo a {CONTATTO}', { CONTATTO })) } catch { toast(t('Non riesco a copiare')) }
           }}><Copy size={18} />{' '}{t('Copia')}</button>
         </div>
         <p className="prose" style={{ margin: 0, fontSize: 12, color: 'var(--faint)' }}>{t('Indirizzo: {CONTATTO}', { CONTATTO })}</p>

@@ -10,7 +10,7 @@ import type { Evento } from '../db/types'
 import { capitalize, fmtLungo, giorniDa, oggiKey } from '../lib/date'
 import { MARE_URL, linkIscrizione } from '../lib/mare'
 import { ExternalLink } from 'lucide-react'
-import { t } from '../i18n/i18n'
+import { t, SEP, ord } from '../i18n/i18n'
 
 /** Una gara è una scheda sola: prima (libretto, studio) e dopo (risultati). */
 export default function Gare() {
@@ -42,7 +42,7 @@ export default function Gare() {
               <div className="title" style={{ fontWeight: 700 }}>{titoloPulito(g.titolo)}</div>
               <div className="meta" style={{ color: 'var(--muted)', fontSize: 13 }}>{capitalize(fmtLungo(g.data))}{g.luogo ? ` · ${g.luogo}` : ''}</div>
             </div>
-            {futura && <span className="badge" style={{ color: gg <= 7 ? 'var(--accent)' : undefined }}>{gg === 0 ? t('oggi') : `tra ${gg} g`}</span>}
+            {futura && <span className="badge" style={{ color: gg <= 7 ? 'var(--accent)' : undefined }}>{gg === 0 ? t('oggi') : t('tra {gg} g', { gg })}</span>}
           </div>
         </button>
         <div className="chips" style={{ marginTop: 10 }}>
@@ -51,7 +51,7 @@ export default function Gare() {
           ) : null}
           {an ? <Link to={`/analisi-gara/${an.id}`} className="badge" style={{ padding: '6px 10px' }}><FileSearch size={12} />{' '}{t('Locandina e studio')}</Link>
             : <Link to="/analisi-gara" className="badge" style={{ padding: '6px 10px' }}><Plus size={12} />{' '}{t('Carica la locandina')}</Link>}
-          {ri ? <Link to={`/risultati/${ri.id}`} className="badge" style={{ padding: '6px 10px', color: 'var(--accent)' }}><Medal size={12} /> {me ? `${me.pos}° · ${me.pct.toFixed(1).replace('.', ',')}%` : t('Risultati')}</Link>
+          {ri ? <Link to={`/risultati/${ri.id}`} className="badge" style={{ padding: '6px 10px', color: 'var(--accent)' }}><Medal size={12} /> {me ? `${ord(me.pos)} · ${me.pct.toFixed(1).replace('.', SEP)}%` : t('Risultati')}</Link>
             : !futura ? <Link to="/risultati" className="badge" style={{ padding: '6px 10px' }}><Plus size={12} />{' '}{t('Carica i risultati')}</Link> : null}
         </div>
       </div>
@@ -66,7 +66,7 @@ export default function Gare() {
           <a className="btn" href={MARE_URL} target="_blank" rel="noreferrer"><ExternalLink size={16} />{' '}{t('MA.RE.')}</a>
         </>} />
       <div className="card-title" style={{ marginBottom: -8 }}>{t('In arrivo')}</div>
-      {prossime.length ? prossime.map((g) => scheda(g, true)) : <div className="card"><Empty text="Nessuna gara in calendario." action={<Link to="/analisi-gara" className="btn"><FileSearch size={18} />{' '}{t('Crea dal PDF della locandina')}</Link>} /></div>}
+      {prossime.length ? prossime.map((g) => scheda(g, true)) : <div className="card"><Empty text={t('Nessuna gara in calendario.')} action={<Link to="/analisi-gara" className="btn"><FileSearch size={18} />{' '}{t('Crea dal PDF della locandina')}</Link>} /></div>}
       {passate.length > 0 && <><div className="card-title" style={{ marginBottom: -8 }}>{t('Disputate')}</div>{passate.map((g) => scheda(g, false))}</>}
       {sciolti.length > 0 && (
         <section className="card">

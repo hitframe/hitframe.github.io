@@ -1,6 +1,7 @@
 /** Filtri delle statistiche: periodo (anno, semestre, trimestre) e arma usata. */
 import type { Arma } from '../db/types'
 import type { RisultatoGara } from '../risultati/motore'
+import { t as tr } from '../i18n/i18n'
 
 export interface OpzionePeriodo { value: string; label: string; gruppo: string }
 
@@ -8,12 +9,12 @@ export interface OpzionePeriodo { value: string; label: string; gruppo: string }
 export function opzioniPeriodo(date: string[]): OpzionePeriodo[] {
   const anni = [...new Set(date.map((d) => d.slice(0, 4)))].sort().reverse()
   const out: OpzionePeriodo[] = [
-    { value: 'tutto', label: 'Tutte le gare', gruppo: '' },
-    { value: 'u12', label: 'Ultimi 12 mesi', gruppo: '' },
+    { value: 'tutto', label: tr('Tutte le gare'), gruppo: '' },
+    { value: 'u12', label: tr('Ultimi 12 mesi'), gruppo: '' },
   ]
-  for (const a of anni) out.push({ value: `a:${a}`, label: `Anno ${a}`, gruppo: 'Anno' })
-  for (const a of anni) for (const s of [2, 1]) if (date.some((d) => d.startsWith(a) && Math.ceil(+d.slice(5, 7) / 6) === s)) out.push({ value: `s:${a}-${s}`, label: `${s}° semestre ${a}`, gruppo: 'Semestre' })
-  for (const a of anni) for (const t of [4, 3, 2, 1]) if (date.some((d) => d.startsWith(a) && Math.ceil(+d.slice(5, 7) / 3) === t)) out.push({ value: `t:${a}-${t}`, label: `${t}° trimestre ${a}`, gruppo: 'Trimestre' })
+  for (const a of anni) out.push({ value: `a:${a}`, label: tr('Anno {a}', { a }), gruppo: tr('Anno') })
+  for (const a of anni) for (const s of [2, 1]) if (date.some((d) => d.startsWith(a) && Math.ceil(+d.slice(5, 7) / 6) === s)) out.push({ value: `s:${a}-${s}`, label: `${s}° semestre ${a}`, gruppo: tr('Semestre') })
+  for (const a of anni) for (const t of [4, 3, 2, 1]) if (date.some((d) => d.startsWith(a) && Math.ceil(+d.slice(5, 7) / 3) === t)) out.push({ value: `t:${a}-${t}`, label: `${t}° trimestre ${a}`, gruppo: tr('Trimestre') })
   return out
 }
 

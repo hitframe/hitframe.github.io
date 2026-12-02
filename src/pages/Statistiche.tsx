@@ -11,9 +11,9 @@ import { fmt } from '../lib/date'
 import { inAltreDivisioni, nomeLeggibile, trovaPerNome } from '../risultati/motore'
 import { pendenza, puntiForzaDebolezza, puntiGara, type Corso } from '../statistiche/calcoli'
 import { armaDiGara, nelPeriodo, opzioniPeriodo } from '../statistiche/filtri'
-import { t } from '../i18n/i18n'
+import { t, SEP, ord } from '../i18n/i18n'
 
-const f1 = (n: number) => n.toFixed(1).replace('.', ',')
+const f1 = (n: number) => n.toFixed(1).replace('.', SEP)
 
 export default function Statistiche() {
   const risultati = useLiveQuery(() => db.risultati.toArray())
@@ -74,7 +74,7 @@ export default function Statistiche() {
   for (const r of [...risultati].sort((a, b) => a.data.localeCompare(b.data))) {
     for (const x of inAltreDivisioni(r)) {
       const v = altre.get(x.divisione) ?? { pct: [], pos: [] }
-      v.pct.push(x.pct); v.pos.push(`${x.pos}°/${x.tot}`)
+      v.pct.push(x.pct); v.pos.push(`${ord(x.pos)}/${x.tot}`)
       altre.set(x.divisione, v)
     }
   }
@@ -95,7 +95,7 @@ export default function Statistiche() {
     const med = conc[Math.floor(conc.length / 2)]
     const alto = testa.filter((x) => x.d!.conc! > med), basso = testa.filter((x) => x.d!.conc! <= med)
     const mm = (xx: typeof testa) => xx.reduce((a, x) => a + x.p.reale, 0) / Math.max(1, xx.length)
-    if (alto.length && basso.length) confrontoTesta = `Con concentrazione sopra ${med}/5 il tuo punteggio reale medio è ${f1(mm(alto))}, sotto è ${f1(mm(basso))}.`
+    if (alto.length && basso.length) confrontoTesta = t('Con concentrazione sopra {med}/5 il tuo punteggio reale medio è {v1}, sotto è {v2}.', { med, v1: f1(mm(alto)), v2: f1(mm(basso)) })
   }
 
   // Abilità
@@ -111,7 +111,7 @@ export default function Statistiche() {
         <div className="filtri-stat">
           <select className="input" aria-label={t('Periodo')} value={periodo} onChange={(e) => setPeriodo(e.target.value)}>
             {opzioni.filter((o) => !o.gruppo).map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-            {['Anno', 'Semestre', 'Trimestre'].map((g) => (
+            {[t('Anno'), t('Semestre'), t('Trimestre')].map((g) => (
               <optgroup key={g} label={g}>{opzioni.filter((o) => o.gruppo === g).map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</optgroup>
             ))}
           </select>
@@ -126,10 +126,10 @@ export default function Statistiche() {
       )}
 
       {tuttiPunti.length > 0 && punti.length === 0 ? (
-        <div className="card"><Empty icon={<BarChart3 size={28} />} text="Nessuna gara in questo periodo o con questa arma." /></div>
+        <div className="card"><Empty icon={<BarChart3 size={28} />} text={t('Nessuna gara in questo periodo o con questa arma.')} /></div>
       ) : punti.length === 0 ? (
         <div className="card">
-          <Empty icon={<BarChart3 size={28} />} text="Importa i risultati delle tue gare: qui vedrai l’andamento, la precisione, la velocità e gli errori gara dopo gara."
+          <Empty icon={<BarChart3 size={28} />} text={t('Importa i risultati delle tue gare: qui vedrai l’andamento, la precisione, la velocità e gli errori gara dopo gara.')}
             action={<Link to="/risultati" className="btn primary"><Medal size={18} />{' '}{t('Vai a Risultati')}</Link>} />
         </div>
       ) : (
@@ -158,7 +158,7 @@ export default function Statistiche() {
             <div className="card-title">{t('Punteggio reale')}</div>
             <GraficoLinee titolo={t('Punteggio reale gara per gara, con la percentuale in classifica')} etichette={et} formato={(n) => f1(n)}
               serie={[
-                { nome: 'Reale', valori: pG.map((p) => p.reale), colore: 'var(--accent)' },
+                { nome: t('Reale'), valori: pG.map((p) => p.reale), colore: 'var(--accent)' },
                 { nome: '% classifica', valori: pG.map((p) => p.pct), colore: 'var(--muted)', tratteggio: true },
               ]} />
             <p className="prose" style={{ fontSize: 12, margin: '6px 0 0' }}>{t('Il punteggio reale misura la tua gara rispetto a un Grand Master in forma sugli stessi stage, stimato da tutti i tiratori presenti e dalla loro classe: non dipende da chi ha vinto. Il tratteggio è la percentuale in classifica, che invece cambia con il livello del campo.')}</p>
@@ -174,7 +174,7 @@ export default function Statistiche() {
               ))}
               {punti.length > 8 && (
                 <button className="btn ghost" style={{ alignSelf: 'flex-start' }} onClick={() => setTutteGare((v) => !v)}>
-                  {tutteGare ? t('Mostra solo le ultime 8') : `Mostra tutte le ${punti.length} gare`}
+                  {tutteGare ? t('Mostra solo le ultime 8') : t('Mostra tutte le {length} gare', { length: punti.length })}
                 </button>
               )}
             </div>
@@ -185,8 +185,8 @@ export default function Statistiche() {
               <div className="card-title">{t('Precisione e velocità reali')}</div>
               <GraficoLinee titolo={t('Precisione e velocità rispetto a un Grand Master in forma')} etichette={et} formato={(n) => f1(n)}
                 serie={[
-                  { nome: 'Precisione', valori: pG.map((p) => p.realePrecisione), colore: 'var(--accent)' },
-                  { nome: 'Velocità', valori: pG.map((p) => p.realeVelocita), colore: 'var(--fuoco)' },
+                  { nome: t('Precisione'), valori: pG.map((p) => p.realePrecisione), colore: 'var(--accent)' },
+                  { nome: t('Velocità'), valori: pG.map((p) => p.realeVelocita), colore: 'var(--fuoco)' },
                 ]} />
               <p className="prose" style={{ fontSize: 12, margin: '6px 0 0' }}>{t('100 = come un Grand Master in forma. Precisione × velocità = punteggio reale.')}</p>
             </section>
@@ -201,8 +201,8 @@ export default function Statistiche() {
               <div className="card-title">{t('Colpi in A')}</div>
               <GraficoLinee titolo={t('Percentuale di colpi in A rispetto ai primi 10')} etichette={et} formato={(n) => `${Math.round(n)}%`}
                 serie={[
-                  { nome: 'Tu', valori: pG.map((p) => (p.verify ? p.aPct * 100 : null)), colore: 'var(--accent)' },
-                  { nome: 'Primi 10', valori: pG.map((p) => (p.verify ? p.aPctTop10 * 100 : null)), colore: 'var(--muted)', tratteggio: true },
+                  { nome: t('Tu'), valori: pG.map((p) => (p.verify ? p.aPct * 100 : null)), colore: 'var(--accent)' },
+                  { nome: t('Primi 10'), valori: pG.map((p) => (p.verify ? p.aPctTop10 * 100 : null)), colore: 'var(--muted)', tratteggio: true },
                 ]} />
             </section>
           )}
@@ -211,8 +211,8 @@ export default function Statistiche() {
             <div className="card-title">{t('Tempo rispetto ai primi 10')}</div>
             <GraficoLinee titolo={t('Tempo totale in percentuale della media dei primi 10')} etichette={et} formato={(n) => `${Math.round(n)}`}
               serie={[
-                { nome: 'Tu', valori: pG.map((p) => p.tempoRel * 100), colore: 'var(--accent)' },
-                { nome: 'Primi 10', valori: pG.map(() => 100), colore: 'var(--muted)', tratteggio: true },
+                { nome: t('Tu'), valori: pG.map((p) => p.tempoRel * 100), colore: 'var(--accent)' },
+                { nome: t('Primi 10'), valori: pG.map(() => 100), colore: 'var(--muted)', tratteggio: true },
               ]} />
             <p className="prose" style={{ fontSize: 12, margin: '6px 0 0' }}>{t('100 = tempo medio dei primi 10. Sotto 100 sei più veloce.')}</p>
           </section>
@@ -222,8 +222,8 @@ export default function Statistiche() {
               <div className="card-title">{t('Miss ogni 100 colpi')}</div>
               <GraficoLinee titolo={t('Miss ogni 100 colpi rispetto ai primi 10')} etichette={et} formato={(n) => f1(n)} minimo={0}
                 serie={[
-                  { nome: 'Tu', valori: pG.map((p) => (p.verify ? p.mancati100 : null)), colore: 'var(--accent)' },
-                  { nome: 'Primi 10', valori: pG.map((p) => (p.verify ? p.mancati100Top10 : null)), colore: 'var(--muted)', tratteggio: true },
+                  { nome: t('Tu'), valori: pG.map((p) => (p.verify ? p.mancati100 : null)), colore: 'var(--accent)' },
+                  { nome: t('Primi 10'), valori: pG.map((p) => (p.verify ? p.mancati100Top10 : null)), colore: 'var(--muted)', tratteggio: true },
                 ]} />
               <p className="prose" style={{ fontSize: 12, margin: '6px 0 0' }}>{t('Miss, no-shoot e procedure ti sono costati')}{' '}{f1(punti.reduce((a, p) => a + p.costoErrori, 0))}{' '}{t('punti gara in totale')}{pG.some((p) => !p.verify) ? t(' (nelle gare con il Verify)') : ''}.
               </p>
@@ -275,7 +275,7 @@ export default function Statistiche() {
                     <Link key={p.id} to={`/risultati/${p.id}`} className="item" style={{ padding: '8px 12px' }}>
                       <div style={{ flex: 1 }}>
                         <div className="title" style={{ fontSize: 14 }}>{p.breve}</div>
-                        <div className="meta">{t('concentrazione')}{' '}{d!.conc ? f1(d!.conc) : '—'}{' '}{t('· umore')}{' '}{d!.umore ? f1(d!.umore) : '—'}{d!.sonno ? ` · ${f1(d!.sonno)} h di sonno` : ''}</div>
+                        <div className="meta">{t('concentrazione')}{' '}{d!.conc ? f1(d!.conc) : '—'}{' '}{t('· umore')}{' '}{d!.umore ? f1(d!.umore) : '—'}{d!.sonno ? t(' · {v0} h di sonno', { v0: f1(d!.sonno) }) : ''}</div>
                       </div>
                       <b>{f1(p.reale)}</b>
                     </Link>

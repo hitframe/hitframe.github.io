@@ -9,9 +9,9 @@ import type { Corsa } from '../db/types'
 import { fmt } from '../lib/date'
 import { fasciaDi, METRICHE, NOMI_FASCIA, type Campione, type Metrica } from '../video/corse'
 import { useAbilita } from '../video/useAbilita'
-import { t } from '../i18n/i18n'
+import { t, SEP } from '../i18n/i18n'
 
-const f2 = (n: number) => n.toFixed(2).replace('.', ',')
+const f2 = (n: number) => n.toFixed(2).replace('.', SEP)
 const CONTESTO = { allenamento: 'Allenamento', gara: 'Gara', libero: 'Altro' } as const
 const dataSicura = (c: Pick<Corsa, 'dataFonte'>) => c.dataFonte === 'video' || c.dataFonte === 'manuale' || c.dataFonte === 'evento'
 const mediana = (v: number[]) => { const s = [...v].sort((a, b) => a - b); return s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2 }
@@ -60,7 +60,7 @@ export default function StoricoMisure() {
     for (const r of righe) {
       const c = r.corsaId != null ? perId.get(r.corsaId) : undefined
       const nome = METRICHE.find((m) => m.k === r.k)?.nome ?? r.k
-      l.push([r.data, c?.titolo ?? '', c ? CONTESTO[c.contesto] : '', nome, f2(r.v), r.bers, r.d ?? '', NOMI_FASCIA[fasciaDi(r)], c && dataSicura(c) ? 'sì' : 'no']
+      l.push([r.data, c?.titolo ?? '', c ? t(CONTESTO[c.contesto]) : '', nome, f2(r.v), r.bers, r.d ?? '', NOMI_FASCIA[fasciaDi(r)], c && dataSicura(c) ? 'sì' : 'no']
         .map((x) => `"${String(x).replace(/"/g, '""')}"`).join(';'))
     }
     return '﻿' + l.join('\n')
@@ -79,11 +79,11 @@ export default function StoricoMisure() {
   return (
     <div className="page">
       <Link to="/video" className="btn ghost" style={{ alignSelf: 'flex-start', marginLeft: -8 }}><ArrowLeft size={18} />{' '}{t('Video')}</Link>
-      <PageHeader title={t('Storico misure')} sub={`${righe.length} tempi da ${corse.length} run, ognuno con la sua data e la run da cui viene`} />
+      <PageHeader title={t('Storico misure')} sub={t('{length} tempi da {length2} run, ognuno con la sua data e la run da cui viene', { length: righe.length, length2: corse.length })} />
 
       {daVerificare.length > 0 && (
         <section className="card" style={{ borderColor: "var(--accent-line)" }}>
-          <div className="card-title"><span><AlertTriangle size={18} style={{ verticalAlign: -3, color: 'var(--accent)' }} /> {daVerificare.length === 1 ? t('1 run con la data da verificare') : `${daVerificare.length} run con la data da verificare`}</span></div>
+          <div className="card-title"><span><AlertTriangle size={18} style={{ verticalAlign: -3, color: 'var(--accent)' }} /> {daVerificare.length === 1 ? t('1 run con la data da verificare') : t('{length} run con la data da verificare', { length: daVerificare.length })}</span></div>
           <p className="prose" style={{ margin: '0 0 8px' }}>{t('Per queste run la data non viene dal video: probabilmente è il giorno in cui le hai salvate. Aprile e scegli il giorno giusto, così lo storico è fedele.')}</p>
           <div className="list">
             {daVerificare.sort((a, b) => b.data.localeCompare(a.data)).map((c) => (
@@ -134,7 +134,7 @@ export default function StoricoMisure() {
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div className="title">{c.titolo}</div>
                   <div className="meta">
-                    {fmt(c.data, 'd MMM yyyy')}{!dataSicura(c) && <span style={{ color: 'var(--accent)' }}>{' '}{t('· data da verificare')}</span>} · {CONTESTO[c.contesto]}
+                    {fmt(c.data, 'd MMM yyyy')}{!dataSicura(c) && <span style={{ color: 'var(--accent)' }}>{' '}{t('· data da verificare')}</span>} · {t(CONTESTO[c.contesto])}
                   </div>
                   <div className="storico-valori">
                     {METRICHE.filter((m) => v.has(m.k)).map((m) => {

@@ -8,10 +8,10 @@ import { Empty, PageHeader, useToast } from '../components/ui'
 import { db, normalizzaProfilo, nowIso } from '../db/db'
 import type { Manutenzione, ParteArma } from '../db/types'
 import { fmtMedio, oggiKey } from '../lib/date'
-import { t } from '../i18n/i18n'
+import { t, LOCALE_TAG } from '../i18n/i18n'
 
 const COLORE: Record<StatoVoce['livello'], string> = { ok: 'var(--ok)', presto: 'var(--accent)', scaduta: 'var(--fuoco)' }
-const n = (x: number) => x.toLocaleString('it-IT')
+const n = (x: number) => x.toLocaleString(LOCALE_TAG)
 
 function Barra({ st }: { st: StatoVoce }) {
   return (
@@ -38,7 +38,7 @@ export default function Attrezzatura() {
         actions={<button className="btn primary" onClick={() => setNuova(true)}><Plus size={18} />{' '}{t('Arma')}</button>} />
       {armi.length === 0 ? (
         <div className="card">
-          <Empty icon={<Wrench size={28} />} text="Aggiungi la tua arma: Hitframe conta i colpi dalle sessioni a fuoco e dalle gare completate in calendario e ti avvisa quando è ora di pulire o sostituire molle e canna."
+          <Empty icon={<Wrench size={28} />} text={t('Aggiungi la tua arma: Hitframe conta i colpi dalle sessioni a fuoco e dalle gare completate in calendario e ti avvisa quando è ora di pulire o sostituire molle e canna.')}
             action={<button className="btn primary" onClick={() => setNuova(true)}><Plus size={18} />{' '}{t('Aggiungi arma')}</button>} />
         </div>
       ) : (
@@ -86,7 +86,7 @@ export function ArmaDettaglio() {
   const avvisi = avvisiArma(a, colpi, oggi)
   const sessioni = eventi.filter((e) => e.completato && (e.tipo === 'fuoco' || e.tipo === 'gara') && e.data >= a.dal && (e.armaId ? e.armaId === a.id : a.principale) && (e.colpiSparati ?? 0) > 0)
   const storico = [
-    ...interventi.map((i) => ({ data: i.data, titolo: i.titolo, meta: [i.descrizione, i.costo ? `${i.costo} €` : '', `a ${n(i.colpiArma)} colpi`].filter(Boolean).join(' · '), id: `i${i.id}`, del: () => db.interventi.delete(i.id!) })),
+    ...interventi.map((i) => ({ data: i.data, titolo: i.titolo, meta: [i.descrizione, i.costo ? `${i.costo} €` : '', t('a {n} colpi', { n: n(i.colpiArma) })].filter(Boolean).join(' · '), id: `i${i.id}`, del: () => db.interventi.delete(i.id!) })),
   ].sort((x, y) => y.data.localeCompare(x.data))
 
   async function fatta(m: Manutenzione) {
@@ -96,8 +96,8 @@ export function ArmaDettaglio() {
   }
   async function sostituita(p: ParteArma) {
     await db.armi.update(a!.id!, { parti: a!.parti.map((x) => (x.id === p.id ? { ...x, colpiInstallazione: colpi, installata: oggi } : x)) })
-    await db.interventi.add({ armaId: a!.id!, data: oggi, tipo: 'sostituzione', titolo: `${p.nome} sostituita`, descrizione: `Dopo ${n(Math.max(0, colpi - p.colpiInstallazione))} colpi`, colpiArma: colpi, parteId: p.id, costo: null, creato: nowIso() })
-    toast(`${p.nome}: contatore azzerato`)
+    await db.interventi.add({ armaId: a!.id!, data: oggi, tipo: 'sostituzione', titolo: `${p.nome} sostituita`, descrizione: t('Dopo {v0} colpi', { v0: n(Math.max(0, colpi - p.colpiInstallazione)) }), colpiArma: colpi, parteId: p.id, costo: null, creato: nowIso() })
+    toast(t('{nome}: contatore azzerato', { nome: p.nome }))
   }
 
   return (
@@ -163,7 +163,7 @@ export function ArmaDettaglio() {
               <div key={p.id} className="item" style={{ alignItems: 'center' }}>
                 <button style={{ flex: 1, minWidth: 0, textAlign: 'left', background: 'none', border: 0, color: 'var(--text)', padding: 0, cursor: 'pointer' }} onClick={() => setForm({ tipo: 'parte', voce: p })}>
                   <div className="title">{p.nome}</div>
-                  <div className="meta">{st.testo}{p.colpiInstallazione > 0 ? ` · sostituita il ${fmtMedio(p.installata)}` : ''}{p.note ? ` · ${p.note}` : ''}</div>
+                  <div className="meta">{st.testo}{p.colpiInstallazione > 0 ? t(' · sostituita il {v0}', { v0: fmtMedio(p.installata) }) : ''}{p.note ? ` · ${p.note}` : ''}</div>
                   {p.vitaColpi ? <Barra st={st} /> : null}
                 </button>
                 <button className="btn" style={{ minHeight: 36 }} onClick={() => sostituita(p)}>{t('Sostituita')}</button>

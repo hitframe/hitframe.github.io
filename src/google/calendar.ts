@@ -12,6 +12,7 @@ import { linkMaps } from '../lib/maps'
 
 import { AccessoRichiesto, accessToken, dimenticaToken, haScope, SCOPE_CALENDARIO, tokenValido as tokenGoogleValido } from './auth'
 import { richiesta } from '../lib/rete'
+import { t as tr } from '../i18n/i18n'
 export { AccessoRichiesto } from './auth'
 
 export const SCOPE = SCOPE_CALENDARIO
@@ -61,7 +62,7 @@ async function api<T>(metodo: string, percorso: string, corpo?: unknown): Promis
     throw new AccessoRichiesto()
   }
   if (!r.ok) {
-    let msg = `Errore Google ${r.status}`
+    let msg = tr('Errore Google {status}', { status: r.status })
     try { msg = (await r.json())?.error?.message ?? msg } catch { /* ignore */ }
     throw new ErroreApi(r.status, msg)
   }
@@ -71,8 +72,8 @@ async function api<T>(metodo: string, percorso: string, corpo?: unknown): Promis
 async function assicuraCalendario(cfg: ConfigGoogle): Promise<string> {
   if (cfg.calendarId) return cfg.calendarId
   const cal = await api<{ id: string }>('POST', '/calendars', {
-    summary: 'Hitframe',
-    description: 'Allenamenti, gare e scadenze di iscrizione da Hitframe',
+    summary: tr('Hitframe'),
+    description: tr('Allenamenti, gare e scadenze di iscrizione da Hitframe'),
     timeZone: TZ,
   })
   await setConfig({ ...cfg, calendarId: cal.id })
@@ -109,14 +110,14 @@ function descrizione(e: Evento): string {
   if (maps) righe.push(`Mappa: ${maps}`)
   if (e.tipo === 'gara' && e.gara) {
     const g = e.gara
-    const info = [g.livello, g.numeroStage ? `${g.numeroStage} stage` : '', g.colpiTotali ? `${g.colpiTotali} colpi` : ''].filter(Boolean).join(' · ')
+    const info = [g.livello, g.numeroStage ? tr('{n} stage', { n: g.numeroStage }) : '', g.colpiTotali ? tr('{n} colpi', { n: g.colpiTotali }) : ''].filter(Boolean).join(' · ')
     if (info) righe.push(info)
     if (g.iscrizioneUrl) righe.push(`Iscrizione: ${g.iscrizioneUrl}`)
-    righe.push(g.iscritto ? `Iscritto ✓${g.turno ? ` · ${g.turno}` : ''}` : 'Non ancora iscritto')
-    if (g.periodo) righe.push(`Gara dal ${g.periodo.inizio} al ${g.periodo.fine}`)
+    righe.push(g.iscritto ? tr('Iscritto ✓{v0}', { v0: g.turno ? ` · ${g.turno}` : '' }) : tr('Non ancora iscritto'))
+    if (g.periodo) righe.push(tr('Gara dal {inizio} al {fine}', { inizio: g.periodo.inizio, fine: g.periodo.fine }))
   }
-  if (e.tipo === 'fuoco' && e.colpiPianificati) righe.push(`Colpi pianificati: ${e.colpiPianificati}`)
-  righe.push('', 'Da Hitframe')
+  if (e.tipo === 'fuoco' && e.colpiPianificati) righe.push(tr('Colpi pianificati: {colpiPianificati}', { colpiPianificati: e.colpiPianificati }))
+  righe.push('', tr('Da Hitframe'))
   return righe.join('\n')
 }
 
@@ -156,13 +157,13 @@ function risorsaIscrizione(e: Evento, tipo: 'apertura' | 'scadenza', data: strin
   const inizio = new Date(`${data}T09:00:00`)
   const url = e.gara?.iscrizioneUrl
   return {
-    summary: tipo === 'apertura' ? `Aprono le iscrizioni · ${e.titolo}` : `Scadenza iscrizione · ${e.titolo}`,
+    summary: tipo === 'apertura' ? tr('Aprono le iscrizioni · {titolo}', { titolo: e.titolo }) : tr('Scadenza iscrizione · {titolo}', { titolo: e.titolo }),
     description: [
-      tipo === 'apertura' ? 'Oggi aprono le iscrizioni.' : 'Ultimo giorno per iscriversi.',
+      tipo === 'apertura' ? tr('Oggi aprono le iscrizioni.') : tr('Ultimo giorno per iscriversi.'),
       url ? `Iscrizione: ${url}` : '',
-      `Gara: ${e.titolo} (${e.data})`,
+      tr('Gara: {titolo} ({data})', { titolo: e.titolo, data: e.data }),
       '',
-      'Da Hitframe',
+      tr('Da Hitframe'),
     ].filter((x, i) => x || i > 1).join('\n'),
     colorId: '5',
     start: { dateTime: fmtDT(inizio), timeZone: TZ },

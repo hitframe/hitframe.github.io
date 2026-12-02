@@ -8,7 +8,7 @@ import { fmtMedio, fromKey, oggiKey, toKey } from '../lib/date'
 import { numOrNull, Rating, Sheet, useToast } from './ui'
 import { t as tr } from '../i18n/i18n'
 
-export const TAG_SUGGERITI = ['Fuoco', 'In bianco', 'Gara', 'Tecnica', 'Movimento', 'Mentale', 'Attrezzatura']
+export const TAG_SUGGERITI = [tr('Fuoco'), tr('In bianco'), tr('Gara'), tr('Tecnica'), tr('Movimento'), tr('Mentale'), tr('Attrezzatura')]
 
 function nuovaVoce(data: string, eventoId: number | null): VoceDiario {
   return {
@@ -47,10 +47,10 @@ export default function DiarioForm({
   async function salva(e: React.FormEvent) {
     e.preventDefault()
     if (!valido) return
-    const pulita = { ...v, titolo: v.titolo.trim() || 'Nota', aggiornato: nowIso() }
+    const pulita = { ...v, titolo: v.titolo.trim() || tr('Nota'), aggiornato: nowIso() }
     if (pulita.id) await db.diario.put(pulita)
     else await db.diario.add(pulita)
-    toast(voce ? 'Voce aggiornata' : 'Voce salvata')
+    toast(voce ? tr('Voce aggiornata') : tr('Voce salvata'))
     onClose()
   }
 
@@ -88,7 +88,7 @@ export default function DiarioForm({
         <div className="field">
           <label htmlFor="d-testo">{tr('Cosa è andato bene, cosa migliorare')}</label>
           <textarea id="d-testo" className="textarea" value={v.testo} onChange={(e) => set('testo', e.target.value)}
-            placeholder={'Drill fatti, tempi, sensazioni, errori ricorrenti…'} />
+            placeholder={tr('Drill fatti, tempi, sensazioni, errori ricorrenti…')} />
         </div>
 
         <div className="fields-3">

@@ -5,9 +5,9 @@ import { TIPI_COMPONENTE, TIPI_PALLA, type Componente, type Lotto, type Ricetta,
 import { oggiKey } from '../lib/date'
 import { consumoLotto, costoColpo, euro, leggiVelocita } from '../munizioni/calcoli'
 import { numOrNull, Segmented, Sheet, useToast } from './ui'
-import { t as tr } from '../i18n/i18n'
+import { t as tr, SEP } from '../i18n/i18n'
 
-const txt = (n: number | null | undefined) => (n === null || n === undefined ? '' : String(n).replace('.', ','))
+const txt = (n: number | null | undefined) => (n === null || n === undefined ? '' : String(n).replace('.', SEP))
 
 function Elimina({ onConferma }: { onConferma: () => void }) {
   const [c, setC] = useState(false)
@@ -50,7 +50,7 @@ export function ComponenteForm({ comp, tipo, onClose }: { comp?: Componente; tip
         <div className="field">
           <label htmlFor="co-nome">{tr('Nome')}</label>
           <input id="co-nome" className="input" value={c.nome} onChange={(e) => setC({ ...c, nome: e.target.value })} required
-            placeholder={{ palle: 'Es. 125 gr RN coated', polvere: 'Es. Vihtavuori N320', inneschi: 'Es. Fiocchi small pistol', bossoli: 'Es. 9x21 misti' }[c.tipo]} />
+            placeholder={{ palle: tr('Es. 125 gr RN coated'), polvere: tr('Es. Vihtavuori N320'), inneschi: tr('Es. Fiocchi small pistol'), bossoli: tr('Es. 9x21 misti') }[c.tipo]} />
         </div>
         <div className="fields-2">
           <div className="field">
@@ -121,7 +121,7 @@ export function RicettaForm({ ricetta, onClose, onCreata }: { ricetta?: Ricetta;
       <div className="field">
         <label htmlFor={`ri-${testo}`}>{label}</label>
         {opzioni.length > 0 && (
-          <select className="select" aria-label={`${label} dal magazzino`} value={r[campo] ?? ''} onChange={(e) => collega(campo, testo, e.target.value)}>
+          <select className="select" aria-label={tr('{label} dal magazzino', { label })} value={r[campo] ?? ''} onChange={(e) => collega(campo, testo, e.target.value)}>
             <option value="">{tr('— non collegato al magazzino —')}</option>
             {opzioni.map((c) => <option key={c.id} value={c.id}>{c.nome}</option>)}
           </select>
@@ -146,7 +146,7 @@ export function RicettaForm({ ricetta, onClose, onCreata }: { ricetta?: Ricetta;
             <input id="ri-cal" className="input" value={r.calibro} onChange={(e) => set('calibro', e.target.value)} />
           </div>
         </div>
-        {sel('palle', 'pallaId', 'palla', 'Palla', 'Marca e modello')}
+        {sel('palle', 'pallaId', 'palla', tr('Palla'), tr('Marca e modello'))}
         <div className="fields-2">
           <div className="field">
             <label htmlFor="ri-peso">{tr('Peso palla (grani)')}</label>
@@ -159,7 +159,7 @@ export function RicettaForm({ ricetta, onClose, onCreata }: { ricetta?: Ricetta;
             </select>
           </div>
         </div>
-        {sel('polvere', 'polvereId', 'polvere', 'Polvere', 'Marca e nome')}
+        {sel('polvere', 'polvereId', 'polvere', tr('Polvere'), tr('Marca e nome'))}
         <div className="fields-2">
           <div className="field">
             <label htmlFor="ri-car">{tr('Carica (grani)')}</label>
@@ -171,8 +171,8 @@ export function RicettaForm({ ricetta, onClose, onCreata }: { ricetta?: Ricetta;
           </div>
         </div>
         <p className="prose" style={{ margin: 0, fontSize: 12 }}>{tr('Hitframe registra i tuoi dati ma non suggerisce cariche: parti sempre dai manuali di ricarica e dai dati del produttore della polvere.')}</p>
-        {sel('inneschi', 'innescoId', 'innesco', 'Innesco', 'Marca e tipo')}
-        {sel('bossoli', 'bossoloId', 'bossolo', 'Bossolo', 'Marca o misti')}
+        {sel('inneschi', 'innescoId', 'innesco', tr('Innesco'), tr('Marca e tipo'))}
+        {sel('bossoli', 'bossoloId', 'bossolo', tr('Bossolo'), tr('Marca o misti'))}
         <div className="field">
           <label htmlFor="ri-note">{tr('Note')}</label>
           <textarea id="ri-note" className="textarea" value={r.note} onChange={(e) => set('note', e.target.value)} placeholder={tr('Crimp, lubrificazione, arma usata…')} />
@@ -180,7 +180,7 @@ export function RicettaForm({ ricetta, onClose, onCreata }: { ricetta?: Ricetta;
         {costo.totale !== null && <div className="badge" style={{ alignSelf: 'flex-start' }}>{tr('Costo per colpo {v1}', { v1: euro(costo.totale) })}{costo.completo ? '' : tr(' (parziale)')}</div>}
         <div className="row">
           {ricetta && (
-            <button type="button" className="btn ghost" onClick={async () => { await db.ricette.update(ricetta.id!, { archiviata: !ricetta.archiviata }); toast(ricetta.archiviata ? 'Ricetta riattivata' : 'Ricetta archiviata'); onClose() }}>
+            <button type="button" className="btn ghost" onClick={async () => { await db.ricette.update(ricetta.id!, { archiviata: !ricetta.archiviata }); toast(ricetta.archiviata ? tr('Ricetta riattivata') : tr('Ricetta archiviata')); onClose() }}>
               {ricetta.archiviata ? tr('Riattiva') : tr('Archivia')}
             </button>
           )}
@@ -283,7 +283,7 @@ export function LottoForm({ ricetta, tipo = 'produzione', onClose }: { ricetta?:
     e.preventDefault()
     const l: Lotto = {
       ricettaId: tipo === 'produzione' ? ricetta?.id ?? null : null,
-      descrizione: tipo === 'produzione' ? ricetta?.nome ?? '' : descr.trim() || (tipo === 'rettifica' ? 'Rettifica conteggio' : 'Munizioni commerciali'),
+      descrizione: tipo === 'produzione' ? ricetta?.nome ?? '' : descr.trim() || (tipo === 'rettifica' ? tr('Rettifica conteggio') : tr('Munizioni commerciali')),
       data,
       quantita: q,
       costoColpo: tipo === 'produzione' ? costo : tipo === 'acquisto' && numOrNull(prezzo) && q ? numOrNull(prezzo)! / q : null,
@@ -303,11 +303,11 @@ export function LottoForm({ ricetta, tipo = 'produzione', onClose }: { ricetta?:
         await scala(ricetta.polvereId, consumo.polvereG)
       }
     })
-    toast(tipo === 'produzione' ? `${q} colpi aggiunti alla scorta` : 'Scorta aggiornata')
+    toast(tipo === 'produzione' ? tr('{q} colpi aggiunti alla scorta', { q }) : tr('Scorta aggiornata'))
     onClose()
   }
 
-  const titolo = { produzione: 'Colpi ricaricati', acquisto: 'Munizioni acquistate', rettifica: 'Rettifica scorta' }[tipo]
+  const titolo = { produzione: tr('Colpi ricaricati'), acquisto: tr('Munizioni acquistate'), rettifica: tr('Rettifica scorta') }[tipo]
   return (
     <Sheet title={titolo} onClose={onClose}>
       <form className="form" onSubmit={salva}>
@@ -336,7 +336,7 @@ export function LottoForm({ ricetta, tipo = 'produzione', onClose }: { ricetta?:
         )}
         {consumo && (consumo.palle || consumo.inneschi || consumo.polvereG) ? (
           <label className="row" style={{ fontSize: 14 }}>
-            <input type="checkbox" checked={scarica} onChange={(e) => setScarica(e.target.checked)} />{tr('Scarica dal magazzino:')}{' '}{consumo.palle ? `${consumo.palle} palle` : ''}{consumo.inneschi ? ` · ${consumo.inneschi} inneschi` : ''}{consumo.polvereG ? ` · ${consumo.polvereG.toFixed(0)} g di polvere` : ''}
+            <input type="checkbox" checked={scarica} onChange={(e) => setScarica(e.target.checked)} />{tr('Scarica dal magazzino:')}{' '}{consumo.palle ? `${consumo.palle} palle` : ''}{consumo.inneschi ? ` · ${consumo.inneschi} inneschi` : ''}{consumo.polvereG ? tr(' · {v0} g di polvere', { v0: consumo.polvereG.toFixed(0) }) : ''}
           </label>
         ) : null}
         {tipo === 'produzione' && costo !== null && q > 0 && <p className="prose" style={{ margin: 0 }}>{tr('Costo del lotto: {v1} ({v3} a colpo)', { v1: euro(costo * q, 2), v3: euro(costo) })}</p>}

@@ -7,20 +7,20 @@ import { PageHeader, useToast } from '../components/ui'
 import { db } from '../db/db'
 import { fmt } from '../lib/date'
 import { CHIAVE_STORICO_SPLIT, daRunSplit, impronta, sintesiCorsa, valida, type RunSplit } from '../video/corse'
-import { t as tr } from '../i18n/i18n'
+import { t as tr, SEP } from '../i18n/i18n'
 
 // GDA Split è una pagina a sé dentro l'app (public/split): con ?hf=1 mostra il tasto per tornare a Hitframe
 const SPLIT = 'split/index.html?hf=1'
 
 const PUNTI = [
-  { icon: AudioWaveform, t: 'Beep e colpi da soli', d: 'Carichi il video della camera e l’app trova la partenza, ogni colpo e gli split leggendo l’audio.' },
-  { icon: Timer, t: 'Tempo ufficiale', d: 'Scrivi il tempo del timer dell’RO e il tempo finale coincide con il Verify.' },
-  { icon: Film, t: 'Grafica sul video', d: 'Colpi, split e tempo stampati sul video, con i tuoi loghi, pronti da esportare.' },
-  { icon: Share2, t: 'Social', d: 'Caption e hashtag per Instagram a partire dai dati della prova.' },
-  { icon: WifiOff, t: 'Anche offline', d: 'Il video non esce dal telefono: l’analisi avviene tutta sul dispositivo.' },
+  { icon: AudioWaveform, t: tr('Beep e colpi da soli'), d: tr('Carichi il video della camera e l’app trova la partenza, ogni colpo e gli split leggendo l’audio.') },
+  { icon: Timer, t: tr('Tempo ufficiale'), d: tr('Scrivi il tempo del timer dell’RO e il tempo finale coincide con il Verify.') },
+  { icon: Film, t: tr('Grafica sul video'), d: tr('Colpi, split e tempo stampati sul video, con i tuoi loghi, pronti da esportare.') },
+  { icon: Share2, t: 'Social', d: tr('Caption e hashtag per Instagram a partire dai dati della prova.') },
+  { icon: WifiOff, t: tr('Anche offline'), d: tr('Il video non esce dal telefono: l’analisi avviene tutta sul dispositivo.') },
 ]
 
-const f2 = (n: number | null | undefined) => (n == null ? '—' : n.toFixed(2).replace('.', ','))
+const f2 = (n: number | null | undefined) => (n == null ? '—' : n.toFixed(2).replace('.', SEP))
 const CONTESTO = { allenamento: 'Allenamento', gara: 'Gara', libero: 'Altro' } as const
 
 function storicoSplit(): RunSplit[] {
@@ -44,7 +44,7 @@ export default function Video() {
     const nuove = lista.filter((c) => !gia.has(impronta(c)) && c.colpi.length)
     if (!nuove.length) { toast(tr('Niente di nuovo da importare')); return }
     await db.corse.bulkAdd(nuove)
-    toast(`${nuove.length} run importate: aprile per collegarle ad allenamento o gara`)
+    toast(tr('{length} run importate: aprile per collegarle ad allenamento o gara', { length: nuove.length }))
   }
 
   async function daFile(f: File | undefined) {
@@ -86,7 +86,7 @@ export default function Video() {
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div className="title">{c.titolo}</div>
                     <div className="meta">
-                      {fmt(c.data, 'd MMM yy')}{c.dataFonte !== 'video' && c.dataFonte !== 'manuale' && c.dataFonte !== 'evento' ? <span className="run-badge">{' '}{tr('(data da verificare)')}</span> : null} · {CONTESTO[c.contesto]}{ev ? ` · ${ev.titolo}` : ''}{c.stage ? ` · stage ${c.stage}` : ''}{' '}{tr('· {colpi} colpi · {v3} s', { colpi: s.colpi, v3: f2(c.tempoTimer ?? s.totale) })}{s.daIndicare > 0 && <span className="run-badge">{' '}{tr('· {daIndicare} pause da indicare', { daIndicare: s.daIndicare })}</span>}
+                      {fmt(c.data, 'd MMM yy')}{c.dataFonte !== 'video' && c.dataFonte !== 'manuale' && c.dataFonte !== 'evento' ? <span className="run-badge">{' '}{tr('(data da verificare)')}</span> : null} · {tr(CONTESTO[c.contesto])}{ev ? ` · ${ev.titolo}` : ''}{c.stage ? tr(' · stage {n}', { n: c.stage }) : ''}{' '}{tr('· {colpi} colpi · {v3} s', { colpi: s.colpi, v3: f2(c.tempoTimer ?? s.totale) })}{s.daIndicare > 0 && <span className="run-badge">{' '}{tr('· {daIndicare} pause da indicare', { daIndicare: s.daIndicare })}</span>}
                     </div>
                   </div>
                   <ChevronRight size={18} />

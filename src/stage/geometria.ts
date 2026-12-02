@@ -5,6 +5,7 @@
 import type { ElementoSchema, Schema } from '../allenamento/schemi'
 import type { MappaStage, TipoBersaglio } from '../analisi/mappa'
 import type { StageLetto } from '../analisi/tipi'
+import { t as tr } from '../i18n/i18n'
 
 export const BERSAGLI = ['carta', 'mini', 'popper', 'miniPopper', 'piastra', 'bobber'] as const
 export const isBersaglio = (e: ElementoSchema) => (BERSAGLI as readonly string[]).includes(e.t)
@@ -42,7 +43,7 @@ export function vede(s: Schema, pos: ElementoSchema, b: ElementoSchema): boolean
 }
 
 export function etichettaPosizione(s: Schema, e: ElementoSchema) {
-  if (e.t === 'tiratore') return 'Partenza'
+  if (e.t === 'tiratore') return tr('Partenza')
   const i = s.elementi.filter((x) => x.t === 'box').indexOf(e)
   return e.id || `P${i + 1}`
 }
@@ -85,7 +86,7 @@ export function versoMappa(s: Schema): { mappa: MappaStage; stage: StageLetto } 
     posizioni, bersagli, larghezzaM: W, profonditaM: H, fonte: 'manuale', aggiornata: new Date().toISOString(),
   }
   const stage = {
-    numero: 1, pagina: 1, lingua: 'it', tipo: corso(n).tipo, colpi: n, puntiMax: n * 5, segnalePartenza: 'Audio',
+    numero: 1, pagina: 1, lingua: 'it', tipo: corso(n).tipo, colpi: n, puntiMax: n * 5, segnalePartenza: tr('Audio'),
     bersagli: { carta: conta('carta') + bers.filter((b) => b.t === 'bobber' && b.variante !== 'piatto').length, miniCarta: conta('mini'), popper: conta('popper'), miniPopper: conta('miniPopper'), piastre: conta('piastra') + bers.filter((b) => b.t === 'bobber' && b.variante === 'piatto').length, noShoot: conta('noshoot') },
     posizionePartenza: '', prontoTiratore: '', prontoArma: '', procedura: '', note: '', etichetteDisegno: [], tabellaTopY: 0,
     flag: { manoForte: false, manoDebole: false, mobili: el.some((e) => e.t === 'bobber'), armaSuTavolo: el.some((e) => e.t === 'tavolo'), armaScarica: false, colpoNonCamerato: false, partenzaGirato: start.verso === 'indietro', seduto: false, ricaricaObbligatoria: false, partenzaLibera: false },

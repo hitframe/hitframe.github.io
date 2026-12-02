@@ -40,7 +40,7 @@ export default function SceltaDrill({ scelti, modalita, onConferma, onClose }: {
           <input className="input" style={{ flex: 1 }} value={cerca} onChange={(e) => setCerca(e.target.value)} placeholder={t('Cerca per nome')} aria-label={t('Cerca drill')} />
         </div>
         <Segmented<Filtro> label={t('Mostra')} value={filtro} onChange={setFiltro}
-          options={[{ value: 'tutti', label: 'Tutti' }, { value: 'preferiti', label: 'Preferiti' }, { value: 'miei', label: 'Creati da me' }]} />
+          options={[{ value: 'tutti', label: t('Tutti') }, { value: 'preferiti', label: t('Preferiti') }, { value: 'miei', label: t('Creati da me') }]} />
         <div className="list" style={{ maxHeight: '48vh', overflowY: 'auto' }}>
           {lista.length === 0 && <div className="meta" style={{ padding: 8 }}>{t('Nessun drill trovato.')}</div>}
           {lista.map((d) => {
@@ -50,7 +50,7 @@ export default function SceltaDrill({ scelti, modalita, onConferma, onClose }: {
                 {on ? <CheckCircle2 size={20} color="var(--accent)" /> : <Circle size={20} color="var(--muted)" />}
                 <div style={{ flex: 1, minWidth: 0, textAlign: 'left' }}>
                   <div className="title">{d.nome} {isPreferito(d.id) && <Star size={13} fill="var(--accent)" color="var(--accent)" style={{ verticalAlign: -1 }} />}</div>
-                  <div className="meta">{d.modalita === 'bianco' ? t('In bianco') : t('A fuoco')}{d.colpi ? ` · ${d.colpi} colpi` : ''}{mieiId.has(d.id) ? t(' · creato da te') : ''}</div>
+                  <div className="meta">{d.modalita === 'bianco' ? t('In bianco') : t('A fuoco')}{d.colpi ? t(' · {n} colpi', { n: d.colpi }) : ''}{mieiId.has(d.id) ? t(' · creato da te') : ''}</div>
                 </div>
                 {on && <span className="badge">{sel.indexOf(d.id) + 1}</span>}
               </button>

@@ -11,13 +11,13 @@ import { fmtMedio, oggiKey, quando } from '../lib/date'
 import {
   colpiProducibili, costoColpo, costoUnitario, euro, fabbisogno, num1, pf, probabilitaCrono, scorta, SCARTO_CRONO, SOGLIE, toFps, valutaSessione, velocitaNecessaria,
 } from '../munizioni/calcoli'
-import { t as tr } from '../i18n/i18n'
+import { t as tr, LOCALE_TAG } from '../i18n/i18n'
 
 type Vista = 'ricette' | 'magazzino' | 'calcolatore'
 
 export const GIUDIZIO = {
-  sicuro: { testo: 'Sicuro al cronografo', colore: 'var(--ok)' },
-  attenzione: { testo: 'Al limite', colore: 'var(--accent)' },
+  sicuro: { testo: tr('Sicuro al cronografo'), colore: 'var(--ok)' },
+  attenzione: { testo: tr('Al limite'), colore: 'var(--accent)' },
   rischio: { testo: 'A rischio', colore: 'var(--fuoco)' },
 } as const
 
@@ -60,7 +60,7 @@ export default function Munizioni() {
 
   return (
     <div className="page">
-      <PageHeader title={tr('Munizioni')} sub={`Ricette, cronografo, scorte · ${divisione}: minor ${SOGLIE[divisione].minor}${SOGLIE[divisione].major ? ` · major ${SOGLIE[divisione].major}` : ''}`} />
+      <PageHeader title={tr('Munizioni')} sub={tr('Ricette, cronografo, scorte · {divisione}: minor {minor}{v2}', { divisione, minor: SOGLIE[divisione].minor, v2: SOGLIE[divisione].major ? ` · major ${SOGLIE[divisione].major}` : '' })} />
 
       <section className="card">
         <div className="card-title"><span><Package size={18} style={{ verticalAlign: -3 }} />{' '}{tr('Scorta pronta')}</span></div>
@@ -77,7 +77,7 @@ export default function Munizioni() {
           <div className={`card${fab.mancano ? ' avviso' : ''}`} style={{ marginTop: 12, padding: 12, background: 'var(--bg)' }}>
             {fab.mancano ? <AlertTriangle size={18} color="var(--accent)" style={{ flexShrink: 0 }} /> : null}
             <div style={{ fontSize: 14 }}>
-              <b>{fab.gara.titolo}</b> {tr('{v0}: servono circa', { v0: quando(fab.gara.data) })}{' '}<b>{fab.totale}</b>{' '}{tr('colpi ({colpiGara} per la gara con margine e cronografo', { colpiGara: fab.colpiGara })}{fab.colpiAllenamenti ? `, ${fab.colpiAllenamenti} per gli allenamenti in calendario` : ''}).
+              <b>{fab.gara.titolo}</b> {tr('{v0}: servono circa', { v0: quando(fab.gara.data) })}{' '}<b>{fab.totale}</b>{' '}{tr('colpi ({colpiGara} per la gara con margine e cronografo', { colpiGara: fab.colpiGara })}{fab.colpiAllenamenti ? tr(', {colpiAllenamenti} per gli allenamenti in calendario', { colpiAllenamenti: fab.colpiAllenamenti }) : ''}).
               {' '}{fab.mancano ? <>{tr('Ne mancano')}{' '}<b style={{ color: 'var(--accent)' }}>{fab.mancano}</b>.</> : tr('Sei coperto.')}
             </div>
           </div>
@@ -95,7 +95,7 @@ export default function Munizioni() {
                 <div key={l.id} className="item" style={{ padding: '8px 12px' }}>
                   <div style={{ flex: 1 }}>
                     <div className="title" style={{ fontSize: 14 }}>{l.descrizione}</div>
-                    <div className="meta">{fmtMedio(l.data)}{l.costoColpo ? ` · ${euro(l.costoColpo)} a colpo` : ''}</div>
+                    <div className="meta">{fmtMedio(l.data)}{l.costoColpo ? tr(' · {v} a colpo', { v: euro(l.costoColpo) }) : ''}</div>
                   </div>
                   <b style={{ color: l.quantita < 0 ? 'var(--fuoco)' : undefined }}>{l.quantita > 0 ? '+' : ''}{l.quantita}</b>
                   <button className="btn ghost" style={{ minHeight: 32, padding: '0 8px' }} aria-label={tr('Elimina movimento')} onClick={() => db.lotti.delete(l.id!)}>×</button>
@@ -114,7 +114,7 @@ export default function Munizioni() {
       )}
 
       <Segmented<Vista> label={tr('Sezione')} value={vista} onChange={(v) => setParams({ vista: v }, { replace: true })}
-        options={[{ value: 'ricette', label: 'Ricette' }, { value: 'magazzino', label: 'Magazzino' }, { value: 'calcolatore', label: 'Calcolatore PF' }]} />
+        options={[{ value: 'ricette', label: tr('Ricette') }, { value: 'magazzino', label: tr('Magazzino') }, { value: 'calcolatore', label: tr('Calcolatore PF') }]} />
 
       {vista === 'ricette' && (
         <section className="card">
@@ -123,7 +123,7 @@ export default function Munizioni() {
             <button className="btn ghost" style={{ minHeight: 36 }} onClick={() => setForm({ tipo: 'ricetta' })}><Plus size={16} />{' '}{tr('Nuova')}</button>
           </div>
           {ricette.length === 0 ? (
-            <Empty icon={<Package size={28} />} text="Aggiungi la tua ricarica: palla, polvere, carica e OAL. Poi registra le velocità al cronografo per sapere se passi il controllo in gara." />
+            <Empty icon={<Package size={28} />} text={tr('Aggiungi la tua ricarica: palla, polvere, carica e OAL. Poi registra le velocità al cronografo per sapere se passi il controllo in gara.')} />
           ) : (
             <div className="list">
               {[...attive, ...ricette.filter((r) => r.archiviata)].map((r) => {
@@ -158,7 +158,7 @@ export default function Munizioni() {
             <button className="btn ghost" style={{ minHeight: 36 }} onClick={() => setForm({ tipo: 'componente' })}><Plus size={16} />{' '}{tr('Aggiungi')}</button>
           </div>
           {comp.length === 0 ? (
-            <Empty icon={<Wrench size={28} />} text="Inserisci palle, polvere, inneschi e bossoli con quantità e prezzo: avrai il costo per colpo, quanti colpi puoi ancora caricare e l’avviso quando riordinare." />
+            <Empty icon={<Wrench size={28} />} text={tr('Inserisci palle, polvere, inneschi e bossoli con quantità e prezzo: avrai il costo per colpo, quanti colpi puoi ancora caricare e l’avviso quando riordinare.')} />
           ) : (
             (Object.keys(TIPI_COMPONENTE) as TipoComponente[]).map((t) => {
               const lista = comp.filter((c) => c.tipo === t)
@@ -175,9 +175,9 @@ export default function Munizioni() {
                         <button key={c.id} className="item" style={{ textAlign: 'left', width: '100%', color: 'var(--text)' }} onClick={() => setForm({ tipo: 'componente', comp: c })}>
                           <div style={{ flex: 1 }}>
                             <div className="title">{c.nome}</div>
-                            <div className="meta">{cu !== null ? `${t === 'polvere' ? euro(cu * 1000, 2) + ' al kg' : euro(cu, 3) + ' al pezzo'}` : tr('prezzo non inserito')}</div>
+                            <div className="meta">{cu !== null ? (t === 'polvere' ? tr('{v} al kg', { v: euro(cu * 1000, 2) }) : tr('{v} al pezzo', { v: euro(cu, 3) })) : tr('prezzo non inserito')}</div>
                           </div>
-                          <b style={{ color: basso ? 'var(--accent)' : undefined }}>{Math.round(c.quantita).toLocaleString('it-IT')} {u}</b>
+                          <b style={{ color: basso ? 'var(--accent)' : undefined }}>{Math.round(c.quantita).toLocaleString(LOCALE_TAG)} {u}</b>
                         </button>
                       )
                     })}

@@ -34,9 +34,9 @@ export default function Impostazioni() {
     setErrore('')
     try {
       const r = await ripristinaBackup(await file.text())
-      toast(`Ripristinati ${r.eventi} eventi e ${r.diario} voci`)
+      toast(t('Ripristinati {eventi} eventi e {diario} voci', { eventi: r.eventi, diario: r.diario }))
     } catch (err) {
-      setErrore(err instanceof Error ? err.message : 'Ripristino non riuscito.')
+      setErrore(err instanceof Error ? err.message : t('Ripristino non riuscito.'))
     }
   }
 

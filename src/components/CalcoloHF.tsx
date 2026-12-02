@@ -64,9 +64,9 @@ function Pannello() {
               <b>{label}</b>
               <span>{k === 'c' ? (f === 'major' ? '4' : '3') : k === 'd' ? (f === 'major' ? '2' : '1') : nota}</span>
             </div>
-            <button type="button" className="btn icon" aria-label={`Togli un ${label}`} onClick={() => passo(k, -1)} disabled={!v[k]}><Minus size={20} /></button>
+            <button type="button" className="btn icon" aria-label={tr('Togli un {label}', { label })} onClick={() => passo(k, -1)} disabled={!v[k]}><Minus size={20} /></button>
             <output className="calc-num" aria-live="polite" aria-label={`${label}: ${v[k]}`}>{v[k]}</output>
-            <button type="button" className="btn icon primary" aria-label={`Aggiungi un ${label}`} onClick={() => passo(k, 1)}><Plus size={20} /></button>
+            <button type="button" className="btn icon primary" aria-label={tr('Aggiungi un {label}', { label })} onClick={() => passo(k, 1)}><Plus size={20} /></button>
           </div>
         ))}
       </div>

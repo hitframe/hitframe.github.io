@@ -1,7 +1,7 @@
 import { Check } from 'lucide-react'
 import { useState } from 'react'
 import { scegliTema, temaAttivo, TEMI } from '../lib/temi'
-import { t as tr } from '../i18n/i18n'
+import { t as tr, SEP } from '../i18n/i18n'
 
 /** Personalizzazione: il colore dell'app. */
 export default function SceltaTema() {
@@ -16,7 +16,7 @@ export default function SceltaTema() {
             onClick={() => { scegliTema(t.id); setAttivo(t.id) }}>
             <span className="tema-anteprima" style={{ background: `radial-gradient(120% 80% at 90% -10%, ${t.fill}55, transparent 70%), #0b0b0c` }}>
               <span className="tema-btn" style={{ background: t.fill, color: t.ink }}>{tr('Start')}</span>
-              <span className="tema-testo" style={{ color: t.accent }}>16,4 s</span>
+              <span className="tema-testo" style={{ color: t.accent }}>{`16${SEP}4 s`}</span>
               {attivo === t.id && <span className="tema-ok" style={{ background: t.fill, color: t.ink }}><Check size={14} /></span>}
             </span>
             <span className="tema-nome">{t.nome}</span>

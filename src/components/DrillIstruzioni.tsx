@@ -58,7 +58,7 @@ export default function DrillIstruzioni({ d, personale }: { d: Drill; personale?
     <section className="card form">
       <div className="card-title" style={{ marginBottom: 0 }}><span><ListChecks size={18} style={{ verticalAlign: -3 }} />{' '}{t('Come si fa')}</span></div>
       {haSchema && !personale?.stage && (
-        <Segmented<'2d' | '3d'> label={t('Vista')} value={vista} onChange={setVista} options={[{ value: '2d', label: 'Pianta' }, { value: '3d', label: '3D' }]} />
+        <Segmented<'2d' | '3d'> label={t('Vista')} value={vista} onChange={setVista} options={[{ value: '2d', label: t('Pianta') }, { value: '3d', label: '3D' }]} />
       )}
       {personale?.stage ? <DisegnoStage rif={personale.stage} />
         : haSchema && (vista === '3d'

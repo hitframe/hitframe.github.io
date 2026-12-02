@@ -39,7 +39,7 @@ function Guida({ es, onClose }: { es: Esercizio; onClose: () => void }) {
   return (
     <div className="guida-mente" role="dialog" aria-label={es.titolo}>
       <button className="btn icon ghost guida-chiudi" aria-label={t('Chiudi')} onClick={onClose}><X size={24} /></button>
-      <div className="kicker">{es.titolo}{giro ? ` · giro ${Math.min(giro, es.ripeti!)} di ${es.ripeti}` : ` · ${Math.min(i + 1, fasi.length)} di ${fasi.length}`}</div>
+      <div className="kicker">{es.titolo}{giro ? t(' · giro {v0} di {ripeti}', { v0: Math.min(giro, es.ripeti!), ripeti: es.ripeti }) : ` · ${Math.min(i + 1, fasi.length)} di ${fasi.length}`}</div>
       {finito ? (
         <>
           <CheckCircle2 size={64} color="var(--ok)" />
@@ -107,7 +107,7 @@ function Riflessione({ onClose }: { onClose: () => void }) {
     const testo = DOMANDE_RIFLESSIONE.map((d, i) => `${d}\n${r[i].trim() || '—'}`).join('\n\n')
     const oggi = oggiKey()
     const gara = await db.eventi.where('data').between(new Date(Date.now() - 3 * 86400000).toISOString().slice(0, 10), oggi, true, true).filter((e) => e.tipo === 'gara').last()
-    await db.diario.add({ data: oggi, titolo: 'Riflessione dopo la gara', testo, umore: 3, energia: 3, concentrazione: conc, sonnoOre: null, tag: ['mente', 'gara'], eventoId: gara?.id ?? null, videoUrl: '', creato: nowIso(), aggiornato: nowIso() })
+    await db.diario.add({ data: oggi, titolo: t('Riflessione dopo la gara'), testo, umore: 3, energia: 3, concentrazione: conc, sonnoOre: null, tag: ['mente', 'gara'], eventoId: gara?.id ?? null, videoUrl: '', creato: nowIso(), aggiornato: nowIso() })
     toast(t('Salvata nel diario'))
     onClose()
   }
@@ -143,16 +143,16 @@ export default function Mente() {
   const ultima = diario[0]
   const consiglio = (() => {
     if (recente && !diario.some((v) => v.tag.includes('mente') && v.data >= recente.data)) {
-      return { testo: `Dopo “${recente.titolo}”: tre domande per chiudere la gara e portarti dietro quello che serve.`, azione: () => setRiflessione(true), etichetta: 'Rifletti sulla gara' }
+      return { testo: t('Dopo “{titolo}”: tre domande per chiudere la gara e portarti dietro quello che serve.', { titolo: recente.titolo }), azione: () => setRiflessione(true), etichetta: t('Rifletti sulla gara') }
     }
     if (prossima && giorniDa(prossima.data) <= 3) {
-      return { testo: `${giorniDa(prossima.data) === 0 ? 'Oggi si gara' : `Gara tra ${giorniDa(prossima.data)} giorni`}: visualizza gli stage che conosci e ripassa la routine.`, azione: () => setEsercizio(ESERCIZI.find((e) => e.id === 'visualizzazione')!), etichetta: 'Visualizzazione' }
+      return { testo: t('{v0}: visualizza gli stage che conosci e ripassa la routine.', { v0: giorniDa(prossima.data) === 0 ? t('Oggi si gara') : t('Gara tra {n} giorni', { n: giorniDa(prossima.data) }) }), azione: () => setEsercizio(ESERCIZI.find((e) => e.id === 'visualizzazione')!), etichetta: t('Visualizzazione') }
     }
     if (ultima && (ultima.concentrazione <= 2 || ultima.umore <= 2 || ultima.energia <= 2)) {
-      return { testo: 'Nell’ultima voce del diario eri sottotono: parti da due minuti di respirazione quadrata.', azione: () => setEsercizio(ESERCIZI[0]), etichetta: 'Respirazione' }
+      return { testo: t('Nell’ultima voce del diario eri sottotono: parti da due minuti di respirazione quadrata.'), azione: () => setEsercizio(ESERCIZI[0]), etichetta: t('Respirazione') }
     }
     const es = ESERCIZI[Math.floor(Date.now() / 86400000) % ESERCIZI.length]
-    return { testo: `Esercizio del giorno: ${es.titolo.toLowerCase()}. ${es.quando}.`, azione: () => setEsercizio(es), etichetta: 'Inizia' }
+    return { testo: t('Esercizio del giorno: {v0}. {quando}.', { v0: es.titolo.toLowerCase(), quando: es.quando }), azione: () => setEsercizio(es), etichetta: t('Inizia') }
   })()
 
   return (

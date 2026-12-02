@@ -6,19 +6,19 @@ import { colpi as contaColpi, corso, isBersaglio, isPosizione, vede } from '../s
 import { db, nowIso } from '../db/db'
 import type { DrillPersonale } from '../db/types'
 import { numOrNull, Segmented, Sheet, useToast } from './ui'
-import { t as tr } from '../i18n/i18n'
+import { t as tr, SEP } from '../i18n/i18n'
 
 export default function DrillForm({ drill, onClose }: { drill?: DrillPersonale; onClose: () => void }) {
   const toast = useToast()
   const [d, setD] = useState<DrillPersonale>(() => drill ?? {
-    nome: '', categoria: 'Transizioni', modalita: 'fuoco', descrizione: '', distanza: '', bersagli: '', colpi: 6, partenza: 'Mani in resa, arma in fondina', obiettivo: null, creato: nowIso(),
+    nome: '', categoria: 'Transizioni', modalita: 'fuoco', descrizione: '', distanza: '', bersagli: '', colpi: 6, partenza: tr('Mani in resa, arma in fondina'), obiettivo: null, creato: nowIso(),
     schema: { elementi: [{ t: 'tiratore', x: 0, y: 0 }, { t: 'carta', x: 0, y: 7, id: 'T1', nota: '×2' }] },
   })
   const [passiTxt, setPassiTxt] = useState((drill?.passi ?? []).join('\n'))
   const [attTxt, setAttTxt] = useState((drill?.attenzione ?? []).join('\n'))
   const [selEl, setSelEl] = useState<number | null>(null)
   const [anteprima3d, setAnteprima3d] = useState(false)
-  const [obTxt, setObTxt] = useState(drill?.obiettivo ? String(drill.obiettivo).replace('.', ',') : '')
+  const [obTxt, setObTxt] = useState(drill?.obiettivo ? String(drill.obiettivo).replace('.', SEP) : '')
   const [conferma, setConferma] = useState(false)
   const set = <K extends keyof DrillPersonale>(k: K, v: DrillPersonale[K]) => setD((p) => ({ ...p, [k]: v }))
 
@@ -28,7 +28,7 @@ export default function DrillForm({ drill, onClose }: { drill?: DrillPersonale; 
     const pulito = { ...d, nome: d.nome.trim(), obiettivo: numOrNull(obTxt), passi: righe(passiTxt), attenzione: righe(attTxt) }
     if (pulito.id) await db.drillPersonali.put(pulito)
     else await db.drillPersonali.add(pulito)
-    toast(drill ? 'Drill aggiornato' : 'Drill creato')
+    toast(drill ? tr('Drill aggiornato') : tr('Drill creato'))
     onClose()
   }
 
@@ -48,9 +48,9 @@ export default function DrillForm({ drill, onClose }: { drill?: DrillPersonale; 
         </div>
         <div className="fields-2">
           <Segmented label={tr('Modalità')} value={d.modalita} onChange={(v) => set('modalita', v)}
-            options={[{ value: 'fuoco', label: 'A fuoco' }, { value: 'bianco', label: 'In bianco' }]} />
+            options={[{ value: 'fuoco', label: tr('A fuoco') }, { value: 'bianco', label: tr('In bianco') }]} />
           <select className="select" aria-label={tr('Categoria')} value={d.categoria} onChange={(e) => set('categoria', e.target.value)}>
-            {CATEGORIE_DRILL.map((c) => <option key={c}>{c}</option>)}
+            {CATEGORIE_DRILL.map((c) => <option key={c} value={c}>{tr(c)}</option>)}
           </select>
         </div>
         <div className="field">
@@ -114,7 +114,7 @@ export default function DrillForm({ drill, onClose }: { drill?: DrillPersonale; 
             </div>
             <div className="field">
               <label htmlFor="dr-passi">{tr('Esecuzione, un passo per riga')}</label>
-              <textarea id="dr-passi" className="textarea" style={{ minHeight: 90 }} value={passiTxt} onChange={(e) => setPassiTxt(e.target.value)} placeholder={'Mani in resa\nAl beep due colpi su T1\n…'} />
+              <textarea id="dr-passi" className="textarea" style={{ minHeight: 90 }} value={passiTxt} onChange={(e) => setPassiTxt(e.target.value)} placeholder={tr('Mani in resa\nAl beep due colpi su T1\n…')} />
             </div>
             <div className="field">
               <label htmlFor="dr-att">{tr('Attenzione a, uno per riga')}</label>

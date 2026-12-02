@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { esercizio, type Attrezzo } from '../fisico/dati'
 import { interpola, POSE, type NomePosa, type Posa } from '../fisico/pose'
+import { t as tr } from '../i18n/i18n'
 
 const SEQ_ESTRAZIONE: NomePosa[] = ['IN_PIEDI', 'IN_PIEDI', 'MIRA', 'MIRA']
 
@@ -31,7 +32,7 @@ export default function FiguraEsercizio({ id, size = 220, attiva = true }: { id:
   const pugno = id === 'pugni' ? 3 + 2.5 * Math.abs(Math.sin(t * Math.PI * 2)) : 4.5
 
   return (
-    <svg className="figura" width={size} height={size * 1.05} viewBox="0 -14 200 224" role="img" aria-label={`Animazione: ${es?.nome ?? 'estrazione a secco'}`}>
+    <svg className="figura" width={size} height={size * 1.05} viewBox="0 -14 200 224" role="img" aria-label={`Animazione: ${es?.nome ?? tr('estrazione a secco')}`}>
       <path d="M8 200H192" stroke="var(--border)" strokeWidth="3" strokeLinecap="round" />
       {attrezzo === 'sbarra' && <path d="M40 6H160" stroke="var(--muted)" strokeWidth="4" strokeLinecap="round" />}
       <g fill="none" strokeLinecap="round" strokeLinejoin="round">

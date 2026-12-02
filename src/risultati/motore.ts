@@ -1,4 +1,5 @@
 import type { LetturaRisultati, Verify } from './parser'
+import { t as tr, SEP } from '../i18n/i18n'
 
 export interface StageConc {
   pts: number // punti netti dello stage (dopo le penalità)
@@ -132,7 +133,7 @@ export function costruisciRisultato(l: LetturaRisultati, divisione: string, mioN
   }
   return {
     altre,
-    creato: new Date().toISOString(), gara: l.gara || 'Gara', data, eventoId: null, divisione, mioNum,
+    creato: new Date().toISOString(), gara: l.gara || tr('Gara'), data, eventoId: null, divisione, mioNum,
     valoreStage, concorrenti: lista, conVerify: lista.some((c) => Object.values(c.stages).some((s) => s.A !== undefined)),
   }
 }
@@ -382,8 +383,8 @@ export function indicazioni(a: Analisi): Indicazione[] {
     const gapA = top10.aPct - mio.aPct
     if (gapA > 0.03 || mio.aPct < 0.75) {
       out.push({
-        titolo: 'Precisione sulle zone A',
-        perche: `A al ${Math.round(mio.aPct * 100)}% contro il ${Math.round(top10.aPct * 100)}% dei primi 10: tra C e D hai lasciato ${persiCD} punti.`,
+        titolo: tr('Precisione sulle zone A'),
+        perche: tr('A al {v0}% contro il {v1}% dei primi 10: tra C e D hai lasciato {persiCD} punti.', { v0: Math.round(mio.aPct * 100), v1: Math.round(top10.aPct * 100), persiCD }),
         drill: ['chiamata', 'bill-10', 'tre-marce', 'parziali', 'b-scatto'], peso: gapA * 100 + persiCD / 10,
       })
     }
@@ -391,23 +392,23 @@ export function indicazioni(a: Analisi): Indicazione[] {
   if (tot.MI + tot.NS > 0) {
     const g = stages.reduce((x, s) => x + s.guadagnoErrori, 0)
     out.push({
-      titolo: 'Zero miss e no-shoot',
-      perche: `${tot.MI} miss${tot.NS ? ` e ${tot.NS} no-shoot` : ''}: senza, avresti preso ${g.toFixed(1).replace('.', ',')} punti gara in più.`,
+      titolo: tr('Zero miss e no-shoot'),
+      perche: tr('{MI} miss{v1}: senza, avresti preso {v2} punti gara in più.', { MI: tot.MI, v1: tot.NS ? tr(' e {NS} no-shoot', { NS: tot.NS }) : '', v2: g.toFixed(1).replace('.', SEP) }),
       drill: ['spari-frenata', 'uscita-laterale', 'salve', 'carta-ferro-carta'], peso: g,
     })
   }
   if (tot.PE > 0) {
     out.push({
-      titolo: 'Procedure: piano dello stage',
-      perche: `${tot.PE} procedur${tot.PE === 1 ? 'a' : 'e'}: studia gli stage prima della gara (Analisi gara → Studia lo stage) e allena ingressi e fault line.`,
+      titolo: tr('Procedure: piano dello stage'),
+      perche: (tot.PE === 1 ? tr('1 procedura') : tr('{PE} procedure', { PE: tot.PE })) + tr(': studia gli stage prima della gara (Analisi gara → Studia lo stage) e allena ingressi e fault line.'),
       drill: ['ingresso', 'box-box', 'b-ingressi'], peso: tot.PE * 8,
     })
   }
   if (distacco.quotaVelocita > 0.55) {
     const lenti = [...stages].sort((x, y) => y.guadagnoTempo5 - x.guadagnoTempo5).slice(0, 3)
     out.push({
-      titolo: 'Velocità e movimento',
-      perche: `Il ${Math.round(distacco.quotaVelocita * 100)}% del distacco da ${distacco.rif?.nome ?? 'chi ti precede'} viene dal tempo. Stage dove la velocità rende di più: ${lenti.map((s) => s.n).join(', ')}.`,
+      titolo: tr('Velocità e movimento'),
+      perche: tr('Il {v0}% del distacco da {v1} viene dal tempo. Stage dove la velocità rende di più: {v2}.', { v0: Math.round(distacco.quotaVelocita * 100), v1: distacco.rif?.nome ?? tr('chi ti precede'), v2: lenti.map((s) => s.n).join(', ') }),
       drill: ['movimento', 'uscita-pulita', 'frenata', 'box-box', 'b-ingressi'], peso: distacco.quotaVelocita * 30,
     })
   }
@@ -420,8 +421,8 @@ export function indicazioni(a: Analisi): Indicazione[] {
   const peggiore = perCorso.sort((x, y) => x.pct - y.pct)[0]
   if (peggiore && peggiore.pct < mediaPct - 4) {
     out.push({
-      titolo: `Stage ${peggiore.c === 'Short' ? 'corti' : peggiore.c === 'Medium' ? 'medi' : 'lunghi'}`,
-      perche: `Negli stage ${peggiore.c} fai il ${peggiore.pct.toFixed(0)}% contro una media del ${mediaPct.toFixed(0)}%.`,
+      titolo: peggiore.c === 'Short' ? tr('Stage corti') : peggiore.c === 'Medium' ? tr('Stage medi') : tr('Stage lunghi'),
+      perche: tr('Negli stage {c} fai il {v1}% contro una media del {v2}%.', { c: peggiore.c, v1: peggiore.pct.toFixed(0), v2: mediaPct.toFixed(0) }),
       drill: peggiore.c === 'Short' ? ['estrazione', 'doppiette', 'b-estrazione'] : peggiore.c === 'Long' ? ['movimento', 'ricarica', 'b-ricarica'] : ['box-box', 'blake', 'ricarica'],
       peso: mediaPct - peggiore.pct,
     })

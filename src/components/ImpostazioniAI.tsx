@@ -42,7 +42,7 @@ export default function ImpostazioniAI() {
       setCambia(false)
       toast(`${NOMI_FORNITORI[ff]} collegato`)
     } catch (e) {
-      setErrore(e instanceof Error ? e.message : 'Collegamento non riuscito')
+      setErrore(e instanceof Error ? e.message : tr('Collegamento non riuscito'))
     } finally {
       setStato('idle')
     }
@@ -52,7 +52,7 @@ export default function ImpostazioniAI() {
     if (!salvata) return
     setStato('in-corso')
     setErrore('')
-    try { toast(await provaCollegamento(salvata)) } catch (e) { setErrore(e instanceof Error ? e.message : 'Collegamento non riuscito') } finally { setStato('idle') }
+    try { toast(await provaCollegamento(salvata)) } catch (e) { setErrore(e instanceof Error ? e.message : tr('Collegamento non riuscito')) } finally { setStato('idle') }
   }
 
   const collegata = !!salvata?.chiave && !cambia

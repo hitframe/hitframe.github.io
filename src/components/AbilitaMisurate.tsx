@@ -8,9 +8,9 @@ import { livelloDi, METRICHE, NOMI_FASCIA, RIFERIMENTI, serieSettimanale, type M
 import { useAbilita, type Abilita } from '../video/useAbilita'
 import { GraficoLinee } from './Grafici'
 import { useToast } from './ui'
-import { t } from '../i18n/i18n'
+import { t, SEP } from '../i18n/i18n'
 
-const f2 = (n: number) => n.toFixed(2).replace('.', ',')
+const f2 = (n: number) => n.toFixed(2).replace('.', SEP)
 const MIN_PROFILO = 5
 const PENDENZA_STANDARD = 0.035
 const ORDINE_CLASSI: Classe[] = ['D', 'C', 'B', 'A', 'Master', 'Grand Master']
@@ -53,7 +53,7 @@ export default function AbilitaMisurate({ profilo }: { profilo: Profilo | undefi
                     </div>
                     <div className="abilita-val">
                       <b>{f2(s.mediana)}<small> s</small></b>
-                      <span>{t('migliore {v1} · ±{v3} ·', { v1: f2(s.migliore), v3: f2(s.costanza) })}{' '}{s.nBase && s.nBase < s.n ? `${s.nBase} misure (${s.n} in tutto)` : `${s.n} ${s.n === 1 ? 'misura' : 'misure'}`}</span>
+                      <span>{t('migliore {v1} · ±{v3} ·', { v1: f2(s.migliore), v3: f2(s.costanza) })}{' '}{s.nBase && s.nBase < s.n ? t('{nBase} misure ({n} in tutto)', { nBase: s.nBase, n: s.n }) : `${s.n} ${s.n === 1 ? 'misura' : 'misure'}`}</span>
                       {rif != null && <span>{t('nel profilo {v1}', { v1: f2(rif) })}</span>}
                     </div>
                     <div className="abilita-extra">
@@ -74,7 +74,7 @@ export default function AbilitaMisurate({ profilo }: { profilo: Profilo | undefi
           </div>
 
           {a.pendenza ? (
-            <p className="prose abilita-dist"><Ruler size={15} /> <span><b>{t('Costo della distanza:')}</b>{' '}{t('ogni metro oltre i 7 m ti costa il')}{' '}<b>{(a.pendenza.pendenza * 100).toFixed(1).replace('.', ',')}%</b>{' '}{t('di tempo in più sugli split ({n} misure tra {da} e {a} m). Nei piani degli stage', { n: a.pendenza.n, da: a.pendenza.da, a: a.pendenza.a })}{' '}{profilo?.pendenzaDistanza != null ? t('si usa già il tuo valore') : `si usa il valore standard del ${(PENDENZA_STANDARD * 100).toFixed(1).replace('.', ',')}%`}.</span></p>
+            <p className="prose abilita-dist"><Ruler size={15} /> <span><b>{t('Costo della distanza:')}</b>{' '}{t('ogni metro oltre i 7 m ti costa il')}{' '}<b>{(a.pendenza.pendenza * 100).toFixed(1).replace('.', SEP)}%</b>{' '}{t('di tempo in più sugli split ({n} misure tra {da} e {a} m). Nei piani degli stage', { n: a.pendenza.n, da: a.pendenza.da, a: a.pendenza.a })}{' '}{profilo?.pendenzaDistanza != null ? t('si usa già il tuo valore') : t('si usa il valore standard del {v0}%', { v0: (PENDENZA_STANDARD * 100).toFixed(1).replace('.', SEP) })}.</span></p>
           ) : (
             <p className="prose abilita-dist"><Ruler size={15} /> <span>{t('Indica le distanze dei bersagli nelle run (anche solo la distanza tipica): con almeno 8 split a distanze diverse calcolo quanto ti costa ogni metro in più.')}</span></p>
           )}
@@ -95,13 +95,13 @@ function Crescita({ a, k, classe }: { a: Abilita; k: Metrica; classe: Classe | u
   const i = classe ? ORDINE_CLASSI.indexOf(classe) : -1
   const prossima = i >= 0 && i < ORDINE_CLASSI.length - 1 ? ORDINE_CLASSI[i + 1] : null
   const serie = [
-    { nome: 'Tu', valori, colore: 'var(--accent)' },
-    ...(rif && classe ? [{ nome: `Classe ${SIGLA[classe]}`, valori: valori.map(() => rif[classe]), colore: 'var(--muted)', tratteggio: true, riferimento: true }] : []),
-    ...(rif && prossima ? [{ nome: `Classe ${SIGLA[prossima]}`, valori: valori.map(() => rif[prossima]), colore: 'var(--ok)', tratteggio: true, riferimento: true }] : []),
+    { nome: t('Tu'), valori, colore: 'var(--accent)' },
+    ...(rif && classe ? [{ nome: t('Classe {v0}', { v0: SIGLA[classe] }), valori: valori.map(() => rif[classe]), colore: 'var(--muted)', tratteggio: true, riferimento: true }] : []),
+    ...(rif && prossima ? [{ nome: t('Classe {v0}', { v0: SIGLA[prossima] }), valori: valori.map(() => rif[prossima]), colore: 'var(--ok)', tratteggio: true, riferimento: true }] : []),
   ]
   return (
     <div className="abilita-grafico">
-      <GraficoLinee titolo={`Crescita: ${METRICHE.find((m) => m.k === k)!.nome.toLowerCase()} (mediana per settimana)`} etichette={etichette.map((d) => d.slice(5).split('-').reverse().join('/'))}
+      <GraficoLinee titolo={t('Crescita: {v0} (mediana per settimana)', { v0: METRICHE.find((m) => m.k === k)!.nome.toLowerCase() })} etichette={etichette.map((d) => d.slice(5).split('-').reverse().join('/'))}
         serie={serie} formato={f2} invertito />
     </div>
   )
@@ -125,7 +125,7 @@ export function proposteDaVideo(a: Abilita, profilo: Profilo | undefined | null)
   let pendenza: number | null = null
   if (a.pendenza && Math.abs((profilo.pendenzaDistanza ?? PENDENZA_STANDARD) - a.pendenza.pendenza) >= 0.003) {
     pendenza = Math.round(a.pendenza.pendenza * 1000) / 1000
-    voci.push('costo della distanza')
+    voci.push(t('costo della distanza'))
   }
   return { tempi, voci, righe, pendenza }
 }

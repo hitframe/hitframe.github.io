@@ -1,3 +1,4 @@
+import { t } from '../i18n/i18n'
 // Modello dati di Hitframe. Tutto vive sul dispositivo (IndexedDB).
 
 export const DIVISIONI = [
@@ -130,10 +131,10 @@ export const TEMPI_DEFAULT: TempiPersonali = {
 export type TipoEvento = 'fuoco' | 'bianco' | 'gara' | 'altro'
 
 export const TIPI_EVENTO: Record<TipoEvento, { label: string; breve: string }> = {
-  fuoco: { label: 'Allenamento a fuoco', breve: 'Fuoco' },
-  bianco: { label: 'Allenamento in bianco', breve: 'In bianco' },
-  gara: { label: 'Gara', breve: 'Gara' },
-  altro: { label: 'Altro', breve: 'Altro' },
+  fuoco: { label: t('Allenamento a fuoco'), breve: t('Fuoco') },
+  bianco: { label: t('Allenamento in bianco'), breve: t('In bianco') },
+  gara: { label: t('Gara'), breve: t('Gara') },
+  altro: { label: t('Altro'), breve: t('Altro') },
 }
 
 export const LIVELLI_GARA = ['Level I', 'Level II', 'Level III', 'Level IV', 'Level V'] as const

@@ -10,12 +10,12 @@ import { t } from '../i18n/i18n'
 
 export function eventoMeta(e: Evento): string {
   const parti: string[] = []
-  if (e.tipo === 'gara' && e.dataFine !== e.data) parti.push(`fino al ${fmt(e.dataFine, 'd MMM')}`)
+  if (e.tipo === 'gara' && e.dataFine !== e.data) parti.push(t('fino al {v0}', { v0: fmt(e.dataFine, 'd MMM') }))
   if (e.tipo === 'gara' && e.gara?.iscritto && e.gara.turno) parti.push(e.gara.turno)
   if (e.ora) parti.push(e.ora)
   if (e.luogo) parti.push(e.luogo)
   if (e.tipo === 'gara' && e.gara?.livello) parti.push(e.gara.livello)
-  if (e.colpiPianificati && e.tipo === 'fuoco') parti.push(`${e.colpiPianificati} colpi`)
+  if (e.colpiPianificati && e.tipo === 'fuoco') parti.push(t('{n} colpi', { n: e.colpiPianificati }))
   if (e.durataMin) parti.push(`${e.durataMin} min`)
   return parti.join(' · ') || TIPI_EVENTO[e.tipo].label
 }

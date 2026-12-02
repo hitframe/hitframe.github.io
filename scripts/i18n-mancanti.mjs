@@ -13,7 +13,7 @@ let m; while ((m = re.exec(en))) chiavi.add(m[1].replace(/\\'/g, "'"))
 const re2 = /"((?:[^"\\]|\\.)*)"\s*:/g
 while ((m = re2.exec(en))) chiavi.add(m[1])
 const mancanti = new Map()
-const pat = [/\btr?\(\s*'((?:[^'\\]|\\.)*)'/g, /\btr?\(\s*"((?:[^"\\]|\\.)*)"/g, /\btn\([^,]+,\s*'((?:[^'\\]|\\.)*)',\s*'((?:[^'\\]|\\.)*)'/g, /<T s="([^"]*)"/g]
+const pat = [/\bt[rx]?\(\s*'((?:[^'\\]|\\.)*)'/g, /\bt[rx]?\(\s*"((?:[^"\\]|\\.)*)"/g, /\btn\([^,]+,\s*'((?:[^'\\]|\\.)*)',\s*'((?:[^'\\]|\\.)*)'/g, /<T s="([^"]*)"/g]
 for (const f of file) {
   const s = fs.readFileSync(f, 'utf8')
   for (const r of pat) { r.lastIndex = 0; let x; while ((x = r.exec(s))) for (const g of x.slice(1)) { if (g === undefined) continue; const k = g.replace(/\\'/g, "'"); if (!chiavi.has(k)) mancanti.set(k, path.relative('.', f)) } }

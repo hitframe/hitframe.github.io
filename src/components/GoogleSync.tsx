@@ -26,10 +26,10 @@ function useSincronizza(ritorno: string) {
     setOccupato(true)
     try {
       const r = await sincronizzaTutto()
-      toast(r.inviati + r.eliminati ? `Google Calendar aggiornato (${r.inviati + r.eliminati} modifiche)` : 'Già tutto aggiornato')
+      toast(r.inviati + r.eliminati ? t('Google Calendar aggiornato ({v0} modifiche)', { v0: r.inviati + r.eliminati }) : t('Già tutto aggiornato'))
     } catch (e) {
       if (e instanceof AccessoRichiesto) avviaAccesso({ ritorno, calendario: true, dopo: 'calendario' })
-      else toast(e instanceof Error ? e.message : 'Sincronizzazione non riuscita')
+      else toast(e instanceof Error ? e.message : t('Sincronizzazione non riuscita'))
     } finally {
       setOccupato(false)
     }
@@ -72,7 +72,7 @@ export function ImpostazioniGoogle() {
     if (tokenValido()) {
       try {
         const r = await sincronizzaTutto()
-        toast(`Google Calendar collegato (${r.inviati} eventi inviati)`)
+        toast(t('Google Calendar collegato ({inviati} eventi inviati)', { inviati: r.inviati }))
       } catch {
         avviaAccesso({ ritorno: '#/impostazioni', calendario: true, dopo: 'calendario' })
       }

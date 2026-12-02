@@ -5,22 +5,23 @@
  */
 import { useEffect, useState } from 'react'
 import { getAccount } from '../google/auth'
+import { t } from '../i18n/i18n'
 
 export type PostoAnnuncio = 'oggi' | 'fisico' | 'fine-allenamento' | 'risultati'
 export const POSTI: { id: PostoAnnuncio; nome: string }[] = [
-  { id: 'oggi', nome: 'Oggi' },
-  { id: 'fisico', nome: 'Fisico' },
-  { id: 'fine-allenamento', nome: 'Fine allenamento fisico' },
-  { id: 'risultati', nome: 'Risultati' },
+  { id: 'oggi', nome: t('Oggi') },
+  { id: 'fisico', nome: t('Fisico') },
+  { id: 'fine-allenamento', nome: t('Fine allenamento fisico') },
+  { id: 'risultati', nome: t('Risultati') },
 ]
 
 /** Dove, dentro la schermata. */
 export type Posizione = 'alto' | 'centro' | 'basso'
 export const POSIZIONI: Record<PostoAnnuncio, { id: Posizione; nome: string }[]> = {
-  oggi: [{ id: 'alto', nome: 'In cima' }, { id: 'centro', nome: 'Dopo le scorciatoie' }, { id: 'basso', nome: 'In fondo' }],
-  fisico: [{ id: 'alto', nome: 'In cima' }, { id: 'basso', nome: 'In fondo' }],
-  risultati: [{ id: 'alto', nome: 'In cima' }, { id: 'basso', nome: 'In fondo' }],
-  'fine-allenamento': [{ id: 'basso', nome: 'Sotto il riepilogo' }],
+  oggi: [{ id: 'alto', nome: t('In cima') }, { id: 'centro', nome: t('Dopo le scorciatoie') }, { id: 'basso', nome: t('In fondo') }],
+  fisico: [{ id: 'alto', nome: t('In cima') }, { id: 'basso', nome: t('In fondo') }],
+  risultati: [{ id: 'alto', nome: t('In cima') }, { id: 'basso', nome: t('In fondo') }],
+  'fine-allenamento': [{ id: 'basso', nome: t('Sotto il riepilogo') }],
 }
 /** Posizione predefinita: dove stavano gli spazi prima della scelta. */
 export const POSIZIONE_BASE: Record<PostoAnnuncio, Posizione> = { oggi: 'centro', fisico: 'basso', risultati: 'basso', 'fine-allenamento': 'basso' }
@@ -66,7 +67,7 @@ const PREDEFINITI: Annunci = {
   spazi: [
     {
       id: 'vadolamola', tipo: 'partner', attivo: true, posti: ['oggi', 'fisico', 'fine-allenamento', 'risultati'],
-      etichetta: 'Partner di Hitframe', nome: 'Vado La Mola Shooting Range', messaggio: 'A.T.D.S. Vado La Mola · Bassiano (LT)',
+      etichetta: t('Partner di Hitframe'), nome: t('Vado La Mola Shooting Range'), messaggio: t('A.T.D.S. Vado La Mola · Bassiano (LT)'),
       link: 'https://www.instagram.com/vadolamolashootingrange/', logo: 'annunci/vadolamola.png', sfondoLogo: 'tondo',
     },
   ],

@@ -1,7 +1,7 @@
 import { Trash2 } from 'lucide-react'
 import { useRef, useState, type PointerEvent as PE } from 'react'
 import type { ElementoSchema, Schema, TipoElemento } from '../allenamento/schemi'
-import { t as tr } from '../i18n/i18n'
+import { t as tr, SEP } from '../i18n/i18n'
 
 const COL = {
   carta: '#c9a77a', cartaBordo: '#8a6c45', ns: '#f4f4f2', acciaio: '#2f6fd6', acciaioBordo: '#173f80',
@@ -175,7 +175,7 @@ function Tela({ schema, v, sel, children, svgRef, onPointerDown, onPointerMove, 
       {distanze.map((d) => (
         <g key={d}>
           <line x1={22} x2={v.W - 8} y1={py(v, d)} y2={py(v, d)} stroke="var(--surface-3)" strokeDasharray="1 5" />
-          <text x={6} y={py(v, d) + 3} fontSize={9.5} fontWeight={700} fill="var(--muted)">{String(d).replace('.', ',')} m</text>
+          <text x={6} y={py(v, d) + 3} fontSize={9.5} fontWeight={700} fill="var(--muted)">{String(d).replace('.', SEP)} m</text>
         </g>
       ))}
       {schema.elementi.map((e, i) => <Elemento key={i} e={e} v={v} sel={sel === i} />)}
@@ -186,19 +186,19 @@ function Tela({ schema, v, sel, children, svgRef, onPointerDown, onPointerMove, 
 
 export function DrillSchema({ schema, titolo }: { schema: Schema; titolo: string }) {
   const v = calcolaVista(schema.elementi)
-  return <Tela schema={schema} v={v} etichetta={`Disegno del drill ${titolo}`} />
+  return <Tela schema={schema} v={v} etichetta={tr('Disegno del drill {titolo}', { titolo })} />
 }
 
 /* ---------- Editor per i drill personali ---------- */
 
 type Strumento = { t: TipoElemento | 'sposta'; label: string; variante?: string }
 const STRUMENTI: Strumento[] = [
-  { t: 'sposta', label: 'Sposta' }, { t: 'carta', label: 'Carta' }, { t: 'mini', label: 'Mini' }, { t: 'noshoot', label: 'No-shoot' },
-  { t: 'popper', label: 'Popper' }, { t: 'miniPopper', label: 'Mini popper' },
-  { t: 'piastra', label: 'Piastra su asta', variante: 'asta' }, { t: 'piastra', label: 'Piastra a terra', variante: 'terra' },
-  { t: 'bobber', label: 'Bobber laterale', variante: 'laterale' }, { t: 'bobber', label: 'Bobber in passata', variante: 'passata' }, { t: 'bobber', label: 'Bobber con piatto', variante: 'piatto' },
-  { t: 'tiratore', label: 'Tiratore' }, { t: 'box', label: 'Box' }, { t: 'tavolo', label: 'Tavolo' }, { t: 'barile', label: 'Barile' },
-  { t: 'muro', label: 'Parete' }, { t: 'linea', label: 'Fault line' }, { t: 'freccia', label: 'Movimento' },
+  { t: 'sposta', label: tr('Sposta') }, { t: 'carta', label: tr('Carta') }, { t: 'mini', label: tr('Mini') }, { t: 'noshoot', label: 'No-shoot' },
+  { t: 'popper', label: tr('Popper') }, { t: 'miniPopper', label: tr('Mini popper') },
+  { t: 'piastra', label: tr('Piastra su asta'), variante: 'asta' }, { t: 'piastra', label: tr('Piastra a terra'), variante: 'terra' },
+  { t: 'bobber', label: tr('Bobber laterale'), variante: 'laterale' }, { t: 'bobber', label: tr('Bobber in passata'), variante: 'passata' }, { t: 'bobber', label: tr('Bobber con piatto'), variante: 'piatto' },
+  { t: 'tiratore', label: tr('Tiratore') }, { t: 'box', label: tr('Box') }, { t: 'tavolo', label: tr('Tavolo') }, { t: 'barile', label: tr('Barile') },
+  { t: 'muro', label: tr('Parete') }, { t: 'linea', label: tr('Fault line') }, { t: 'freccia', label: tr('Movimento') },
 ]
 const chiave = (x: Strumento) => `${x.t}${x.variante ? `:${x.variante}` : ''}`
 
@@ -328,10 +328,10 @@ export function EditorSchema({ schema, onChange, campo, extra, onSelect, strumen
               <div className="field"><label htmlFor="se-nota">{tr('Colpi / nota')}</label><input id="se-nota" className="input" value={s.nota ?? ''} onChange={(e) => aggiorna(sel, { nota: e.target.value })} /></div>
             )}
             {!LINEARI.includes(s.t) && (
-              <div className="field"><label htmlFor="se-x">{tr('Laterale (m)')}</label><input id="se-x" className="input" inputMode="decimal" value={String(s.x).replace('.', ',')} onChange={(e) => { const n = Number(e.target.value.replace(',', '.')); if (Number.isFinite(n)) aggiorna(sel, { x: n }) }} /></div>
+              <div className="field"><label htmlFor="se-x">{tr('Laterale (m)')}</label><input id="se-x" className="input" inputMode="decimal" value={String(s.x).replace('.', SEP)} onChange={(e) => { const n = Number(e.target.value.replace(',', '.')); if (Number.isFinite(n)) aggiorna(sel, { x: n }) }} /></div>
             )}
             {!LINEARI.includes(s.t) && (
-              <div className="field"><label htmlFor="se-y">{tr('Distanza (m)')}</label><input id="se-y" className="input" inputMode="decimal" value={String(s.y).replace('.', ',')} onChange={(e) => { const n = Number(e.target.value.replace(',', '.')); if (Number.isFinite(n)) aggiorna(sel, { y: n }) }} /></div>
+              <div className="field"><label htmlFor="se-y">{tr('Distanza (m)')}</label><input id="se-y" className="input" inputMode="decimal" value={String(s.y).replace('.', SEP)} onChange={(e) => { const n = Number(e.target.value.replace(',', '.')); if (Number.isFinite(n)) aggiorna(sel, { y: n }) }} /></div>
             )}
           </div>
           <div className="row" style={{ marginTop: 8 }}>

@@ -52,7 +52,7 @@ export function BannerLicenza() {
   if ((s.tipo === 'prova' || s.tipo === 'licenza') && s.giorniRimasti !== null && s.giorniRimasti <= 3) {
     return (
       <Link to="/impostazioni#licenza" className="banner-licenza">
-        <Timer size={16} /> <span>{s.tipo === 'prova' ? tr('Prova gratuita') : tr('Licenza')}: {s.giorniRimasti === 1 ? tr('ultimo giorno') : `ancora ${s.giorniRimasti} giorni`}</span>
+        <Timer size={16} /> <span>{s.tipo === 'prova' ? tr('Prova gratuita') : tr('Licenza')}: {s.giorniRimasti === 1 ? tr('ultimo giorno') : tr('ancora {giorniRimasti} giorni', { giorniRimasti: s.giorniRimasti })}</span>
       </Link>
     )
   }
@@ -74,15 +74,15 @@ function useRiepilogoUso(): string {
     ])
     const sessioni = eventi.filter((e) => (e.tipo === 'fuoco' || e.tipo === 'bianco') && e.completato).length
     return [
-      `In questi giorni ho registrato: ${sessioni} sessioni di allenamento, ${prove} prove dei drill, ${risultati} gare analizzate, ${analisi} locandine, ${corse} video.`,
-      prof?.divisione ? `Divisione ${prof.divisione}${prof.classe ? `, classe ${prof.classe}` : ''}.` : '',
+      tr('In questi giorni ho registrato: {sessioni} sessioni di allenamento, {prove} prove dei drill, {risultati} gare analizzate, {analisi} locandine, {corse} video.', { sessioni, prove, risultati, analisi, corse }),
+      prof?.divisione ? tr('Divisione {divisione}{v1}.', { divisione: prof.divisione, v1: prof.classe ? tr(', classe {classe}', { classe: prof.classe }) : '' }) : '',
     ].filter(Boolean).join('\n')
   }) ?? ''
 }
 
 const mailRichiesta = (email: string, uso: string) =>
-  `mailto:${CONTATTO}?subject=${encodeURIComponent('Licenza Hitframe')}&body=${encodeURIComponent(
-    `Ciao, vorrei una licenza Hitframe per l’account ${email}.\n\n${uso}\n\nCosa mi è piaciuto / cosa migliorerei:\n`,
+  `mailto:${CONTATTO}?subject=${encodeURIComponent(tr('Licenza Hitframe'))}&body=${encodeURIComponent(
+    tr('Ciao, vorrei una licenza Hitframe per l’account {email}.\n\n{uso}\n\nCosa mi è piaciuto / cosa migliorerei:\n', { email, uso }),
   )}`
 
 /** Sezione "Licenza" in Impostazioni. */
@@ -100,17 +100,17 @@ export function SezioneLicenza() {
     setErrore('')
     const d = await leggiLicenza(codice)
     if (typeof d === 'string') { setErrore(d); return }
-    if (d.e.toLowerCase() !== account!.email.toLowerCase()) { setErrore(`Questa licenza è per ${d.e}, ma sei entrato con ${account!.email}.`); return }
-    if (d.x && d.x < new Date().toISOString().slice(0, 10)) { setErrore(`Licenza scaduta il ${fmt(d.x, 'd MMM yyyy')}.`); return }
+    if (d.e.toLowerCase() !== account!.email.toLowerCase()) { setErrore(tr('Questa licenza è per {e}, ma sei entrato con {email}.', { e: d.e, email: account!.email })); return }
+    if (d.x && d.x < new Date().toISOString().slice(0, 10)) { setErrore(tr('Licenza scaduta il {v0}.', { v0: fmt(d.x, 'd MMM yyyy') })); return }
     await setImp('licenza', codice.trim())
     setCodice('')
-    toast(`Licenza ${NOMI_LICENZA[d.t].toLowerCase()} attivata`)
+    toast(tr('Licenza {v0} attivata', { v0: NOMI_LICENZA[d.t].toLowerCase() }))
   }
 
   const descr = s.tipo === 'licenza'
-    ? s.dati?.t === 'perpetua' ? 'Licenza perpetua attiva.' : `Licenza ${NOMI_LICENZA[s.dati!.t].toLowerCase()} attiva fino al ${fmt(s.scade!, 'd MMM yyyy')}.`
-    : s.tipo === 'prova' ? `Prova gratuita di ${GIORNI_PROVA} giorni: ${s.giorniRimasti === 1 ? 'ultimo giorno' : `ancora ${s.giorniRimasti} giorni`} (fino al ${fmt(s.scade!, 'd MMM yyyy')}).`
-    : s.tipo === 'scaduta' ? `La prova è finita il ${fmt(s.scade!, 'd MMM yyyy')}: Hitframe è in sola lettura. I tuoi dati restano tutti; con una licenza riparti da dove eri.`
+    ? s.dati?.t === 'perpetua' ? tr('Licenza perpetua attiva.') : tr('Licenza {v0} attiva fino al {v1}.', { v0: NOMI_LICENZA[s.dati!.t].toLowerCase(), v1: fmt(s.scade!, 'd MMM yyyy') })
+    : s.tipo === 'prova' ? tr('Prova gratuita di {GIORNI_PROVA} giorni: {v1} (fino al {v2}).', { GIORNI_PROVA, v1: s.giorniRimasti === 1 ? tr('ultimo giorno') : tr('ancora {n} giorni', { n: s.giorniRimasti }), v2: fmt(s.scade!, 'd MMM yyyy') })
+    : s.tipo === 'scaduta' ? tr('La prova è finita il {v0}: Hitframe è in sola lettura. I tuoi dati restano tutti; con una licenza riparti da dove eri.', { v0: fmt(s.scade!, 'd MMM yyyy') })
     : ''
 
   return (
@@ -201,7 +201,7 @@ export function PaginaLicenze() {
 
   return (
     <div className="page">
-      <PageHeader title={tr('Genera licenze')} sub={`${emesse.length} licenze emesse`} />
+      <PageHeader title={tr('Genera licenze')} sub={tr('{length} licenze emesse', { length: emesse.length })} />
       <form className="card form" onSubmit={genera}>
         <div className="field">
           <label htmlFor="gl-email">{tr('Email Google del tiratore')}</label>
@@ -212,8 +212,8 @@ export function PaginaLicenze() {
           <input id="gl-nome" className="input" value={nome} onChange={(e) => setNome(e.target.value)} />
         </div>
         <Segmented<TipoLicenza> label={tr('Tipo')} value={tipo} onChange={setTipo}
-          options={[{ value: 'g14', label: '14 giorni' }, { value: 'g30', label: '30 giorni' }, { value: 'perpetua', label: 'Perpetua' }]} />
-        <span className="hint" style={{ marginTop: -8 }}>{tipo === 'perpetua' ? tr('Non scade mai.') : `Valida da oggi fino al ${fmt(scadenzaPer(tipo)!, 'd MMM yyyy')}.`}</span>
+          options={[{ value: 'g14', label: tr('14 giorni') }, { value: 'g30', label: tr('30 giorni') }, { value: 'perpetua', label: tr('Perpetua') }]} />
+        <span className="hint" style={{ marginTop: -8 }}>{tipo === 'perpetua' ? tr('Non scade mai.') : tr('Valida da oggi fino al {v0}.', { v0: fmt(scadenzaPer(tipo)!, 'd MMM yyyy') })}</span>
         <button className="btn primary" type="submit" style={{ alignSelf: 'flex-start' }}><KeyRound size={16} />{' '}{tr('Genera')}</button>
       </form>
 
@@ -236,7 +236,7 @@ export function PaginaLicenze() {
               <div key={x.codice} className="row" style={{ flexWrap: 'nowrap', gap: 8 }}>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div className="title" style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{x.n ? `${x.n} · ` : ''}{x.e}</div>
-                  <div className="meta">{tr('{v0} · emessa il {v2}', { v0: NOMI_LICENZA[x.t], v2: fmt(x.i, 'd MMM yyyy') })}{x.x ? ` · scade il ${fmt(x.x, 'd MMM yyyy')}` : ''}</div>
+                  <div className="meta">{tr('{v0} · emessa il {v2}', { v0: NOMI_LICENZA[x.t], v2: fmt(x.i, 'd MMM yyyy') })}{x.x ? tr(' · scade il {v0}', { v0: fmt(x.x, 'd MMM yyyy') }) : ''}</div>
                 </div>
                 <button className="btn icon ghost" aria-label={tr('Invia di nuovo')} onClick={() => condividi(x)}><Share2 size={16} /></button>
               </div>

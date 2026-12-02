@@ -3,6 +3,7 @@
  * Funziona solo sul testo con le posizioni: nessuna AI, nessuna rete.
  */
 import { eStageClub, leggiInfoClub, leggiStageClub } from './parserClub'
+import { stageTesto } from './parserTesto'
 import type { FlagStage, GaraLetta, InfoGara, PaginaPdf, SezioneGara, StageLetto, TestoPdf, TipoCorso } from './tipi'
 
 type Riga = { y: number; items: TestoPdf[]; testo: string }
@@ -27,27 +28,27 @@ export function righe(items: TestoPdf[], tol = 2.5): Riga[] {
 }
 
 const ETICHETTE = {
-  tipo: /^(Tipo|Type)\s*:?$/i,
-  colpi: /^(Minimo numero di colpi richiesti|Minimum number of rounds required|Rounds to be scored|Numero minimo di colpi|Colpi minimi)\s*:?$/i,
-  punti: /^(Massimi punti possibili|Maximum Points|Punti massimi)\s*:?$/i,
-  segnale: /^(Segnale di partenza|Time Starts?|Start Signal)\s*:?$/i,
+  tipo: /^(Tipo|Type|Course|Course type|Course of fire|Stage type)\s*:?$/i,
+  colpi: /^(Minimo numero di colpi richiesti|Minimum number of rounds required|Minimum rounds?( required)?|Min\.? rounds?|Rounds to be scored|Number of rounds|Round count|Rounds|Numero minimo di colpi|Colpi minimi)\s*:?$/i,
+  punti: /^(Massimi punti possibili|Maximum Points( available)?|Max\.? points|Points available|Max(imum)? score|Punti massimi)\s*:?$/i,
+  segnale: /^(Segnale di partenza|Time Starts?|Start Signal|Start)\s*:?$/i,
 }
 
 const BERSAGLI: [keyof StageLetto['bersagli'], RegExp][] = [
-  ['carta', /^IPSC Targets?$/i],
-  ['miniCarta', /^IPSC Mini Targets?$/i],
-  ['popper', /^IPSC Poppers?$/i],
-  ['miniPopper', /^IPSC Mini Poppers?$/i],
-  ['piastre', /^IPSC Metal Plates?$/i],
+  ['carta', /^(IPSC (Paper )?Targets?|Paper Targets?)$/i],
+  ['miniCarta', /^(IPSC )?Mini (Paper )?Targets?$/i],
+  ['popper', /^(IPSC )?Poppers?$/i],
+  ['miniPopper', /^(IPSC )?Mini Poppers?$/i],
+  ['piastre', /^(IPSC )?(Metal )?Plates?$/i],
   ['noShoot', /^No-?Shoots?$/i],
 ]
 
 /** Blocchi di testo: etichetta nella colonna di sinistra, valore a destra. */
 const BLOCCHI: [keyof Pick<StageLetto, 'posizionePartenza' | 'prontoTiratore' | 'prontoArma' | 'procedura' | 'note'>, RegExp][] = [
-  ['posizionePartenza', /^(Posizione di partenza|Start Position)/i],
-  ['prontoTiratore', /^(Condizione di pronto del tiratore|Competitor ready condition)/i],
+  ['posizionePartenza', /^(Posizione di partenza|Start(ing)? Position|Start location)/i],
+  ['prontoTiratore', /^(Condizione di pronto del tiratore|Competitor ready (condition|position)|Shooter ready (condition|position))/i],
   ['prontoArma', /^(Condizione di pronto dell.arma|Firearm ready condition|Handgun\/PCC Ready|Ready Condition|Condizione dell.arma)/i],
-  ['procedura', /^(Procedura|Procedure)/i],
+  ['procedura', /^(Procedura|Procedure|Stage procedure|Course description)/i],
   ['note', /^(Note|Briefing Notes|Design Notes|Notes)/i],
 ]
 
@@ -76,8 +77,10 @@ export function leggiStage(p: PaginaPdf): Omit<StageLetto, 'numero'> | null {
   if (!tipoE) return null
   const tipoTesto = testoDopo(tipoE.riga, tipoE.idx)
   const m = tipoTesto.match(/(Short|Medium|Long)/i)
-  if (!m) return null
-  const tipo = (m[1][0].toUpperCase() + m[1].slice(1).toLowerCase()) as TipoCorso
+  // Alcune locandine estere non scrivono Short/Medium/Long: lo ricavo dai colpi minimi.
+  const colpiLetti = (() => { const e = trovaEtichetta(rr, ETICHETTE.colpi); return e ? valoreDopo(e.riga, e.idx) : 0 })()
+  if (!m && !colpiLetti) return null
+  const tipo = (m ? m[1][0].toUpperCase() + m[1].slice(1).toLowerCase() : colpiLetti <= 12 ? 'Short' : colpiLetti <= 24 ? 'Medium' : 'Long') as TipoCorso
   const lingua: 'it' | 'en' = /^Tipo/i.test(norm(tipoE.riga.items[tipoE.idx].str)) ? 'it' : 'en'
   const topY = tipoE.riga.y
 
@@ -258,6 +261,14 @@ function leggiSezione(pagine: PaginaPdf[], trovati: Omit<StageLetto, 'numero'>[]
   return { etichetta: '', info, stages, avvisi }
 }
 
+function stageLibero(p: PaginaPdf): Omit<StageLetto, 'numero'> | null {
+  const s = stageTesto(p)
+  if (!s) return null
+  s.flag = flagStage(s)
+  s.attivazioni = attivazioni(s)
+  return s
+}
+
 function stageClub(p: PaginaPdf): Omit<StageLetto, 'numero'> | null {
   if (!eStageClub(p)) return null
   const c = leggiStageClub(p)
@@ -273,7 +284,7 @@ export function leggiGara(pagine: PaginaPdf[]): GaraLetta {
   // Un PDF può contenere più libretti (es. Handgun e PCC): li separiamo alle copertine.
   const gruppi: { pagine: PaginaPdf[]; stages: Omit<StageLetto, 'numero'>[] }[] = [{ pagine: [], stages: [] }]
   for (const p of pagine) {
-    const s = leggiStage(p) ?? stageClub(p)
+    const s = leggiStage(p) ?? stageClub(p) ?? stageLibero(p)
     let g = gruppi[gruppi.length - 1]
     if (!s && g.stages.length && eCopertina(p)) {
       g = { pagine: [], stages: [] }

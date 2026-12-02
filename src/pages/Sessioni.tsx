@@ -44,7 +44,7 @@ export default function Sessioni() {
         </>} />
       <section className="card">
         <div className="card-title">{t('In programma')}</div>
-        {prossime.length ? <div className="list">{prossime.map(riga)}</div> : <Empty text="Nessuna sessione in programma: pianificane una, poi aggiungi i drill dalla scheda di ogni drill o dall’analisi della gara." />}
+        {prossime.length ? <div className="list">{prossime.map(riga)}</div> : <Empty text={t('Nessuna sessione in programma: pianificane una, poi aggiungi i drill dalla scheda di ogni drill o dall’analisi della gara.')} />}
       </section>
       {passate.length > 0 && (
         <section className="card">

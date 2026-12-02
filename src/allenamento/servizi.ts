@@ -1,6 +1,7 @@
 import type { CategoriaDrill, Drill } from './drills'
 import { DRILLS } from './drills'
 import type { Divisione, DrillPersonale, Prova } from '../db/types'
+import { SEP } from '../i18n/i18n'
 
 export const idPersonale = (id: number) => `p-${id}`
 
@@ -67,4 +68,4 @@ export function statistiche(prove: Prova[]): Statistiche {
   }
 }
 
-export const fmt2 = (n: number | null | undefined) => (n === null || n === undefined ? '—' : n.toFixed(2).replace('.', ','))
+export const fmt2 = (n: number | null | undefined) => (n === null || n === undefined ? '—' : n.toFixed(2).replace('.', SEP))

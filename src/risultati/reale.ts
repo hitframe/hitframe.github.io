@@ -10,6 +10,7 @@
  * e velocità, entrambe confrontate con le prestazioni di riferimento dello stesso stage.
  */
 import { colpiStage, type Concorrente, type RisultatoGara } from './motore'
+import { t } from '../i18n/i18n'
 
 /** Hit factor tipico di ogni classe rispetto a un GM (75° percentile, stesso stage). */
 export const QUOTA_CLASSE: Record<string, number> = { GM: 1.0, M: 0.9, A: 0.85, B: 0.76, C: 0.65, D: 0.6 }
@@ -134,7 +135,7 @@ export function punteggioReale(r: RisultatoGara, num = r.mioNum): Reale | null {
 export function descriviCampo(x: Reale): string {
   const ordine = ['GM', 'M', 'A', 'B', 'C', 'D']
   const comp = ordine.filter((k) => x.classi[k]).map((k) => `${x.classi[k]} ${k}`).join(', ')
-  const lv = { altissimo: 'campo fortissimo', alto: 'campo forte', medio: 'campo di medio livello', basso: 'campo poco competitivo' }[x.livello]
+  const lv = { altissimo: t('campo fortissimo'), alto: t('campo forte'), medio: t('campo di medio livello'), basso: t('campo poco competitivo') }[x.livello]
   return `${lv[0].toUpperCase()}${lv.slice(1)}: ${comp}`
 }
 

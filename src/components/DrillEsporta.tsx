@@ -115,7 +115,7 @@ export default function DrillEsporta({ d, personale, onClose }: { d: Drill; pers
       <div className="scheda-export" ref={nodo}>
         <div className="se-testa">
           <div>
-            <div className="se-kicker">{d.categoria} · {d.modalita === 'fuoco' ? tr('a fuoco') : tr('in bianco')}</div>
+            <div className="se-kicker">{tr(d.categoria)} · {d.modalita === 'fuoco' ? tr('a fuoco') : tr('in bianco')}</div>
             <div className="se-titolo">{d.nome}</div>
           </div>
           <div className="se-marchio"><span>{tr('Hit')}</span>{tr('frame')}</div>

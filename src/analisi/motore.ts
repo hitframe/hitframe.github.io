@@ -4,6 +4,7 @@
  */
 import type { Classe, Divisione, Profilo } from '../db/types'
 import type { StageLetto } from './tipi'
+import { t, SEP } from '../i18n/i18n'
 
 /* ---------- Profilo gara ---------- */
 
@@ -32,10 +33,10 @@ export const carte = (s: StageLetto) => s.bersagli.carta + s.bersagli.miniCarta
 
 export function partenzaSpeciale(s: StageLetto): string[] {
   const out: string[] = []
-  if (s.flag.armaSuTavolo) out.push('arma su tavolo/oggetto')
-  if (s.flag.armaScarica) out.push('arma scarica')
-  if (s.flag.colpoNonCamerato) out.push('colpo non camerato')
-  if (s.flag.partenzaGirato) out.push('partenza girato')
+  if (s.flag.armaSuTavolo) out.push(t('arma su tavolo/oggetto'))
+  if (s.flag.armaScarica) out.push(t('arma scarica'))
+  if (s.flag.colpoNonCamerato) out.push(t('colpo non camerato'))
+  if (s.flag.partenzaGirato) out.push(t('partenza girato'))
   if (s.flag.seduto) out.push('seduto')
   return out
 }
@@ -107,20 +108,20 @@ export function stimaStage(s: StageLetto, profilo: Pick<Profilo, 'classe' | 'rif
   const ref = profilo.riferimenti[s.tipo]
   const fattori: string[] = []
   const scala = s.colpi > 0 && ref.colpi > 0 ? Math.pow(s.colpi / ref.colpi, 0.85) : 1
-  if (Math.abs(scala - 1) > 0.02) fattori.push(`${s.colpi} colpi invece di ${ref.colpi}`)
+  if (Math.abs(scala - 1) > 0.02) fattori.push(t('{colpi} colpi invece di {colpi2}', { colpi: s.colpi, colpi2: ref.colpi }))
 
   let extra = 0
   let molt = 1
-  if (s.flag.armaScarica) { extra += 0.8; fattori.push('arma scarica: caricatore e cameratura (+0,8 s)') }
-  else if (s.flag.colpoNonCamerato) { extra += 0.4; fattori.push('colpo non camerato (+0,4 s)') }
-  if (s.flag.armaSuTavolo) { extra += 0.3; fattori.push('arma da prendere (+0,3 s)') }
-  if (s.flag.partenzaGirato) { extra += 0.4; fattori.push('partenza girato (+0,4 s)') }
-  if (s.flag.seduto) { extra += 0.4; fattori.push('partenza seduto (+0,4 s)') }
-  if (s.flag.manoDebole) { molt *= 1.15; fattori.push('mano debole (+15%)') }
-  else if (s.flag.manoForte) { molt *= 1.08; fattori.push('mano forte (+8%)') }
+  if (s.flag.armaScarica) { extra += 0.8; fattori.push(t('arma scarica: caricatore e cameratura (+0,8 s)')) }
+  else if (s.flag.colpoNonCamerato) { extra += 0.4; fattori.push(t('colpo non camerato (+0,4 s)')) }
+  if (s.flag.armaSuTavolo) { extra += 0.3; fattori.push(t('arma da prendere (+0,3 s)')) }
+  if (s.flag.partenzaGirato) { extra += 0.4; fattori.push(t('partenza girato (+0,4 s)')) }
+  if (s.flag.seduto) { extra += 0.4; fattori.push(t('partenza seduto (+0,4 s)')) }
+  if (s.flag.manoDebole) { molt *= 1.15; fattori.push(t('mano debole (+15%)')) }
+  else if (s.flag.manoForte) { molt *= 1.08; fattori.push(t('mano forte (+8%)')) }
   const f = profilo.armaDettagli.funzionamento
-  if (f === 'dasa') { extra += 0.1; fattori.push('primo colpo in doppia azione (+0,1 s)') }
-  else if (f === 'dao') { molt *= 1.06; fattori.push('scatto in sola doppia azione (+6%)') }
+  if (f === 'dasa') { extra += 0.1; fattori.push(t('primo colpo in doppia azione (+0,1 s)')) }
+  else if (f === 'dao') { molt *= 1.06; fattori.push(t('scatto in sola doppia azione (+6%)')) }
   else if (f === 'lem') { extra += 0.05 }
 
   const min = ref.min * scala * molt + extra
@@ -154,77 +155,77 @@ export function focusAllenamento(stages: StageLetto[], pg: ProfiloGara = profilo
   if (pg.colpiMetallo > 0) {
     f.push({
       id: 'metallo',
-      titolo: 'Transizioni carta–metallo',
-      perche: `${pg.colpiMetallo} colpi su metallo (${pct(pg.quotaMetallo)} del totale), ${pg.miniPopper} mini popper.`,
-      drill: ['Due carte e un mini popper a 10–15 m: cambio di ritmo tra doppietta e colpo singolo', 'Plate rack o 4 piastre in fila, tempo sotto 3 s', 'Mini popper a 15 m: colpo singolo dal pronto'],
+      titolo: t('Transizioni carta–metallo'),
+      perche: t('{colpiMetallo} colpi su metallo ({v1} del totale), {miniPopper} mini popper.', { colpiMetallo: pg.colpiMetallo, v1: pct(pg.quotaMetallo), miniPopper: pg.miniPopper }),
+      drill: [t('Due carte e un mini popper a 10–15 m: cambio di ritmo tra doppietta e colpo singolo'), t('Plate rack o 4 piastre in fila, tempo sotto 3 s'), t('Mini popper a 15 m: colpo singolo dal pronto')],
       peso: Math.min(100, 30 + pg.quotaMetallo * 250 + pg.miniPopper * 1.5),
     })
   }
   if (pg.noShoot > 0) {
     f.push({
       id: 'noshoot',
-      titolo: 'Precisione vicino ai no-shoot',
-      perche: `${pg.noShoot} no-shoot in ${pg.stageConNoShoot} stage su ${tot}.`,
-      drill: ['Bersagli parzialmente coperti a 10 m: solo zone A', 'Teste coperte a 7 m dopo un movimento', 'Doppiette rallentate: accettare il tempo, non il rischio'],
+      titolo: t('Precisione vicino ai no-shoot'),
+      perche: t('{noShoot} no-shoot in {stageConNoShoot} stage su {tot}.', { noShoot: pg.noShoot, stageConNoShoot: pg.stageConNoShoot, tot }),
+      drill: [t('Bersagli parzialmente coperti a 10 m: solo zone A'), t('Teste coperte a 7 m dopo un movimento'), t('Doppiette rallentate: accettare il tempo, non il rischio')],
       peso: Math.min(100, 25 + (pg.noShoot / tot) * 35),
     })
   }
   if (pg.stageMovimento > 0) {
     f.push({
       id: 'movimento',
-      titolo: 'Ingressi, uscite e movimento',
-      perche: `${pg.perTipo.Medium} medium e ${pg.perTipo.Long} long: ${pct(pg.stageMovimento / tot)} degli stage richiede spostamenti.`,
-      drill: ['Ingresso in box con primo colpo sotto 1 s dall’arresto', 'Uscita: primo passo mentre parte l’ultimo colpo', 'Tiro in movimento su bersagli larghi a 5–7 m'],
+      titolo: t('Ingressi, uscite e movimento'),
+      perche: t('{Medium} medium e {Long} long: {v2} degli stage richiede spostamenti.', { Medium: pg.perTipo.Medium, Long: pg.perTipo.Long, v2: pct(pg.stageMovimento / tot) }),
+      drill: [t('Ingresso in box con primo colpo sotto 1 s dall’arresto'), t('Uscita: primo passo mentre parte l’ultimo colpo'), t('Tiro in movimento su bersagli larghi a 5–7 m')],
       peso: Math.min(100, 20 + (pg.stageMovimento / tot) * 60),
     })
   }
   if (pg.perTipo.Long > 0 || pg.colpi / tot > 20) {
     f.push({
       id: 'ricariche',
-      titolo: 'Ricariche in movimento',
-      perche: `${pg.perTipo.Long} stage long: ricariche da pianificare tra le posizioni.`,
-      drill: ['Ricarica camminando tra due box a 5 m', 'Ricarica di sicurezza dopo 12–15 colpi', 'In bianco: 50 ricariche lente, 50 a ritmo gara'],
+      titolo: t('Ricariche in movimento'),
+      perche: t('{Long} stage long: ricariche da pianificare tra le posizioni.', { Long: pg.perTipo.Long }),
+      drill: [t('Ricarica camminando tra due box a 5 m'), t('Ricarica di sicurezza dopo 12–15 colpi'), t('In bianco: 50 ricariche lente, 50 a ritmo gara')],
       peso: Math.min(100, 15 + pg.perTipo.Long * 15),
     })
   }
   if (pg.stageMobili > 0) {
     f.push({
       id: 'mobili',
-      titolo: 'Bersagli attivati e mobili',
-      perche: `${pg.stageMobili} stage su ${tot} hanno attivazioni o bersagli mobili.`,
-      drill: ['Attivare con il popper e ingaggiare subito altri bersagli', 'Contare i tempi del mover in allenamento', 'Decidere prima: aspettare o tornare dopo'],
+      titolo: t('Bersagli attivati e mobili'),
+      perche: t('{stageMobili} stage su {tot} hanno attivazioni o bersagli mobili.', { stageMobili: pg.stageMobili, tot }),
+      drill: [t('Attivare con il popper e ingaggiare subito altri bersagli'), t('Contare i tempi del mover in allenamento'), t('Decidere prima: aspettare o tornare dopo')],
       peso: Math.min(100, 15 + (pg.stageMobili / tot) * 45),
     })
   }
   if (pg.stageManoForte + pg.stageManoDebole > 0) {
     f.push({
       id: 'mano',
-      titolo: 'Mano forte e mano debole',
-      perche: `${pg.stageManoForte} stage a mano forte, ${pg.stageManoDebole} a mano debole.`,
-      drill: ['6 colpi a mano forte su 3 bersagli a 7 m', 'Passaggio di mano dopo l’estrazione (mano debole)', 'In bianco: impugnatura a una mano, 10 min a sessione'],
+      titolo: t('Mano forte e mano debole'),
+      perche: t('{stageManoForte} stage a mano forte, {stageManoDebole} a mano debole.', { stageManoForte: pg.stageManoForte, stageManoDebole: pg.stageManoDebole }),
+      drill: [t('6 colpi a mano forte su 3 bersagli a 7 m'), t('Passaggio di mano dopo l’estrazione (mano debole)'), t('In bianco: impugnatura a una mano, 10 min a sessione')],
       peso: 35 + (pg.stageManoForte + pg.stageManoDebole) * 12,
     })
   }
   if (pg.partenzeSpeciali > 0) {
     f.push({
       id: 'partenze',
-      titolo: 'Partenze particolari',
-      perche: `${pg.partenzeSpeciali} stage con partenza non standard (arma sul tavolo, scarica, colpo non camerato, girati o seduti).`,
-      drill: ['Presa dal tavolo e primo colpo', 'Caricatore e cameratura sotto il timer', 'Giro e estrazione a 180°'],
+      titolo: t('Partenze particolari'),
+      perche: t('{partenzeSpeciali} stage con partenza non standard (arma sul tavolo, scarica, colpo non camerato, girati o seduti).', { partenzeSpeciali: pg.partenzeSpeciali }),
+      drill: [t('Presa dal tavolo e primo colpo'), t('Caricatore e cameratura sotto il timer'), t('Giro e estrazione a 180°')],
       peso: 20 + pg.partenzeSpeciali * 8,
     })
   }
   if (pg.perTipo.Short > 0) {
     f.push({
       id: 'short',
-      titolo: 'Velocità pura su short',
-      perche: `${pg.perTipo.Short} stage short: estrazione e split pesano di più.`,
-      drill: ['Bill Drill', 'Estrazioni su bersaglio a 7 m', 'Blake Drill (3 bersagli, 2 colpi)'],
+      titolo: t('Velocità pura su short'),
+      perche: t('{Short} stage short: estrazione e split pesano di più.', { Short: pg.perTipo.Short }),
+      drill: ['Bill Drill', t('Estrazioni su bersaglio a 7 m'), t('Blake Drill (3 bersagli, 2 colpi)')],
       peso: 15 + (pg.perTipo.Short / tot) * 40,
     })
   }
   return f.sort((a, b) => b.peso - a.peso)
 }
 
-export const fmtS = (n: number) => `${n.toFixed(1).replace('.', ',')} s`
-export const fmtHf = (n: number) => n.toFixed(2).replace('.', ',')
+export const fmtS = (n: number) => `${n.toFixed(1).replace('.', SEP)} s`
+export const fmtHf = (n: number) => n.toFixed(2).replace('.', SEP)

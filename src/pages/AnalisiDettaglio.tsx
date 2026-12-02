@@ -20,9 +20,9 @@ import type { StageLetto } from '../analisi/tipi'
 import { db, normalizzaProfilo, nowIso } from '../db/db'
 import type { Evento } from '../db/types'
 import { quando } from '../lib/date'
-import { t as tr } from '../i18n/i18n'
+import { t as tr, SEP } from '../i18n/i18n'
 
-const fmtR = (a: number, b: number) => `${a.toFixed(1).replace('.', ',')}–${b.toFixed(1).replace('.', ',')} s`
+const fmtR = (a: number, b: number) => `${a.toFixed(1).replace('.', SEP)}–${b.toFixed(1).replace('.', SEP)} s`
 const pct = (n: number) => `${Math.round(n * 100)}%`
 /** Manda a capo le righe PCC per leggerle meglio. */
 const aCapo = (t: string) => t.replace(/\s+(PCC\s*:)/g, '\n$1')
@@ -83,13 +83,13 @@ export default function AnalisiDettaglio() {
       durataMin: null,
       luogo: info.campo,
       mapsUrl: '',
-      note: info.matchDirector ? `Match Director: ${info.matchDirector}` : '',
+      note: info.matchDirector ? tr('Match Director: {matchDirector}', { matchDirector: info.matchDirector }) : '',
       colpiPianificati: null,
       colpiSparati: null,
       completato: false,
       gara: {
         aperturaIscrizione: '',
-        livello: info.livello || 'Level II',
+        livello: info.livello || tr('Level II'),
         organizzatore: '',
         iscrizioneUrl: '',
         scadenzaIscrizione: '',
@@ -201,7 +201,7 @@ export default function AnalisiDettaglio() {
           <span>{tr('Priorità di allenamento')}</span>
           {evento && evento.data > new Date().toISOString().slice(0, 10) && (
             <button className="btn primary" style={{ minHeight: 36, fontFamily: 'var(--body)', textTransform: 'none', letterSpacing: 0, fontSize: 14 }} onClick={() => setPiano(true)}>
-              <CalendarRange size={16} /> {sessioniPiano ? `Piano (${sessioniPiano})` : tr('Crea piano')}
+              <CalendarRange size={16} /> {sessioniPiano ? tr('Piano ({sessioniPiano})', { sessioniPiano }) : tr('Crea piano')}
             </button>
           )}
         </div>
@@ -295,7 +295,7 @@ function StageCard({ s, stima, aperto, onToggle, analisiId, pdf, haMappa, msgPdf
       {aperto && (
         <div className="stage-body">
           <Link to={`/analisi-gara/${analisiId}/stage/${s.numero}`} className="btn primary" style={{ alignSelf: 'flex-start' }}><MapPinned size={18} /> {haMappa ? tr('Apri lo studio dello stage') : tr('Studia lo stage')}</Link>
-          <StageDisegno analisiId={analisiId} pdf={pdf} pagina={s.pagina} tagliaY={s.tabellaTopY} cimaY={s.disegnoTopY} alt={`Disegno dello stage ${s.numero}`} messaggio={msgPdf} />
+          <StageDisegno analisiId={analisiId} pdf={pdf} pagina={s.pagina} tagliaY={s.tabellaTopY} cimaY={s.disegnoTopY} alt={tr('Disegno dello stage {numero}', { numero: s.numero })} messaggio={msgPdf} />
           {stima && (
             <div className="stima-righe">
               <div><Timer size={14} />{' '}{tr('Obiettivo')}{' '}<b>{fmtS(stima.obiettivo)}</b></div>
@@ -310,9 +310,9 @@ function StageCard({ s, stima, aperto, onToggle, analisiId, pdf, haMappa, msgPdf
             <dd>
               {[
                 s.bersagli.carta && `${s.bersagli.carta} carta`,
-                s.bersagli.miniCarta && `${s.bersagli.miniCarta} mini carta`,
+                s.bersagli.miniCarta && tr('{miniCarta} mini carta', { miniCarta: s.bersagli.miniCarta }),
                 s.bersagli.popper && `${s.bersagli.popper} popper`,
-                s.bersagli.miniPopper && `${s.bersagli.miniPopper} mini popper`,
+                s.bersagli.miniPopper && tr('{miniPopper} mini popper', { miniPopper: s.bersagli.miniPopper }),
                 s.bersagli.piastre && `${s.bersagli.piastre} piastre`,
                 s.bersagli.noShoot && `${s.bersagli.noShoot} no-shoot`,
               ].filter(Boolean).join(' · ')}{' '}{tr('· {puntiMax} punti', { puntiMax: s.puntiMax })}</dd>

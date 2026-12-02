@@ -6,6 +6,7 @@
  */
 
 import { richiesta } from '../lib/rete'
+import { t as tx } from '../i18n/i18n'
 
 /** Client ID OAuth del progetto Google "Hitframe" (non è un segreto: identifica l'app). */
 export const CLIENT_ID = '301990574899-oe6osgq7k8c938nk5s3i2pvlgd32e5ss.apps.googleusercontent.com'
@@ -128,7 +129,7 @@ export function dimenticaToken() {
 }
 
 export class AccessoRichiesto extends Error {
-  constructor() { super('Serve accedere di nuovo a Google.') }
+  constructor() { super(tx('Serve accedere di nuovo a Google.')) }
 }
 
 /** Indirizzo a cui Google rimanda dopo l'accesso (registrato nella Google Cloud Console). */
@@ -217,10 +218,10 @@ export function gestisciRitornoAccesso(): EsitoRitorno | null {
     if (silenzioso) return { messaggio: null, dopo: null, ok: false }
     return { messaggio: err === 'access_denied' ? 'Accesso a Google annullato.' : `Google ha risposto: ${err}`, dopo: null, ok: false }
   }
-  if (!atteso || atteso !== state) return { messaggio: 'Accesso a Google non valido: riprova.', dopo: null, ok: false }
+  if (!atteso || atteso !== state) return { messaggio: tx('Accesso a Google non valido: riprova.'), dopo: null, ok: false }
   const token = p.get('access_token')
   const sec = Number(p.get('expires_in') || '3600')
-  if (!token) return { messaggio: 'Accesso a Google non riuscito.', dopo: null, ok: false }
+  if (!token) return { messaggio: tx('Accesso a Google non riuscito.'), dopo: null, ok: false }
   localStorage.setItem(K_TOKEN, JSON.stringify({ accessToken: token, scade: Date.now() + sec * 1000, scope: p.get('scope') ?? '' }))
   return { messaggio: null, dopo, ok: true }
 }
@@ -246,7 +247,7 @@ export async function leggiProfiloGoogle(): Promise<Pick<Account, 'email' | 'nom
   if (!t) throw new AccessoRichiesto()
   const r = await richiesta('https://www.googleapis.com/oauth2/v3/userinfo', { headers: { Authorization: `Bearer ${t}` } })
   if (r.status === 401) { dimenticaToken(); throw new AccessoRichiesto() }
-  if (!r.ok) throw new Error(`Google non risponde (${r.status})`)
+  if (!r.ok) throw new Error(tx('Google non risponde ({status})', { status: r.status }))
   const j = await r.json() as { email?: string; name?: string; picture?: string }
   return { email: j.email ?? '', nome: j.name ?? '', foto: j.picture }
 }

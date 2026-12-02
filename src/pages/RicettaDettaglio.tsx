@@ -71,7 +71,7 @@ export default function RicettaDettaglio() {
           <button className="btn ghost" style={{ minHeight: 36 }} onClick={() => setForm('crono')}><Plus size={16} />{' '}{t('Sessione')}</button>
         </div>
         {!es ? (
-          <Empty text="Spara almeno 10 colpi al cronografo con l’arma di gara e inserisci le velocità: calcolo PF, dispersione e la probabilità di passare il controllo in gara." />
+          <Empty text={t('Spara almeno 10 colpi al cronografo con l’arma di gara e inserisci le velocità: calcolo PF, dispersione e la probabilità di passare il controllo in gara.')} />
         ) : (
           <>
             <div className="card" style={{ background: 'var(--bg)', borderColor: GIUDIZIO[es.giudizio].colore, padding: 12, marginBottom: 12 }}>

@@ -2,11 +2,12 @@ import { db, getProfilo, nowIso } from '../db/db'
 import { apriPdf, estraiPagine } from './estrai'
 import { leggiGara } from './parser'
 import { collegaSeSicuro } from './collega'
+import { t } from '../i18n/i18n'
 
 /** Legge un PDF di gara e lo salva tra le analisi. Restituisce l'id. */
 export async function importaPdf(file: File, eventoId: number | null = null): Promise<number> {
   if (file.type && file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
-    throw new Error('Il file non è un PDF.')
+    throw new Error(t('Il file non è un PDF.'))
   }
   const dati = await file.arrayBuffer()
   let lettura
@@ -16,10 +17,10 @@ export async function importaPdf(file: File, eventoId: number | null = null): Pr
     await doc.loadingTask.destroy()
   } catch (e) {
     console.error(e)
-    throw new Error('Non riesco ad aprire questo PDF. Potrebbe essere protetto o danneggiato.')
+    throw new Error(t('Non riesco ad aprire questo PDF. Potrebbe essere protetto o danneggiato.'))
   }
   if (!lettura.sezioni.length) {
-    throw new Error('Non ho trovato stage nel formato standard FITDS/IPSC in questo PDF.')
+    throw new Error(t('Non ho trovato stage nel formato standard FITDS/IPSC in questo PDF.'))
   }
   // libretto predefinito: PCC se il tiratore è in PCC, altrimenti il primo non-PCC
   const profilo = await getProfilo()

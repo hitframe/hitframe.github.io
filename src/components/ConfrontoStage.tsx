@@ -8,9 +8,9 @@ import { etichettaStage } from '../analisi/ordine'
 import { db, normalizzaProfilo } from '../db/db'
 import type { Corsa } from '../db/types'
 import { fmt } from '../lib/date'
-import { t } from '../i18n/i18n'
+import { t, SEP } from '../i18n/i18n'
 
-const f2 = (n: number) => n.toFixed(2).replace('.', ',')
+const f2 = (n: number) => n.toFixed(2).replace('.', SEP)
 const delta = (stim: number, real: number | null) => {
   if (real == null) return null
   const d = real - stim
