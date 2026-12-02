@@ -58,10 +58,10 @@ struct Principale: View {
         }
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
-                NavigationLink { Storico() } label: { Image(systemName: "list.bullet") }.accessibilityLabel("Storico")
+                NavigationLink { Storico() } label: { Image(systemName: "list.bullet").fontWeight(.bold).foregroundStyle(Color.nero) }.accessibilityLabel("Storico")
             }
             ToolbarItem(placement: .topBarTrailing) {
-                NavigationLink { Impostazioni() } label: { Image(systemName: "gearshape") }.accessibilityLabel("Impostazioni")
+                NavigationLink { Impostazioni() } label: { Image(systemName: "gearshape.fill").foregroundStyle(Color.nero) }.accessibilityLabel("Impostazioni")
             }
         }
     }
