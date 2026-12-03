@@ -58,6 +58,8 @@ final class TimerIPSC: NSObject, ObservableObject {
         do {
             let s = AVAudioSession.sharedInstance()
             try s.setCategory(.playAndRecord, mode: .measurement)
+            // senza questo, mentre il microfono ascolta watchOS può saltare la vibrazione (soprattutto col beep a volume alto)
+            try? s.setAllowHapticsAndSystemSoundsDuringRecording(true)
             try s.setActive(true)
             if !engine.attachedNodes.contains(player) {
                 engine.attach(player)
@@ -87,7 +89,13 @@ final class TimerIPSC: NSObject, ObservableObject {
         player.scheduleBuffer(Beep.buffer(), at: nil)
         player.play(at: AVAudioTime(hostTime: host))
         let vib = DispatchWorkItem { [weak self] in
-            WKInterfaceDevice.current().play(.start)
+            // vibrazione forte alla partenza, ripetuta appena finisce il beep:
+            // se il sistema la smorza mentre suona l'altoparlante, la seconda arriva comunque
+            WKInterfaceDevice.current().play(.notification)
+            DispatchQueue.main.asyncAfter(deadline: .now() + Beep.durata + 0.08) { [weak self] in
+                guard let self, self.stato == .ascolto else { return }
+                WKInterfaceDevice.current().play(.start)
+            }
             self?.stato = .ascolto
             self?.avviaOrologio()
         }
