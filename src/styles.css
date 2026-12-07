@@ -891,3 +891,8 @@ button.abilita-riga { width: 100%; border: 0; color: inherit; font: inherit; tex
 .scheda-stage.per-pdf .se-disegno, .esporta-gara.per-pdf .se-disegno { width: 80%; margin: 10px auto; }
 .per-pdf .scheda-stage .se-disegno { width: 80%; margin: 10px auto; }
 .scelta-lingua { display: flex; gap: 8px; justify-content: center; margin: 4px 0 2px; }
+
+/* Zone della prova nella run video */
+.zone-run { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.zone-run label { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 12px; color: var(--muted); }
+.zone-run .input { text-align: center; padding-left: 4px; padding-right: 4px; }

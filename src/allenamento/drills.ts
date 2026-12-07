@@ -32,6 +32,8 @@ export interface Drill {
   obiettivi: Record<ClasseObiettivo, number> // secondi
   focus: string[] // id delle priorità di gara (motore.ts) che allena
   misure?: Misura[]
+  /** sequenza degli intervalli (uno per colpo): per i drill creati da una run */
+  tipi?: import('../db/types').TipoIntervallo[]
   personale?: boolean
 }
 
@@ -72,7 +74,7 @@ export const DRILLS: Drill[] = [
     descrizione: t('Spalle ai bersagli. Al beep giro, due colpi su ciascuno dei tre bersagli, ricarica, di nuovo due colpi ciascuno.'),
     distanza: '10 m', bersagli: t('3 bersagli IPSC a 1 m'), colpi: 12, partenza: t('Spalle ai bersagli, mani sopra le spalle'),
     obiettivi: o(5.0, 5.8, 6.8, 8.0, 9.5), focus: ['ricariche', 'partenze'],
-    misure: [{ tempo: 'ricarica', calcolo: 'intervalli', indici: [6] }],
+    misure: [{ tempo: 'ricarica', calcolo: 'intervalli', indici: [6] }, { tempo: 'transizioneVicina', calcolo: 'intervalli', indici: [2, 4, 8, 10] }, { tempo: 'split', calcolo: 'intervalli', indici: [1, 3, 5, 7, 9, 11] }],
   },
   {
     id: 'ricarica', nome: t('Ricarica 2-R-2'), categoria: 'Ricariche', modalita: 'fuoco',

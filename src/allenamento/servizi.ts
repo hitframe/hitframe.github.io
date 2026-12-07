@@ -19,6 +19,7 @@ export function daPersonale(p: DrillPersonale): Drill {
     partenza: p.partenza,
     obiettivi: { GM: v, M: v, A: v, B: v, C: v },
     focus: [],
+    tipi: p.tipi,
     personale: true,
   }
 }

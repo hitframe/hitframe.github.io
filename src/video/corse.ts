@@ -69,7 +69,7 @@ export function daRunSplit(r: RunSplit): Omit<Corsa, 'id'> {
     tipi,
     daVerificare: ord.map((s, i) => (s.flag ? i : -1)).filter((i) => i >= 0),
     tempoTimer: r.plan ?? null,
-    contesto: 'libero',
+    contesto: 'allenamento', // di solito è un allenamento: se la data è quella di una gara, la run passa da sola alla gara
     partenzaStandard: false,
     eventoId: null, drillId: null, provaId: null, risultatoId: null, analisiId: null, stage: null,
     link: '',

@@ -259,6 +259,8 @@ export interface DrillPersonale {
   allestimento?: string
   passi?: string[]
   attenzione?: string[]
+  /** sequenza degli intervalli tra i colpi (drill creato da una run video): guida l'etichettatura delle run successive */
+  tipi?: TipoIntervallo[]
   /** Drill nato dallo studio di uno stage */
   stage?: { analisiId: number; numero: number; stile: 'aggressivo' | 'conservativo' }
 }

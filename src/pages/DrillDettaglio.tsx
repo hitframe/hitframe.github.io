@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { ArrowLeft, ChevronLeft, ChevronRight, Pencil, Play, Plus, Share2, Star, Trash2 } from 'lucide-react'
+import { ArrowLeft, ChevronLeft, ChevronRight, Clapperboard, Pencil, Play, Plus, Share2, Star, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import DrillForm from '../components/DrillForm'
@@ -15,6 +15,7 @@ import { fmt2, statistiche, trovaDrill } from '../allenamento/servizi'
 import { db, normalizzaProfilo } from '../db/db'
 import { quando } from '../lib/date'
 import { t } from '../i18n/i18n'
+import { preparaVideoDrill } from '../video/drillRun'
 
 const CLASSI_OB: ClasseObiettivo[] = ['C', 'B', 'A', 'M', 'GM']
 
@@ -100,6 +101,11 @@ export default function DrillDettaglio() {
       <div className="row">
         <Link to={`/timer?drill=${d.id}`} className="btn primary"><Play size={18} />{' '}{t('Avvia con il timer')}</Link>
         <button className="btn" onClick={() => setProva(true)}><Plus size={18} />{' '}{t('Registra a mano')}</button>
+        {d.modalita === 'fuoco' && (
+          <a className="btn" href="split/index.html?hf=1" onClick={() => preparaVideoDrill(d.id, eventoId)} title={t('Analizza il video di questo drill con GDA Split: la run si collega da sola')}>
+            <Clapperboard size={18} />{' '}{t('Dal video')}
+          </a>
+        )}
       </div>
 
       <section className="card">

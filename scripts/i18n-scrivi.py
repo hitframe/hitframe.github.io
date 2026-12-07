@@ -13,6 +13,7 @@ for l in open('/tmp/trad.tsv', encoding='utf8'):
     if '\t' not in l: continue
     k, v = l.rstrip('\n').split('\t', 1)
     voci[k.replace('\\n', '\n')] = v.replace('\\n', '\n')
+extra = ''.join(l + '\n' for l in s.split('\n') if re.match(r'^\s*"', l))  # voci con virgolette doppie
 corpo = ''.join(f"  {q(k)}: {q(v)},\n" for k, v in voci.items())
-open(p, 'w', encoding='utf8').write(testa + '\n' + corpo + '}\n')
+open(p, 'w', encoding='utf8').write(testa + '\n' + corpo + extra + '}\n')
 print(len(voci), 'voci')

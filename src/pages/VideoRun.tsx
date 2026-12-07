@@ -1,14 +1,16 @@
 /** Una run di GDA Split in Hitframe: la colleghi all'allenamento, a un drill o allo stage di una gara, e i tempi entrano nelle tue abilità. */
 import { inGara, ordineNoto, sullaLocandina } from '../analisi/ordine'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { AlertTriangle, ArrowLeft, Check, Clapperboard, Link2, Trash2 } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { AlertTriangle, ArrowLeft, Check, ChevronRight, Clapperboard, Link2, Plus, Sparkles, Trash2 } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { PageHeader, Segmented, useToast } from '../components/ui'
 import ConfrontoStage from '../components/ConfrontoStage'
+import { CreaDrillDaRun, SceltaDrillRun } from '../components/DrillPerRun'
+import { applicaSchema, dimenticaContesto, leggiContesto, suggerisciDrill } from '../video/drillRun'
 import { db } from '../db/db'
 import type { BersaglioColpo, Corsa, TipoBersaglioColpo, TipoIntervallo } from '../db/types'
-import { trovaDrill, tuttiDrill, majorDiDefault } from '../allenamento/servizi'
+import { trovaDrill, tuttiDrill, majorDiDefault, hitFactor, puntiZone } from '../allenamento/servizi'
 import { fmt } from '../lib/date'
 import { CHIAVE_ARRIVO, daRunSplit, metriDa, NOMI_TIPO, provaDaCorsa, sintesiCorsa, valida } from '../video/corse'
 import { t as tr, SEP } from '../i18n/i18n'
@@ -21,7 +23,11 @@ function leggiArrivo(): Omit<Corsa, 'id'> | null {
     const raw = localStorage.getItem(CHIAVE_ARRIVO)
     if (!raw) return null
     const r = JSON.parse(raw) as unknown
-    return valida(r) ? daRunSplit(r) : null
+    if (!valida(r)) return null
+    const c = daRunSplit(r)
+    // drill scelto prima di girare (pagina del drill → «Analizza un video»): la run si collega da sola
+    const ctx = leggiContesto()
+    return ctx ? { ...c, contesto: 'allenamento', drillId: ctx.drillId, eventoId: ctx.eventoId ?? c.eventoId } : c
   } catch {
     return null
   }
@@ -49,6 +55,9 @@ function VideoRun({ id }: { id?: string }) {
   const salvata = useLiveQuery(async () => (id ? (await db.corse.get(Number(id))) ?? null : null), [id])
   const [c, setC] = useState<Omit<Corsa, 'id'> | null>(() => (nuova ? leggiArrivo() : null))
   const [comeProva, setComeProva] = useState(true)
+  const [sceltaAperta, setSceltaAperta] = useState(false)
+  const [creaAperta, setCreaAperta] = useState(false)
+  const [zone, setZone] = useState({ A: '', C: '', D: '', M: '', NS: '' })
   useEffect(() => { if (!nuova && salvata && !c) setC(salvata) }, [nuova, salvata, c])
 
   const personali = useLiveQuery(() => db.drillPersonali.toArray()) ?? []
@@ -65,14 +74,23 @@ function VideoRun({ id }: { id?: string }) {
 
   // run nuova girata il giorno di una gara: la collego da solo a quella gara
   useEffect(() => {
-    if (!nuova || !c || c.eventoId || !eventi.length) return
+    if (!nuova || !c || c.eventoId || c.drillId || !eventi.length) return
     const g = eventi.find((e) => e.tipo === 'gara' && (e.gara?.giornoGara === c.data || e.data === c.data || (e.dataFine && e.data <= c.data && c.data <= e.dataFine)))
     if (g?.id) setC((o) => (o ? { ...o, contesto: 'gara', eventoId: g.id! } : o))
   }, [eventi.length]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const drill = c?.drillId ? trovaDrill(c.drillId, personali) : undefined
   const drillFuoco = useMemo(() => tuttiDrill(personali).filter((d) => d.modalita === 'fuoco'), [personali])
-  const drillSessione = evento?.drill?.map((x) => trovaDrill(x, personali)).filter((d): d is NonNullable<typeof d> => !!d && d.modalita === 'fuoco') ?? []
+  const idSessione = useMemo(() => evento?.drill ?? [], [evento?.drill])
+  const suggeriti = useMemo(() => (c && !c.drillId ? suggerisciDrill(c, drillFuoco, idSessione) : []), [c, drillFuoco, idSessione])
+  // drill arrivato già scelto (dalla pagina del drill): applico il suo schema appena il drill è noto
+  const schemaFatto = useRef(false)
+  useEffect(() => {
+    if (!nuova || schemaFatto.current || !c?.drillId || !drill) return
+    schemaFatto.current = true
+    const tipi = applicaSchema(c, drill)
+    setC((o) => o && { ...o, tipi: tipi ?? o.tipi, partenzaStandard: /fondina|holster/i.test(drill.partenza ?? '') && /resa|surrender|hands up/i.test(drill.partenza ?? ''), distanzaTipica: o.distanzaTipica ?? metriDa(drill.distanza) })
+  }, [nuova, c?.drillId, drill]) // eslint-disable-line react-hooks/exhaustive-deps
   // le run usano il numero dello stage IN GARA (quello del cartello e dei risultati), che può non seguire la locandina
   const ordine = ordineNoto(analisi, risultato)
   const numeriStage = risultato ? Object.keys(risultato.valoreStage).map(Number).sort((a, b) => a - b)
@@ -101,10 +119,26 @@ function VideoRun({ id }: { id?: string }) {
     if (ev && giorno && !dataSicura(o)) return { ...o, eventoId: eid, data: giorno, dataFonte: 'evento' }
     return { ...o, eventoId: eid }
   })
-  const sceltaDrill = (did: string) => {
+  const sceltaDrill = (did: string | null, dNuovo?: { tipi: TipoIntervallo[] }) => {
     const d = did ? trovaDrill(did, personali) : undefined
-    setC((o) => o && { ...o, drillId: did || null, partenzaStandard: d ? /fondina/i.test(d.partenza ?? '') && /resa/i.test(d.partenza ?? '') : o.partenzaStandard, distanzaTipica: o.distanzaTipica ?? metriDa(d?.distanza) })
+    schemaFatto.current = true
+    setC((o) => {
+      if (!o) return o
+      // con il drill, gli intervalli prendono la sequenza del drill (se i colpi tornano)
+      const tipi = dNuovo?.tipi ?? (d ? applicaSchema(o, d) : null)
+      return {
+        ...o, contesto: did ? 'allenamento' : o.contesto, drillId: did, tipi: tipi ?? o.tipi,
+        partenzaStandard: d ? /fondina|holster/i.test(d.partenza ?? '') && /resa|surrender|hands up/i.test(d.partenza ?? '') : o.partenzaStandard,
+        distanzaTipica: o.distanzaTipica ?? metriDa(d?.distanza),
+      }
+    })
+    if (d && applicaSchema(c, d)) toast(tr('Intervalli etichettati secondo il drill: controllali qui sotto'))
   }
+  const numZ = (x: string) => Math.max(0, Math.round(Number(x)) || 0)
+  const zoneProva = { A: numZ(zone.A), C: numZ(zone.C), D: numZ(zone.D), M: numZ(zone.M), NS: numZ(zone.NS) }
+  const conZone = Object.values(zoneProva).some((x) => x > 0)
+  const majorProfilo = profilo ? majorDiDefault(profilo.divisione) : false
+  const tempoRun = c.tempoTimer ?? (c.colpi.length ? c.colpi[c.colpi.length - 1] : null)
 
   const bers = (i: number): BersaglioColpo | null => c.bersagli?.[i] ?? null
   const setBers = (i: number, b: Partial<BersaglioColpo>) => {
@@ -126,12 +160,14 @@ function VideoRun({ id }: { id?: string }) {
       if (c.contesto !== 'allenamento') dati = { ...dati, drillId: null }
       if (c.contesto === 'libero') dati = { ...dati, eventoId: null }
       if (dati.contesto === 'allenamento' && dati.drillId && comeProva && !dati.provaId) {
-        const major = profilo ? majorDiDefault(profilo.divisione) : false
-        dati.provaId = (await db.prove.add(provaDaCorsa(dati as Corsa, dati.drillId, major))) as number
+        const prova = provaDaCorsa(dati as Corsa, dati.drillId, majorProfilo)
+        if (conZone) { prova.zone = zoneProva; prova.hf = hitFactor(zoneProva, majorProfilo, prova.tempo) }
+        dati.provaId = (await db.prove.add(prova)) as number
       }
       if (nuova) {
         const nid = (await db.corse.add(dati as Corsa)) as number
         try { localStorage.removeItem(CHIAVE_ARRIVO) } catch { /* niente */ }
+        dimenticaContesto()
         toast(tr('Run salvata: i tempi entrano nelle tue abilità'))
         navigate(`/video/run/${nid}`, { replace: true })
       } else {
@@ -182,22 +218,56 @@ function VideoRun({ id }: { id?: string }) {
                 {eventi.filter((e) => e.tipo === 'fuoco').map((e) => <option key={e.id} value={e.id}>{fmt(e.data, 'd MMM')} · {e.titolo}</option>)}
               </select>
             </label>
-            <label className="field"><span>{tr('Drill')}</span>
-              <select className="select" value={c.drillId ?? ''} onChange={(e) => sceltaDrill(e.target.value)}>
-                <option value="">{tr('Nessun drill (es. stage di allenamento)')}</option>
-                {drillSessione.length > 0 && <optgroup label={tr('Della sessione')}>{drillSessione.map((d) => <option key={d.id} value={d.id}>{d.nome}</option>)}</optgroup>}
-                <optgroup label={tr('Tutti i drill a fuoco')}>{drillFuoco.map((d) => <option key={d.id} value={d.id}>{d.nome}</option>)}</optgroup>
-              </select>
-            </label>
+            <div className="field"><span>{tr('Drill')}</span>
+              <button type="button" className="item" onClick={() => setSceltaAperta(true)} style={{ margin: 0 }}>
+                <Clapperboard size={18} color={drill ? 'var(--accent)' : 'var(--muted)'} />
+                <div style={{ flex: 1, minWidth: 0, textAlign: 'left' }}>
+                  <div className="title">{drill ? drill.nome : tr('Scegli il drill')}</div>
+                  <div className="meta">{drill ? `${tr(drill.categoria)} · ${drill.colpi === 1 ? tr('1 colpo') : tr('{n} colpi', { n: drill.colpi })}` : tr('Dal catalogo, dalla sessione o creato da te')}</div>
+                </div>
+                <ChevronRight size={18} color="var(--muted)" />
+              </button>
+            </div>
+            {!drill && suggeriti.length > 0 && (
+              <div className="row" style={{ gap: 6 }}>
+                <span className="meta"><Sparkles size={13} style={{ verticalAlign: -2 }} /> {tr('Sembra:')}</span>
+                {suggeriti.slice(0, 3).map((x) => <button key={x.drill.id} type="button" className="chip" onClick={() => sceltaDrill(x.drill.id)}>{x.drill.nome}</button>)}
+              </div>
+            )}
+            {!drill && (
+              <button type="button" className="btn ghost" style={{ alignSelf: 'flex-start' }} onClick={() => setCreaAperta(true)}><Plus size={16} /> {tr('Non è in lista: crealo da questa run')}</button>
+            )}
             {drill && (
               <p className="prose" style={{ margin: 0, fontSize: 13 }}>
-                {drill.misure?.length && c.colpi.length === drill.colpi
-                  ? <>{tr('I tempi si misurano con le regole del drill ({colpi} colpi): sono i dati più precisi.', { colpi: drill.colpi })}</>
-                  : <><AlertTriangle size={14} style={{ verticalAlign: -2 }} />{' '}{tr('Il drill prevede {colpi} colpi, qui ne ho {length}: uso i tipi qui sotto.', { colpi: drill.colpi, length: c.colpi.length })}</>}
+                {c.colpi.length !== drill.colpi
+                  ? <><AlertTriangle size={14} style={{ verticalAlign: -2 }} />{' '}{tr('Il drill prevede {colpi} colpi, qui ne ho {length}: uso i tipi qui sotto.', { colpi: drill.colpi, length: c.colpi.length })}</>
+                  : drill.misure?.length
+                    ? <>{tr('I tempi si misurano con le regole del drill ({colpi} colpi): sono i dati più precisi.', { colpi: drill.colpi })}</>
+                    : drill.tipi?.length
+                      ? <>{tr('Gli intervalli seguono la sequenza del drill: controllali qui sotto.')}</>
+                      : <>{tr('Indica qui sotto ricariche e movimenti: i tempi finiscono nella fascia giusta.')}</>}
               </p>
             )}
             {drill && nuova && (
               <label className="check"><input type="checkbox" checked={comeProva} onChange={(e) => setComeProva(e.target.checked)} />{' '}{tr('Aggiungi anche come prova del drill')}</label>
+            )}
+            {drill && nuova && comeProva && (
+              <div className="field">
+                <span>{tr('Zone sul bersaglio (facoltative)')}</span>
+                <div className="zone-run">
+                  {(['A', 'C', 'D', 'M', 'NS'] as const).map((k) => (
+                    <label key={k}><b>{k === 'M' ? 'Miss' : k}</b>
+                      <input className="input" inputMode="numeric" value={zone[k]} placeholder="0" aria-label={tr('Colpi in {k}', { k })}
+                        onChange={(e) => setZone((z) => ({ ...z, [k]: e.target.value.replace(/\D/g, '') }))} />
+                    </label>
+                  ))}
+                </div>
+                <span className="meta">
+                  {conZone
+                    ? tr('{p} punti · HF {hf}', { p: puntiZone(zoneProva, majorProfilo), hf: (hitFactor(zoneProva, majorProfilo, tempoRun) ?? 0).toFixed(2).replace('.', SEP) })
+                    : tr('Con le zone la prova ha anche punti e hit factor: vedi se la velocità ti costa precisione.')}
+                </span>
+              </div>
             )}
           </>
         )}
@@ -294,6 +364,13 @@ function VideoRun({ id }: { id?: string }) {
         <Link to="/video" className="btn">{tr('Annulla')}</Link>
         <button className="btn primary" onClick={salva}><Check size={18} /> {nuova ? tr('Salva in Hitframe') : tr('Salva modifiche')}</button>
       </div>
+      {sceltaAperta && (
+        <SceltaDrillRun c={c} scelto={c.drillId} dellaSessione={idSessione} onScegli={(did) => sceltaDrill(did)} onCrea={() => setCreaAperta(true)} onClose={() => setSceltaAperta(false)} />
+      )}
+      {creaAperta && (
+        <CreaDrillDaRun c={c} onClose={() => setCreaAperta(false)}
+          onCreato={(did) => { sceltaDrill(did, { tipi: c.tipi.map((x, i) => (i === 0 ? 'primo' : x)) }); toast(tr('Drill creato e collegato alla run')) }} />
+      )}
       {!nuova && c.provaId && c.drillId && (
         <Link to={`/allenamento/${c.drillId}`} className="item"><Clapperboard size={18} /> <span>{tr('Vedi la prova nel drill {nome}', { nome: drill?.nome })}</span></Link>
       )}
