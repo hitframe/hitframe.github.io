@@ -2840,5 +2840,8 @@ export const EN: Record<string, string> = {
   'Il disegno conta {d} colpi, il drill ne dichiara {n}: aggiungi ×N sui bersagli per una stima giusta.': 'The drawing counts {d} rounds, the drill declares {n}: add ×N on the targets for a correct estimate.',
   'Il disegno conta {d} colpi, il drill {n}: ho messo i {x} colpi in più sui bersagli di carta (seconda passata). Per una stima precisa scrivi ×4 (o quanti sono) sui bersagli nel disegno.': 'The drawing counts {d} rounds, the drill {n}: I put the {x} extra rounds on the paper targets (second pass). For a precise estimate write ×4 (or however many) on the targets in the drawing.',
   'Elementi del disegno': 'Drawing elements',
+  'Corretta con i tuoi {n} video di questo drill (media reale {m}, migliore {b}): la stima teorica era {s}.': 'Corrected with your {n} videos of this drill (real average {m}, best {b}): the theoretical estimate was {s}.',
+  'Corretta con i tuoi {n} video di gara ({p}%): la stima teorica era {s}. Collega i video di questo drill per una stima ancora più tua.': 'Corrected with your {n} match videos ({p}%): the theoretical estimate was {s}. Link this drill\'s videos for an even more personal estimate.',
+  'Stima teorica: dai tempi tecnici, senza pause e indecisioni. Collega i video di questo drill (Video → Drill) e la stima si corregge sui tuoi tempi veri.': 'Theoretical estimate: from your technical times, without pauses or hesitation. Link this drill\'s videos (Video → Drill) and the estimate corrects itself on your real times.',
   "d MMMM yyyy 'alle' HH:mm": "d MMMM yyyy 'at' HH:mm",
 }

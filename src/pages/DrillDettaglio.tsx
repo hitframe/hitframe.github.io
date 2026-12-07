@@ -126,7 +126,7 @@ export default function DrillDettaglio() {
       </section>
 
       <DrillIstruzioni d={d} personale={personale} />
-      {d.modalita === 'fuoco' && <DrillSimulazione schema={personale ? personale.schema : ISTRUZIONI[d.id]?.schema} colpi={d.colpi} />}
+      {d.modalita === 'fuoco' && <DrillSimulazione schema={personale ? personale.schema : ISTRUZIONI[d.id]?.schema} colpi={d.colpi} drillId={d.id} />}
 
       {!d.personale && (
         <section className="card">

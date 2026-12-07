@@ -8,7 +8,8 @@ import { db, normalizzaProfilo } from '../db/db'
 import type { DrillPersonale } from '../db/types'
 import { fmtLungo, oggiKey } from '../lib/date'
 import { DrillSchema } from './DrillSchema'
-import { simula } from './DrillSimulazione'
+import { correzioneDrill, simula, useRealiDrill } from './DrillSimulazione'
+import { useCorrezioneVideo } from '../analisi/useCorrezione'
 import { Sheet, useToast } from './ui'
 import { t as tr } from '../i18n/i18n'
 
@@ -18,11 +19,14 @@ export default function DrillEsporta({ d, personale, onClose }: { d: Drill; pers
   const profilo = useLiveQuery(async () => normalizzaProfilo(await db.profilo.get('me')))
   const nodo = useRef<HTMLDivElement>(null)
   const [lavoro, setLavoro] = useState(false)
+  const reali = useRealiDrill(d.id, d.colpi)
+  const gara = useCorrezioneVideo()
   if (!profilo) return null
   const ist: Partial<Istruzioni> | undefined = personale
     ? { allestimento: personale.allestimento, passi: personale.passi, attenzione: personale.attenzione, schema: personale.schema }
     : ISTRUZIONI[d.id]
   const sim = d.modalita === 'fuoco' ? simula(ist?.schema, profilo, d.colpi) : null
+  const f = sim ? correzioneDrill(reali, sim[sim.consiglio.scelta].tempo, gara).fattore : 1
   const ob = d.personale ? personale?.obiettivo ?? null : obiettivoPer(d, profilo.classe)
   const nomeFile = `hitframe-${d.nome.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`
 
@@ -138,7 +142,7 @@ export default function DrillEsporta({ d, personale, onClose }: { d: Drill; pers
             <div className="se-sim">
               {(['aggressivo', 'conservativo'] as const).map((x) => (
                 <div key={x} className={sim.consiglio.scelta === x ? 'vince' : ''}>
-                  <b>{x}</b><span className="t">{fmtS(sim[x].tempo)}</span><span>{tr('HF {v1}', { v1: fmtHf(sim[x].hf) })}</span>
+                  <b>{x}</b><span className="t">{fmtS(sim[x].tempo * f)}</span><span>{tr('HF {v1}', { v1: fmtHf(sim[x].hf / f) })}</span>
                 </div>
               ))}
             </div>

@@ -14,8 +14,12 @@ export const isPosizione = (e: ElementoSchema) => e.t === 'box' || e.t === 'tira
 /** Colpi su un bersaglio del disegno: la nota "×4" vince, altrimenti 2 sulla carta e 1 sul ferro. */
 export function colpiBersaglio(e: ElementoSchema): number {
   if (!isBersaglio(e)) return 0
-  const m = e.nota?.match(/[×xX]\s*(\d{1,2})/)
-  if (m && Number(m[1]) > 0) return Number(m[1])
+  // "×4", "×2+2" (due passate), "2-R-2" (coppia, ricarica, coppia)
+  const m = e.nota?.match(/[×xX]\s*(\d{1,2}(?:\s*\+\s*\d{1,2})*)/) ?? e.nota?.match(/^\s*(\d{1,2}(?:\s*-\s*R\s*-\s*\d{1,2})+)\s*$/i)
+  if (m) {
+    const n = (m[1].match(/\d{1,2}/g) ?? []).reduce((a, x) => a + Number(x), 0)
+    if (n > 0) return n
+  }
   return e.t === 'carta' || e.t === 'mini' || (e.t === 'bobber' && e.variante !== 'piatto') ? 2 : 1
 }
 

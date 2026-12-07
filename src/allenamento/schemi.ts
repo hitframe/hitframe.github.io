@@ -216,7 +216,7 @@ export const ISTRUZIONI: Record<string, Istruzioni> = {
       t('Non contare i colpi: devi essere sorpreso dalla salva, altrimenti il test non vale.'),
       t('Due o tre anticipazioni su dieci bastano a spiegare C, D e miss in gara.'),
     ],
-    schema: { elementi: [tiratore(), T(0, 8, 'T1', 'salve')] },
+    schema: { elementi: [tiratore(), T(0, 8, 'T1', '×6 · salve')] },
   },
   'bill-10': {
     allestimento: t('Un bersaglio IPSC a 10 m.'),

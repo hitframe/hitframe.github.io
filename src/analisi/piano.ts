@@ -77,6 +77,16 @@ interface CostoTiro { tempo: number; puntiPersi: number; penalita: number; colpi
 /** Colpi sul bersaglio: quelli indicati nel disegno (es. ×4), altrimenti 2 sulla carta e 1 sul ferro. */
 const nColpi = (b: BersaglioMappa) => b.colpi ?? TIPI_BERSAGLIO[b.tipo].colpi
 
+/**
+ * Seconda passata (×4 sulla carta, «torni indietro»): in costoTiro ogni ritorno costa una transizione vicina,
+ * ma il primo ritorno della posizione è un giro largo, spesso dal ferro lontano alla carta vicina.
+ */
+function ritornoPassata(bs: BersaglioMappa[], p: ProfiloPiano): number {
+  if (!bs.some((b) => !TIPI_BERSAGLIO[b.tipo].metallo && nColpi(b) > 2)) return 0
+  const ferroLontano = bs.some((b) => TIPI_BERSAGLIO[b.tipo].metallo && b.distanza >= 15)
+  return Math.max(0, p.tempi.transizioneLontana * (ferroLontano ? 1.6 : 1.25) - p.tempi.transizioneVicina)
+}
+
 /** Tempo e rischio per ingaggiare un bersaglio (senza la transizione). */
 function costoTiro(b: BersaglioMappa, d: number, p: ProfiloPiano, k: Parametri, inMovimento: boolean): CostoTiro {
   const t = p.tempi
@@ -99,7 +109,9 @@ function costoTiro(b: BersaglioMappa, d: number, p: ProfiloPiano, k: Parametri, 
     const mini = b.tipo === 'miniPopper'
     const qBase = mini ? [0.45, 0.3, 0.2, 0.1, 0.04][L - 1] : [0.35, 0.22, 0.12, 0.06, 0.03][L - 1]
     const q = Math.min(0.7, qBase * (d / (mini ? 15 : 10)) * rischio * (inMovimento ? 1.5 : 1))
-    tempo = Math.max(t.split, t.colpoPiastra) * fd * (mini ? 1.15 : 1) * ritmo + q * (t.split + 0.2)
+    // sul ferro lontano la mira cresce più in fretta che sulla carta: +5% al metro oltre i 7 m
+    const fdFerro = Math.max(fd, 1 + Math.max(0, d - 7) * 0.05)
+    tempo = Math.max(t.split, t.colpoPiastra) * fdFerro * (mini ? (d >= 15 ? 1.3 : 1.15) : 1) * ritmo + q * (t.split + 0.2)
     // più colpi sullo stesso ferro (es. ×2 su una piastra che torna su): ogni colpo in più costa come uno split lungo
     const n = nColpi(b)
     if (n > 1) tempo += (n - 1) * Math.max(t.split, t.colpoPiastra) * fd * ritmo
@@ -225,6 +237,7 @@ export function calcolaPiano(m: MappaStage, s: StageLetto, profilo: ProfiloPiano
     percorso.forEach((p, i) => {
       if (i > 0 || metri(m, m.partenza, p) > 1.5) tempo += uscita(profilo, k) * (i ? 1 : 0) + metri(m, prec, p) / velocita(profilo, k) + entrata(profilo, k)
       const bs = bersagli.filter((b) => ass.get(b.id) === p)
+      tempo += ritornoPassata(bs, profilo)
       let ultimo: BersaglioMappa | null = null
       for (const b of bs) {
         const c = costoTiro(b, distanzaDa(m, p, b, vicinaPer.get(b.id)!), profilo, k, false)
@@ -368,7 +381,7 @@ function costruisciPassi(
     // tiro dalla posizione
     const ingaggi: Ingaggio[] = []
     let ultimo: BersaglioMappa | null = null
-    let tPos = 0
+    let tPos = ritornoPassata(ordinati, profilo)
     for (const b of ordinati) {
       const d = distanzaDa(m, p, b, vicinaPer.get(b.id)!)
       const mov = inMovimento.includes(b.id)

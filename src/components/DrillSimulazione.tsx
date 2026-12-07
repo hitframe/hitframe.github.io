@@ -9,6 +9,7 @@ import type { Profilo } from '../db/types'
 import { colpi, colpiBersaglio, versoMappa } from '../stage/geometria'
 import { Segmented } from './ui'
 import { t } from '../i18n/i18n'
+import { useCorrezioneVideo } from '../analisi/useCorrezione'
 
 /**
  * Il disegno conta i colpi dai bersagli (×2 sulla carta, ×4 se scritto). Se il drill dichiara più colpi
@@ -39,12 +40,44 @@ export function simula(schema0: Schema | undefined, profilo: Profilo, colpiDrill
   return { aggressivo: ag, conservativo: co, consiglio: consiglio(ag, co), avviso }
 }
 
+/** Tempi veri delle run video collegate al drill (stesso numero di colpi, ±1). */
+export function useRealiDrill(drillId: string | undefined, colpiDrill: number | undefined) {
+  return useLiveQuery(async () => {
+    if (!drillId) return []
+    const cs = await db.corse.filter((c) => c.drillId === drillId).toArray()
+    return cs
+      .filter((c) => !colpiDrill || Math.abs(c.colpi.length - colpiDrill) <= 1)
+      .map((c) => c.tempoTimer ?? c.colpi[c.colpi.length - 1])
+      .filter((x): x is number => !!x && x > 0)
+  }, [drillId, colpiDrill]) ?? []
+}
+
+/**
+ * Correzione della simulazione: prima i video di questo drill (sono la prova più diretta),
+ * altrimenti la correzione generale dai video di gara. Il fattore moltiplica i tempi.
+ */
+export function correzioneDrill(reali: number[], stimato: number | undefined, gara: { fattore: number; n: number }) {
+  if (reali.length && stimato) {
+    const r = [...reali].sort((a, b) => a - b)
+    const med = r.length % 2 ? r[(r.length - 1) / 2] : (r[r.length / 2 - 1] + r[r.length / 2]) / 2
+    const peso = r.length / (r.length + 1)
+    const fattore = Math.min(1.4, Math.max(0.8, 1 + (med / stimato - 1) * peso))
+    return { fattore, fonte: 'drill' as const, n: r.length, media: r.reduce((a, b) => a + b, 0) / r.length, migliore: r[0] }
+  }
+  if (gara.n) return { fattore: gara.fattore, fonte: 'gara' as const, n: gara.n, media: null, migliore: null }
+  return { fattore: 1, fonte: null, n: 0, media: null, migliore: null }
+}
+
 /** Stima del drill con i tempi tecnici e le abilità del profilo: piano aggressivo e conservativo. */
-export default function DrillSimulazione({ schema, colpi: colpiDrill, compatta = false }: { schema?: Schema; colpi?: number; compatta?: boolean }) {
+export default function DrillSimulazione({ schema, colpi: colpiDrill, drillId, compatta = false }: { schema?: Schema; colpi?: number; drillId?: string; compatta?: boolean }) {
   const profilo = useLiveQuery(async () => normalizzaProfilo(await db.profilo.get('me')))
   const sim = useMemo(() => (profilo ? simula(schema, profilo, colpiDrill) : null), [schema, profilo, colpiDrill])
   const [stile, setStile] = useState<Stile | null>(null)
+  const reali = useRealiDrill(drillId, colpiDrill)
+  const gara = useCorrezioneVideo()
   if (!sim || !profilo) return null
+  const corr = correzioneDrill(reali, sim[sim.consiglio.scelta].tempo, gara)
+  const f = corr.fattore
   const scelto = stile ?? sim.consiglio.scelta
   const p = sim[scelto]
   return (
@@ -55,12 +88,20 @@ export default function DrillSimulazione({ schema, colpi: colpiDrill, compatta =
           <button key={x} className={`stat${sim.consiglio.scelta === x ? ' vince' : ''}`} onClick={() => setStile(x)} aria-pressed={scelto === x}
             style={{ textAlign: 'left', cursor: 'pointer', color: 'var(--text)', outline: !compatta && scelto === x ? '2px solid var(--text)' : undefined }}>
             <div className="l" style={{ textTransform: 'uppercase', letterSpacing: 1, fontWeight: 700 }}>{x === 'aggressivo' ? t('Aggressivo') : t('Conservativo')}</div>
-            <div className="v">{fmtS(sim[x].tempo)}</div>
-            <div className="l">{t('HF {v1} · {v3} punti attesi', { v1: fmtHf(sim[x].hf), v3: Math.round(sim[x].puntiAttesi) })}</div>
+            <div className="v">{fmtS(sim[x].tempo * f)}</div>
+            <div className="l">{t('HF {v1} · {v3} punti attesi', { v1: fmtHf(sim[x].hf / f), v3: Math.round(sim[x].puntiAttesi) })}</div>
           </button>
         ))}
       </div>
       <p style={{ margin: '10px 0 0', fontSize: 14 }}><b>{t('Consiglio:')}</b> {sim.consiglio.testo}</p>
+      {corr.fonte && (
+        <p className="prose" style={{ margin: '8px 0 0', fontSize: 13 }}>
+          {corr.fonte === 'drill'
+            ? t('Corretta con i tuoi {n} video di questo drill (media reale {m}, migliore {b}): la stima teorica era {s}.', { n: corr.n, m: fmtS(corr.media!), b: fmtS(corr.migliore!), s: fmtS(sim[sim.consiglio.scelta].tempo) })
+            : t('Corretta con i tuoi {n} video di gara ({p}%): la stima teorica era {s}. Collega i video di questo drill per una stima ancora più tua.', { n: corr.n, p: `${f >= 1 ? '+' : ''}${Math.round((f - 1) * 100)}`, s: fmtS(sim[sim.consiglio.scelta].tempo) })}
+        </p>
+      )}
+      {!corr.fonte && <p className="prose" style={{ margin: '8px 0 0', fontSize: 13 }}>{t('Stima teorica: dai tempi tecnici, senza pause e indecisioni. Collega i video di questo drill (Video → Drill) e la stima si corregge sui tuoi tempi veri.')}</p>}
       {sim.avviso && <p className="prose" style={{ margin: '8px 0 0', fontSize: 13, color: 'var(--accent)' }}>{sim.avviso}</p>}
       {!compatta && (
         <>
@@ -70,7 +111,7 @@ export default function DrillSimulazione({ schema, colpi: colpiDrill, compatta =
               <div key={i} className={`passo ${x.tipo}`}>
                 <span className="ic">{x.tipo === 'partenza' ? 'S' : x.tipo === 'movimento' ? '→' : x.tipo === 'ricarica' ? 'R' : x.posizione?.replace('P', '') ?? i}</span>
                 <div><div className="t">{x.titolo}</div><div className="d">{x.dettaglio}</div></div>
-                <span className="s">{fmtS(x.tempo)}</span>
+                <span className="s">{fmtS(x.tempo * f)}</span>
               </div>
             ))}
           </div>
