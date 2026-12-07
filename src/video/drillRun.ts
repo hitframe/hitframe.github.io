@@ -112,11 +112,11 @@ export function preparaVideoDrill(drillId: string, eventoId: number | null = nul
   try { localStorage.setItem(CHIAVE_CONTESTO, JSON.stringify({ drillId, eventoId, quando: Date.now() } satisfies ContestoVideo)) } catch { /* niente */ }
 }
 
-/** Il contesto vale per 12 ore: dopo, una run nuova non si aggancia a un drill scelto giorni prima. */
+/** Il contesto vale 4 ore dall'ultima run salvata: le ripetizioni dello stesso drill si collegano tutte, il giorno dopo no. */
 export function leggiContesto(): ContestoVideo | null {
   try {
     const x = JSON.parse(localStorage.getItem(CHIAVE_CONTESTO) || 'null') as ContestoVideo | null
-    if (!x?.drillId || Date.now() - x.quando > 12 * 3_600_000) return null
+    if (!x?.drillId || Date.now() - x.quando > 4 * 3_600_000) return null
     return x
   } catch { return null }
 }

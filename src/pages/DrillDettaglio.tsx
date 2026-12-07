@@ -1,11 +1,12 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { ArrowLeft, ChevronLeft, ChevronRight, Clapperboard, Pencil, Play, Plus, Share2, Star, Trash2 } from 'lucide-react'
-import { useState } from 'react'
-import { Link, useParams, useSearchParams } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom'
 import DrillForm from '../components/DrillForm'
 import DrillIstruzioni from '../components/DrillIstruzioni'
 import DrillSimulazione from '../components/DrillSimulazione'
 import DrillEsporta from '../components/DrillEsporta'
+import SerieDrill from '../components/SerieDrill'
 import { usePreferiti } from '../lib/preferiti'
 import { ISTRUZIONI } from '../allenamento/schemi'
 import ProvaForm from '../components/ProvaForm'
@@ -46,6 +47,12 @@ export default function DrillDettaglio() {
   const [prova, setProva] = useState(false)
   const [sp] = useSearchParams()
   const eventoId = sp.get('evento') ? Number(sp.get('evento')) : null
+  const { hash } = useLocation()
+  useEffect(() => {
+    if (hash !== '#serie') return
+    const id = setTimeout(() => document.getElementById('serie')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 400)
+    return () => clearTimeout(id)
+  }, [hash])
   const sessione = useLiveQuery(async () => (eventoId ? await db.eventi.get(eventoId) : undefined), [eventoId])
   const [modifica, setModifica] = useState(false)
   const [esporta, setEsporta] = useState(false)
@@ -135,6 +142,8 @@ export default function DrillDettaglio() {
           <p className="prose" style={{ fontSize: 12, margin: '10px 0 0' }}>{t('Tempi indicativi su esecuzione pulita, in secondi. Evidenziata la tua classe ({classe}).', { classe: profilo.classe })}</p>
         </section>
       )}
+
+      {d.modalita === 'fuoco' && <SerieDrill drillId={d.id} />}
 
       <section className="card">
         <div className="card-title">{t('I tuoi risultati')}</div>

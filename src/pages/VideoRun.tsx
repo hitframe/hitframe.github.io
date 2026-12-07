@@ -7,7 +7,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { PageHeader, Segmented, useToast } from '../components/ui'
 import ConfrontoStage from '../components/ConfrontoStage'
 import { CreaDrillDaRun, SceltaDrillRun } from '../components/DrillPerRun'
-import { applicaSchema, dimenticaContesto, leggiContesto, suggerisciDrill } from '../video/drillRun'
+import { applicaSchema, dimenticaContesto, leggiContesto, preparaVideoDrill, suggerisciDrill } from '../video/drillRun'
 import { db } from '../db/db'
 import type { BersaglioColpo, Corsa, TipoBersaglioColpo, TipoIntervallo } from '../db/types'
 import { trovaDrill, tuttiDrill, majorDiDefault, hitFactor, puntiZone } from '../allenamento/servizi'
@@ -167,7 +167,9 @@ function VideoRun({ id }: { id?: string }) {
       if (nuova) {
         const nid = (await db.corse.add(dati as Corsa)) as number
         try { localStorage.removeItem(CHIAVE_ARRIVO) } catch { /* niente */ }
-        dimenticaContesto()
+        // la prossima ripetizione dello stesso drill si collega da sola
+        if (dati.contesto === 'allenamento' && dati.drillId) preparaVideoDrill(dati.drillId, dati.eventoId ?? null)
+        else dimenticaContesto()
         toast(tr('Run salvata: i tempi entrano nelle tue abilità'))
         navigate(`/video/run/${nid}`, { replace: true })
       } else {
@@ -370,6 +372,14 @@ function VideoRun({ id }: { id?: string }) {
       {creaAperta && (
         <CreaDrillDaRun c={c} onClose={() => setCreaAperta(false)}
           onCreato={(did) => { sceltaDrill(did, { tipi: c.tipi.map((x, i) => (i === 0 ? 'primo' : x)) }); toast(tr('Drill creato e collegato alla run')) }} />
+      )}
+      {!nuova && c.drillId && c.contesto === 'allenamento' && (
+        <div className="row">
+          <a className="btn primary" href="split/index.html?hf=1" onClick={() => preparaVideoDrill(c.drillId!, c.eventoId ?? null)}>
+            <Clapperboard size={18} />{' '}{tr('Prossima ripetizione')}
+          </a>
+          <Link to={`/allenamento/${c.drillId}#serie`} className="btn">{tr('Confronta le ripetizioni')}</Link>
+        </div>
       )}
       {!nuova && c.provaId && c.drillId && (
         <Link to={`/allenamento/${c.drillId}`} className="item"><Clapperboard size={18} /> <span>{tr('Vedi la prova nel drill {nome}', { nome: drill?.nome })}</span></Link>
