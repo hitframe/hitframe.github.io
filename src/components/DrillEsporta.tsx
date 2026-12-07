@@ -22,7 +22,7 @@ export default function DrillEsporta({ d, personale, onClose }: { d: Drill; pers
   const ist: Partial<Istruzioni> | undefined = personale
     ? { allestimento: personale.allestimento, passi: personale.passi, attenzione: personale.attenzione, schema: personale.schema }
     : ISTRUZIONI[d.id]
-  const sim = d.modalita === 'fuoco' ? simula(ist?.schema, profilo) : null
+  const sim = d.modalita === 'fuoco' ? simula(ist?.schema, profilo, d.colpi) : null
   const ob = d.personale ? personale?.obiettivo ?? null : obiettivoPer(d, profilo.classe)
   const nomeFile = `hitframe-${d.nome.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`
 

@@ -3,7 +3,7 @@
  * Coordinate in metri come gli schemi dei drill: x laterale, y verso i bersagli.
  */
 import type { ElementoSchema, Schema } from '../allenamento/schemi'
-import type { MappaStage, TipoBersaglio } from '../analisi/mappa'
+import { TIPI_BERSAGLIO, type MappaStage, type TipoBersaglio } from '../analisi/mappa'
 import type { StageLetto } from '../analisi/tipi'
 import { t as tr } from '../i18n/i18n'
 
@@ -11,8 +11,16 @@ export const BERSAGLI = ['carta', 'mini', 'popper', 'miniPopper', 'piastra', 'bo
 export const isBersaglio = (e: ElementoSchema) => (BERSAGLI as readonly string[]).includes(e.t)
 export const isPosizione = (e: ElementoSchema) => e.t === 'box' || e.t === 'tiratore'
 
+/** Colpi su un bersaglio del disegno: la nota "×4" vince, altrimenti 2 sulla carta e 1 sul ferro. */
+export function colpiBersaglio(e: ElementoSchema): number {
+  if (!isBersaglio(e)) return 0
+  const m = e.nota?.match(/[×xX]\s*(\d{1,2})/)
+  if (m && Number(m[1]) > 0) return Number(m[1])
+  return e.t === 'carta' || e.t === 'mini' || (e.t === 'bobber' && e.variante !== 'piatto') ? 2 : 1
+}
+
 export function colpi(s: Schema) {
-  return s.elementi.reduce((a, e) => a + (e.t === 'carta' || e.t === 'mini' || (e.t === 'bobber' && e.variante !== 'piatto') ? 2 : isBersaglio(e) ? 1 : 0), 0)
+  return s.elementi.reduce((a, e) => a + colpiBersaglio(e), 0)
 }
 
 export function corso(n: number): { tipo: 'Short' | 'Medium' | 'Long'; oltre: boolean } {
@@ -77,7 +85,8 @@ export function versoMappa(s: Schema): { mappa: MappaStage; stage: StageLetto } 
     const d = visto.length ? Math.min(...visto.map((p) => Math.hypot(p.x - b.x, p.y - b.y))) : Math.hypot(start.x - b.x, start.y - b.y)
     const ns = bers.some((n) => n.t === 'noshoot' && Math.abs(n.x - b.x) < 0.6 && Math.abs(n.y - b.y) < 0.8)
     const tipo: TipoBersaglio = b.t === 'bobber' ? (b.variante === 'piatto' ? 'piastra' : 'carta') : (b.t as TipoBersaglio)
-    return { id: ids.get(b)!, tipo, x: nx(b.x), y: ny(b.y), distanza: Math.max(3, Math.round(d * 2) / 2), parziale: ns || b.variante === 'passata', mobile: b.t === 'bobber', attiva: [] as string[] }
+    const n = colpiBersaglio(b)
+    return { id: ids.get(b)!, tipo, x: nx(b.x), y: ny(b.y), distanza: Math.max(3, Math.round(d * 2) / 2), parziale: ns || b.variante === 'passata', mobile: b.t === 'bobber', attiva: [] as string[], ...(b.t !== 'noshoot' && n !== TIPI_BERSAGLIO[tipo]?.colpi ? { colpi: n } : {}) }
   })
   const n = colpi(s)
   const conta = (t: string) => bers.filter((b) => b.t === t).length

@@ -24,6 +24,8 @@ export interface BersaglioMappa extends Punto {
   parziale: boolean // coperto da no-shoot o da ostacoli
   mobile: boolean
   attiva: string[] // bersagli attivati da questo (es. popper che attiva uno swinger)
+  /** colpi su questo bersaglio, se diversi dal solito (2 sulla carta, 1 sul ferro): es. ×4 con due passate */
+  colpi?: number
 }
 export interface PosizioneMappa extends Punto {
   nota: string

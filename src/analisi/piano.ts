@@ -74,6 +74,9 @@ function distanzaDa(m: MappaStage, pos: PosizioneMappa, b: BersaglioMappa, vicin
 
 interface CostoTiro { tempo: number; puntiPersi: number; penalita: number; colpiExtra: number }
 
+/** Colpi sul bersaglio: quelli indicati nel disegno (es. ×4), altrimenti 2 sulla carta e 1 sul ferro. */
+const nColpi = (b: BersaglioMappa) => b.colpi ?? TIPI_BERSAGLIO[b.tipo].colpi
+
 /** Tempo e rischio per ingaggiare un bersaglio (senza la transizione). */
 function costoTiro(b: BersaglioMappa, d: number, p: ProfiloPiano, k: Parametri, inMovimento: boolean): CostoTiro {
   const t = p.tempi
@@ -97,11 +100,18 @@ function costoTiro(b: BersaglioMappa, d: number, p: ProfiloPiano, k: Parametri, 
     const qBase = mini ? [0.45, 0.3, 0.2, 0.1, 0.04][L - 1] : [0.35, 0.22, 0.12, 0.06, 0.03][L - 1]
     const q = Math.min(0.7, qBase * (d / (mini ? 15 : 10)) * rischio * (inMovimento ? 1.5 : 1))
     tempo = Math.max(t.split, t.colpoPiastra) * fd * (mini ? 1.15 : 1) * ritmo + q * (t.split + 0.2)
+    // più colpi sullo stesso ferro (es. ×2 su una piastra che torna su): ogni colpo in più costa come uno split lungo
+    const n = nColpi(b)
+    if (n > 1) tempo += (n - 1) * Math.max(t.split, t.colpoPiastra) * fd * ritmo
     colpiExtra = q
   } else {
     let f = fd * (b.tipo === 'mini' ? 1.25 : 1) * ritmo
     if (b.parziale) f *= 1.3
-    tempo = t.split * f
+    // il primo colpo arriva con la transizione; poi uno split per ogni colpo della coppia.
+    // Oltre i 2 colpi (×4, ×6) conto un ritorno sul bersaglio ogni coppia: è la seconda passata.
+    const n = nColpi(b)
+    const coppie = Math.ceil(n / 2)
+    tempo = t.split * f * (n - coppie) + (coppie - 1) * t.transizioneVicina * ritmo
     // punti persi rispetto alla media di classe: distanza, movimento, ritmo spinto
     const fattoreDist = d > 12 ? (6 - k.ab('lunghe')) * 0.12 * ((d - 12) / 8) : 0
     const fattoreMov = inMovimento ? (6 - k.ab('movimento')) * 0.25 : 0
@@ -219,7 +229,7 @@ export function calcolaPiano(m: MappaStage, s: StageLetto, profilo: ProfiloPiano
       for (const b of bs) {
         const c = costoTiro(b, distanzaDa(m, p, b, vicinaPer.get(b.id)!), profilo, k, false)
         tempo += transizione(ultimo, b, profilo, k) + c.tempo
-        punti += (TIPI_BERSAGLIO[b.tipo].metallo ? 5 : TIPI_BERSAGLIO[b.tipo].colpi * puntiPerColpo) - c.puntiPersi - c.penalita
+        punti += (TIPI_BERSAGLIO[b.tipo].metallo ? 5 * nColpi(b) : nColpi(b) * puntiPerColpo) - c.puntiPersi - c.penalita
         ultimo = b
       }
       prec = p
@@ -312,7 +322,7 @@ function costruisciPassi(
     const bs = bersagli.filter((b) => v.assegnazione.get(b.id) === p)
     const prossima = v.percorso[i + 1] ?? null
     const ordinati = ordinaInPosizione(bs, prossima, prec)
-    const colpiQui = ordinati.reduce((a, b) => a + TIPI_BERSAGLIO[b.tipo].colpi, 0)
+    const colpiQui = ordinati.reduce((a, b) => a + nColpi(b), 0)
     const extraAttesi = Math.ceil(ordinati.filter((b) => TIPI_BERSAGLIO[b.tipo].metallo).length * 0.3)
 
     // spostamento
@@ -364,7 +374,7 @@ function costruisciPassi(
       const mov = inMovimento.includes(b.id)
       const c = costoTiro(b, d, profilo, k, mov)
       const tt = transizione(ultimo, b, profilo, k) + c.tempo
-      const colpi = TIPI_BERSAGLIO[b.tipo].colpi
+      const colpi = nColpi(b)
       const note: string[] = []
       if (b.attiva.length) note.push(`attiva ${b.attiva.join(', ')}`)
       if (b.mobile) note.push(k.ab('mobili') >= 3 && k.aggressivo ? tr('al primo passaggio') : tr('aspetta il momento giusto'))
@@ -375,7 +385,7 @@ function costruisciPassi(
       tPos += tt
       colpiTot += colpi
       rimasti -= colpi
-      punti += (TIPI_BERSAGLIO[b.tipo].metallo ? 5 : colpi * puntiPerColpo) - c.puntiPersi - c.penalita
+      punti += (TIPI_BERSAGLIO[b.tipo].metallo ? 5 * colpi : colpi * puntiPerColpo) - c.puntiPersi - c.penalita
       penalitaAttese += c.penalita
       if (TIPI_BERSAGLIO[b.tipo].metallo && c.colpiExtra > 0.2) rischi.push(tr('{id} ({v1} a {v2} m): circa {v3}% di colpo in più.', { id: b.id, v1: TIPI_BERSAGLIO[b.tipo].nome.toLowerCase(), v2: Math.round(d), v3: Math.round(c.colpiExtra * 100) }))
       if (b.parziale && c.penalita > 1.2) rischi.push(tr('{id} coperto: rischio no-shoot o miss.', { id: b.id }))
@@ -386,7 +396,7 @@ function costruisciPassi(
       tipo: 'posizione',
       titolo: `${p.id}${p.nota ? ` · ${p.nota}` : ''}`,
       dettaglio: ordinati.length
-        ? `${ordinati.map((b) => `${b.id}${TIPI_BERSAGLIO[b.tipo].colpi > 1 ? '×2' : ''}`).join(' → ')}${prossima ? tr('. Esci verso {id} con l’ultimo colpo.', { id: prossima.id }) : tr('. Fine stage.')}`
+        ? `${ordinati.map((b) => `${b.id}${nColpi(b) > 1 ? `×${nColpi(b)}` : ''}`).join(' → ')}${prossima ? tr('. Esci verso {id} con l’ultimo colpo.', { id: prossima.id }) : tr('. Fine stage.')}`
         : '—',
       tempo: tPos,
       posizione: p.id,

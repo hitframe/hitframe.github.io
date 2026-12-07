@@ -2836,5 +2836,8 @@ export const EN: Record<string, string> = {
   'movimenti e pause': 'movements and pauses',
   'Prossima ripetizione': 'Next rep',
   'Confronta le ripetizioni': 'Compare the reps',
+  'Il disegno conta {d} colpi, il drill ne dichiara {n}: la simulazione usa il disegno.': 'The drawing counts {d} rounds, the drill declares {n}: the simulation uses the drawing.',
+  'Il disegno conta {d} colpi, il drill ne dichiara {n}: aggiungi ×N sui bersagli per una stima giusta.': 'The drawing counts {d} rounds, the drill declares {n}: add ×N on the targets for a correct estimate.',
+  'Il disegno conta {d} colpi, il drill {n}: ho messo i {x} colpi in più sui bersagli di carta (seconda passata). Per una stima precisa scrivi ×4 (o quanti sono) sui bersagli nel disegno.': 'The drawing counts {d} rounds, the drill {n}: I put the {x} extra rounds on the paper targets (second pass). For a precise estimate write ×4 (or however many) on the targets in the drawing.',
   "d MMMM yyyy 'alle' HH:mm": "d MMMM yyyy 'at' HH:mm",
 }
