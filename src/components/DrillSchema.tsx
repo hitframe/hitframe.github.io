@@ -19,7 +19,7 @@ function calcolaVista(el: ElementoSchema[], fissa?: { minX: number; maxX: number
     const xs = el.flatMap((e) => [e.x, e.x2 ?? e.x])
     const ys = el.flatMap((e) => [e.y, e.y2 ?? e.y])
     minX = Math.min(-2.5, ...xs) - 1.4; maxX = Math.max(2.5, ...xs) + 1.4
-    minY = Math.min(-1, ...ys) - 1.2; maxY = Math.max(3, ...ys) + 2.4
+    minY = Math.min(-1, ...ys) - 1.8; maxY = Math.max(3, ...ys) + 2.4
   }
   const W = 360
   const sx = W / (maxX - minX)
@@ -218,6 +218,7 @@ export function EditorSchema({ schema, onChange, campo, extra, onSelect, strumen
   onSelect?: (i: number | null) => void
   strumenti?: (TipoElemento | 'sposta')[]
 }) {
+  const el = schema.elementi
   const [strumentoK, setStrumentoK] = useState('carta')
   const strumentoSel = STRUMENTI.find((x) => chiave(x) === strumentoK) ?? STRUMENTI[1]
   const strumento = strumentoSel.t
@@ -231,9 +232,13 @@ export function EditorSchema({ schema, onChange, campo, extra, onSelect, strumen
   const dim = campo ? { l: campo.larghezza, p: campo.profondita } : dimInt
   const svg = useRef<SVGSVGElement>(null)
   const trascina = useRef<{ i: number; dx: number; dy: number; linea?: boolean } | null>(null)
-  const v = calcolaVista(schema.elementi, { minX: -dim.l / 2, maxX: dim.l / 2, minY: dim.p > 12 ? -3 : -5, maxY: dim.p }, dim.p > 12 ? 560 : 400)
+  // la vista copre sempre tutti gli elementi: niente bersagli finiti fuori dal campo e impossibili da toccare
+  const fuori = (k: 'x' | 'y', f: (...v: number[]) => number) => f(...el.map((e) => f(e[k], (k === 'x' ? e.x2 : e.y2) ?? e[k])))
+  const v = calcolaVista(schema.elementi, {
+    minX: Math.min(-dim.l / 2, el.length ? fuori('x', Math.min) - 1 : 0), maxX: Math.max(dim.l / 2, el.length ? fuori('x', Math.max) + 1 : 0),
+    minY: Math.min(dim.p > 12 ? -3 : -5, el.length ? fuori('y', Math.min) - 1.5 : 0), maxY: Math.max(dim.p, el.length ? fuori('y', Math.max) + 1 : 0),
+  }, dim.p > 12 ? 560 : 400)
   const mappa: Mappatore = (x, y) => [px(v, x), py(v, y)]
-  const el = schema.elementi
 
   const punto = (e: PE<SVGSVGElement>) => {
     const p = svg.current!.createSVGPoint()
@@ -312,6 +317,15 @@ export function EditorSchema({ schema, onChange, campo, extra, onSelect, strumen
         {strumento === 'sposta' ? tr('Trascina un elemento per spostarlo, toccalo per modificarlo.') : LINEARI.includes(strumento as TipoElemento) ? tr('Trascina sul disegno per tracciare.') : tr('Tocca il disegno per aggiungere. I bersagli in alto, tu in basso.')}
       </p>
       <Tela schema={schema} v={v} sel={sel} svgRef={svg} onPointerDown={down} onPointerMove={move} onPointerUp={up} etichetta={tr('Editor del disegno')}>{extra?.(mappa)}</Tela>
+      {el.some((e) => e.id || e.t === 'tiratore') && (
+        <div className="chips" aria-label={tr('Elementi del disegno')}>
+          {el.map((e, i) => (e.id || e.t === 'tiratore') && (
+            <button type="button" key={i} className={`chip${sel === i ? ' on' : ''}`} onClick={() => { setStrumentoK('sposta'); setSel(sel === i ? null : i) }}>
+              {e.t === 'tiratore' ? tr('Tu') : e.id}
+            </button>
+          ))}
+        </div>
+      )}
       {!campo && (
         <div className="row" style={{ fontSize: 13 }}>
           <span className="label">{tr('Campo')}</span>
