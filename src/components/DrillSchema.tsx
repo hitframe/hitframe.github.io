@@ -1,5 +1,5 @@
-import { Trash2 } from 'lucide-react'
-import { useRef, useState, type PointerEvent as PE } from 'react'
+import { Maximize2, Trash2, ZoomIn, ZoomOut } from 'lucide-react'
+import { useEffect, useRef, useState, type PointerEvent as PE } from 'react'
 import type { ElementoSchema, Schema, TipoElemento } from '../allenamento/schemi'
 import { t as tr, SEP } from '../i18n/i18n'
 
@@ -153,16 +153,21 @@ function Elemento({ e, v, sel }: { e: ElementoSchema; v: Vista; sel: boolean }) 
   }
 }
 
-function Tela({ schema, v, sel, children, svgRef, onPointerDown, onPointerMove, onPointerUp, etichetta }: {
+/** Ingrandimento dell'editor: origine e scala della viewBox (k = 1 tutto il campo). */
+export interface Zoom { x: number; y: number; k: number }
+
+function Tela({ schema, v, sel, children, svgRef, onPointerDown, onPointerMove, onPointerUp, onPointerCancel, etichetta, zoom }: {
   schema: Schema; v: Vista; sel?: number | null; children?: React.ReactNode; svgRef?: React.Ref<SVGSVGElement>
-  onPointerDown?: (e: PE<SVGSVGElement>) => void; onPointerMove?: (e: PE<SVGSVGElement>) => void; onPointerUp?: (e: PE<SVGSVGElement>) => void; etichetta: string
+  onPointerDown?: (e: PE<SVGSVGElement>) => void; onPointerMove?: (e: PE<SVGSVGElement>) => void; onPointerUp?: (e: PE<SVGSVGElement>) => void
+  onPointerCancel?: (e: PE<SVGSVGElement>) => void; etichetta: string; zoom?: Zoom
 }) {
+  const k = zoom?.k ?? 1
   const tutte = [...new Set(schema.elementi.filter((e) => ['carta', 'mini', 'popper', 'miniPopper', 'piastra', 'bobber'].includes(e.t) && e.y > 0).map((e) => Math.round(e.y * 2) / 2))].sort((a, b) => a - b)
   // niente etichette sovrapposte
   const distanze = tutte.filter((d, i) => i === 0 || (d - tutte[i - 1]) * v.sy >= 14)
   return (
-    <svg ref={svgRef} viewBox={`0 0 ${v.W} ${v.H}`} width="100%" role="img" aria-label={etichetta} className="drill-schema"
-      onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} style={{ touchAction: onPointerDown ? 'none' : undefined }}>
+    <svg ref={svgRef} viewBox={zoom ? `${zoom.x} ${zoom.y} ${v.W / k} ${v.H / k}` : `0 0 ${v.W} ${v.H}`} width="100%" role="img" aria-label={etichetta} className="drill-schema"
+      onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerCancel ?? onPointerUp} style={{ touchAction: onPointerDown ? 'none' : undefined }}>
       <defs>
         <marker id="punta" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill={COL.freccia} /></marker>
       </defs>
@@ -178,7 +183,24 @@ function Tela({ schema, v, sel, children, svgRef, onPointerDown, onPointerMove, 
           <text x={6} y={py(v, d) + 3} fontSize={9.5} fontWeight={700} fill="var(--muted)">{String(d).replace('.', SEP)} m</text>
         </g>
       ))}
-      {schema.elementi.map((e, i) => <Elemento key={i} e={e} v={v} sel={sel === i} />)}
+      {k > 1 && (() => {
+        // griglia di riferimento quando ingrandisci: 1 m, e 50 cm da ×3
+        const p = k >= 3 ? 0.5 : 1
+        const xs: number[] = [], ys: number[] = []
+        for (let x = Math.ceil(v.minX / p) * p; x <= v.maxX; x += p) xs.push(x)
+        for (let y = Math.ceil(v.minY / p) * p; y <= v.maxY; y += p) ys.push(y)
+        return (
+          <g aria-hidden="true">
+            {xs.map((x) => <line key={`x${x}`} x1={px(v, x)} x2={px(v, x)} y1={0} y2={v.H} stroke="var(--surface-3)" strokeWidth={(Math.abs(x % 1) < 0.01 ? 1 : 0.5) / k} />)}
+            {ys.map((y) => <line key={`y${y}`} x1={0} x2={v.W} y1={py(v, y)} y2={py(v, y)} stroke="var(--surface-3)" strokeWidth={(Math.abs(y % 1) < 0.01 ? 1 : 0.5) / k} />)}
+            {ys.filter((y) => Math.abs(y % 1) < 0.01).map((y) => <text key={`t${y}`} x={(zoom?.x ?? 0) + 4 / k} y={py(v, y) - 2 / k} fontSize={9 / k} fill="var(--muted)">{y} m</text>)}
+          </g>
+        )
+      })()}
+      {schema.elementi.map((e, i) => (k === 1 || LINEARI.includes(e.t)
+        ? <Elemento key={i} e={e} v={v} sel={sel === i} />
+        // ingrandendo, i simboli restano della stessa misura a schermo: si vede meglio dove cadono
+        : <g key={i} transform={`translate(${px(v, e.x)} ${py(v, e.y)}) scale(${1 / k}) translate(${-px(v, e.x)} ${-py(v, e.y)})`}><Elemento e={e} v={v} sel={sel === i} /></g>))}
       {children}
     </svg>
   )
@@ -202,7 +224,8 @@ const STRUMENTI: Strumento[] = [
 ]
 const chiave = (x: Strumento) => `${x.t}${x.variante ? `:${x.variante}` : ''}`
 
-const arrot = (n: number) => Math.round(n * 4) / 4
+/** Posizioni a 25 cm; ingrandendo, a 10 cm. */
+const arrot = (n: number, passo = 0.25) => Number((Math.round(n / passo) * passo).toFixed(2))
 const CAMPI = [
   { nome: '12 × 12 m', l: 12, p: 12 }, { nome: '12 × 25 m', l: 12, p: 25 }, { nome: '20 × 25 m', l: 20, p: 25 }, { nome: '30 × 30 m', l: 30, p: 30 },
 ]
@@ -258,18 +281,57 @@ export function EditorSchema({ schema, onChange, campo, extra, onSelect, strumen
     return best
   }
 
-  function down(e: PE<SVGSVGElement>) {
-    const p = punto(e)
-    svg.current!.setPointerCapture(e.pointerId)
-    if (strumento === 'sposta') {
-      const i = vicino(p.x, p.y)
-      setSel(i >= 0 ? i : null)
-      if (i >= 0) trascina.current = { i, dx: p.x - el[i].x, dy: p.y - el[i].y }
-      return
+  // ---- zoom con due dita (o rotella / pulsanti), pan con due dita o trascinando il vuoto quando sei ingrandito
+  const [zoom, setZoom] = useState<Zoom>({ x: 0, y: 0, k: 1 })
+  const passo = zoom.k >= 2 ? 0.1 : 0.25
+  const dita = useRef(new Map<number, { x: number; y: number }>())
+  const pinch = useRef<{ d0: number; z0: Zoom; u: { x: number; y: number } } | null>(null)
+  const pan = useRef<{ cx: number; cy: number; z0: Zoom } | null>(null)
+  const inAttesa = useRef<{ p: { x: number; y: number }; cx: number; cy: number; mosso: boolean } | null>(null)
+  const limita = (z: Zoom): Zoom => {
+    const k = Math.min(6, Math.max(1, z.k))
+    const w = v.W / k, h = v.H / k
+    return { k, x: Math.min(v.W - w, Math.max(0, z.x)), y: Math.min(v.H - h, Math.max(0, z.y)) }
+  }
+  /** punto dello schermo → coordinate della viewBox (unità SVG, non metri) */
+  const inVista = (cx: number, cy: number, z: Zoom) => {
+    const r = svg.current!.getBoundingClientRect()
+    return { x: z.x + ((cx - r.left) / r.width) * (v.W / z.k), y: z.y + ((cy - r.top) / r.height) * (v.H / z.k) }
+  }
+  /** zoom attorno a un punto dello schermo */
+  const zoomSu = (cx: number, cy: number, k: number, z0 = zoom) => {
+    const u = inVista(cx, cy, z0)
+    const r = svg.current!.getBoundingClientRect()
+    const w = v.W / k, h = v.H / k
+    setZoom(limita({ k, x: u.x - ((cx - r.left) / r.width) * w, y: u.y - ((cy - r.top) / r.height) * h }))
+  }
+  const zoomCentro = (fattore: number) => {
+    const r = svg.current!.getBoundingClientRect()
+    zoomSu(r.left + r.width / 2, r.top + r.height / 2, zoom.k * fattore)
+  }
+  // rotella del mouse / pinch del trackpad sul Mac
+  useEffect(() => {
+    const el = svg.current
+    if (!el) return
+    const ruota = (e: WheelEvent) => {
+      if (!e.ctrlKey && !e.metaKey && Math.abs(e.deltaY) < 30) return
+      e.preventDefault()
+      setZoom((z) => {
+        const k = Math.min(6, Math.max(1, z.k * Math.exp(-e.deltaY * 0.01)))
+        const r = el.getBoundingClientRect()
+        const u = { x: z.x + ((e.clientX - r.left) / r.width) * (v.W / z.k), y: z.y + ((e.clientY - r.top) / r.height) * (v.H / z.k) }
+        const w = v.W / k, h = v.H / k
+        return limita({ k, x: u.x - ((e.clientX - r.left) / r.width) * w, y: u.y - ((e.clientY - r.top) / r.height) * h })
+      })
     }
-    const nuovo: ElementoSchema = { t: strumento, x: arrot(p.x), y: arrot(p.y), ...(strumentoSel.variante ? { variante: strumentoSel.variante } : {}) }
+    el.addEventListener('wheel', ruota, { passive: false })
+    return () => el.removeEventListener('wheel', ruota)
+  }) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const crea = (p: { x: number; y: number }) => {
+    const nuovo: ElementoSchema = { t: strumento as TipoElemento, x: arrot(p.x, passo), y: arrot(p.y, passo), ...(strumentoSel.variante ? { variante: strumentoSel.variante } : {}) }
     if (strumento === 'bobber') { nuovo.id = `B${el.filter((x) => x.t === 'bobber').length + 1}`; nuovo.nota = strumentoSel.variante === 'piatto' ? '×1' : '×2' }
-    if (LINEARI.includes(strumento)) { nuovo.x2 = nuovo.x; nuovo.y2 = nuovo.y }
+    if (LINEARI.includes(strumento as TipoElemento)) { nuovo.x2 = nuovo.x; nuovo.y2 = nuovo.y }
     if (['carta', 'mini'].includes(strumento)) {
       nuovo.id = `T${el.filter((x) => x.t === 'carta' || x.t === 'mini').length + 1}`
       nuovo.nota = '×2'
@@ -280,28 +342,88 @@ export function EditorSchema({ schema, onChange, campo, extra, onSelect, strumen
     const i = el.length
     onChange({ elementi: [...el, nuovo] })
     setSel(i)
-    trascina.current = LINEARI.includes(strumento) ? { i, dx: 0, dy: 0, linea: true } : { i, dx: 0, dy: 0 }
+    return i
+  }
+
+  function down(e: PE<SVGSVGElement>) {
+    svg.current!.setPointerCapture(e.pointerId)
+    dita.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
+    if (dita.current.size === 2) {
+      // secondo dito: è uno zoom, annullo quello che il primo dito stava iniziando
+      const [a, b] = [...dita.current.values()]
+      const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }
+      pinch.current = { d0: Math.hypot(a.x - b.x, a.y - b.y) || 1, z0: zoom, u: inVista(mid.x, mid.y, zoom) }
+      inAttesa.current = null
+      pan.current = null
+      const t = trascina.current
+      trascina.current = null
+      if (t?.linea) { onChange({ elementi: el.filter((_, k) => k !== t.i) }); setSel(null) }
+      return
+    }
+    if (dita.current.size > 2) return
+    const p = punto(e)
+    if (strumento === 'sposta') {
+      const i = vicino(p.x, p.y)
+      setSel(i >= 0 ? i : null)
+      if (i >= 0) trascina.current = { i, dx: p.x - el[i].x, dy: p.y - el[i].y }
+      else if (zoom.k > 1) pan.current = { cx: e.clientX, cy: e.clientY, z0: zoom }
+      return
+    }
+    // aggiungo al rilascio (o al primo movimento per le linee): così due dita non lasciano bersagli per sbaglio
+    inAttesa.current = { p, cx: e.clientX, cy: e.clientY, mosso: false }
   }
   function move(e: PE<SVGSVGElement>) {
+    if (dita.current.has(e.pointerId)) dita.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
+    if (pinch.current && dita.current.size >= 2) {
+      const [a, b] = [...dita.current.values()]
+      const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }
+      const k = Math.min(6, Math.max(1, pinch.current.z0.k * (Math.hypot(a.x - b.x, a.y - b.y) / pinch.current.d0)))
+      const r = svg.current!.getBoundingClientRect()
+      const u = pinch.current.u
+      setZoom(limita({ k, x: u.x - ((mid.x - r.left) / r.width) * (v.W / k), y: u.y - ((mid.y - r.top) / r.height) * (v.H / k) }))
+      return
+    }
+    if (pan.current) {
+      const r = svg.current!.getBoundingClientRect()
+      const z0 = pan.current.z0
+      setZoom(limita({ ...z0, x: z0.x - ((e.clientX - pan.current.cx) / r.width) * (v.W / z0.k), y: z0.y - ((e.clientY - pan.current.cy) / r.height) * (v.H / z0.k) }))
+      return
+    }
+    const att = inAttesa.current
+    if (att && Math.hypot(e.clientX - att.cx, e.clientY - att.cy) > 8) {
+      att.mosso = true
+      if (LINEARI.includes(strumento as TipoElemento)) {
+        const i = crea(att.p)
+        trascina.current = { i, dx: 0, dy: 0, linea: true }
+        inAttesa.current = null
+      }
+    }
     const t = trascina.current
     if (!t) return
     const p = punto(e)
-    if (t.linea) aggiorna(t.i, { x2: arrot(p.x), y2: arrot(p.y) })
+    if (t.linea) aggiorna(t.i, { x2: arrot(p.x, passo), y2: arrot(p.y, passo) })
     else {
       const o = el[t.i]
-      const nx = arrot(p.x - t.dx), ny = arrot(p.y - t.dy)
+      if (!o) return
+      const nx = arrot(p.x - t.dx, passo), ny = arrot(p.y - t.dy, passo)
       const patch: Partial<ElementoSchema> = { x: nx, y: ny }
       if (LINEARI.includes(o.t)) { patch.x2 = (o.x2 ?? o.x) + nx - o.x; patch.y2 = (o.y2 ?? o.y) + ny - o.y }
       aggiorna(t.i, patch)
     }
   }
-  function up() {
+  function up(e: PE<SVGSVGElement>) {
+    dita.current.delete(e.pointerId)
+    if (pinch.current) { if (dita.current.size < 2) pinch.current = null; return }
+    pan.current = null
+    const att = inAttesa.current
+    inAttesa.current = null
+    if (att && !att.mosso && e.type === 'pointerup') crea(att.p)
     const t = trascina.current
     trascina.current = null
     // linea troppo corta = annulla
     if (t?.linea) {
-      const e = el[t.i]
-      if (e && Math.hypot((e.x2 ?? e.x) - e.x, (e.y2 ?? e.y) - e.y) < 0.5) { onChange({ elementi: el.filter((_, k) => k !== t.i) }); setSel(null) }
+      const x = el[t.i]
+      if (x && Math.hypot((x.x2 ?? x.x) - x.x, (x.y2 ?? x.y) - x.y) < 0.5) { onChange({ elementi: el.filter((_, k) => k !== t.i) }); setSel(null) }
     }
   }
 
@@ -314,9 +436,17 @@ export function EditorSchema({ schema, onChange, campo, extra, onSelect, strumen
         ))}
       </div>
       <p className="prose" style={{ margin: 0, fontSize: 12 }}>
-        {strumento === 'sposta' ? tr('Trascina un elemento per spostarlo, toccalo per modificarlo.') : LINEARI.includes(strumento as TipoElemento) ? tr('Trascina sul disegno per tracciare.') : tr('Tocca il disegno per aggiungere. I bersagli in alto, tu in basso.')}
+        {strumento === 'sposta' ? tr('Trascina un elemento per spostarlo, toccalo per modificarlo. Due dita per ingrandire.') : LINEARI.includes(strumento as TipoElemento) ? tr('Trascina sul disegno per tracciare.') : tr('Tocca il disegno per aggiungere. I bersagli in alto, tu in basso. Due dita per ingrandire.')}
       </p>
-      <Tela schema={schema} v={v} sel={sel} svgRef={svg} onPointerDown={down} onPointerMove={move} onPointerUp={up} etichetta={tr('Editor del disegno')}>{extra?.(mappa)}</Tela>
+      <div className="tela-zoom">
+        <Tela schema={schema} v={v} sel={sel} svgRef={svg} onPointerDown={down} onPointerMove={move} onPointerUp={up} etichetta={tr('Editor del disegno')} zoom={zoom}>{extra?.(mappa)}</Tela>
+        <div className="tela-zoom-tasti">
+          <button type="button" aria-label={tr('Ingrandisci')} onClick={() => zoomCentro(1.6)} disabled={zoom.k >= 6}><ZoomIn size={18} /></button>
+          <button type="button" aria-label={tr('Riduci')} onClick={() => zoomCentro(1 / 1.6)} disabled={zoom.k <= 1}><ZoomOut size={18} /></button>
+          {zoom.k > 1 && <button type="button" aria-label={tr('Vedi tutto il campo')} onClick={() => setZoom({ x: 0, y: 0, k: 1 })}><Maximize2 size={16} /></button>}
+        </div>
+        {zoom.k > 1 && <span className="tela-zoom-k">×{String(Math.round(zoom.k * 10) / 10).replace('.', SEP)} · {tr('passo 10 cm')}</span>}
+      </div>
       {el.some((e) => e.id || e.t === 'tiratore') && (
         <div className="chips" aria-label={tr('Elementi del disegno')}>
           {el.map((e, i) => (e.id || e.t === 'tiratore') && (

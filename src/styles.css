@@ -909,3 +909,11 @@ button.abilita-riga { width: 100%; border: 0; color: inherit; font: inherit; tex
 .serie-riga .hf { color: var(--muted); font-size: 12px; text-align: right; }
 .serie-analisi { display: flex; gap: 8px; align-items: flex-start; margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: var(--surface-2); font-size: 14px; line-height: 1.45; }
 .serie-analisi svg { flex: none; margin-top: 2px; }
+
+/* Zoom dell'editor del disegno */
+.tela-zoom { position: relative; }
+.tela-zoom .drill-schema { display: block; }
+.tela-zoom-tasti { position: absolute; right: 8px; bottom: 8px; display: flex; flex-direction: column; gap: 6px; }
+.tela-zoom-tasti button { width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--line); background: rgba(20, 20, 24, 0.85); color: var(--text); display: grid; place-items: center; cursor: pointer; }
+.tela-zoom-tasti button:disabled { opacity: 0.35; cursor: default; }
+.tela-zoom-k { position: absolute; left: 8px; top: 16px; font-size: 11px; font-weight: 700; color: var(--accent); background: rgba(20, 20, 24, 0.8); padding: 2px 8px; border-radius: 999px; pointer-events: none; }

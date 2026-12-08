@@ -2843,5 +2843,10 @@ export const EN: Record<string, string> = {
   'Corretta con i tuoi {n} video di questo drill (media reale {m}, migliore {b}): la stima teorica era {s}.': 'Corrected with your {n} videos of this drill (real average {m}, best {b}): the theoretical estimate was {s}.',
   'Corretta con i tuoi {n} video di gara ({p}%): la stima teorica era {s}. Collega i video di questo drill per una stima ancora più tua.': 'Corrected with your {n} match videos ({p}%): the theoretical estimate was {s}. Link this drill\'s videos for an even more personal estimate.',
   'Stima teorica: dai tempi tecnici, senza pause e indecisioni. Collega i video di questo drill (Video → Drill) e la stima si corregge sui tuoi tempi veri.': 'Theoretical estimate: from your technical times, without pauses or hesitation. Link this drill\'s videos (Video → Drill) and the estimate corrects itself on your real times.',
+  'Riduci': 'Zoom out',
+  'Vedi tutto il campo': 'Show the whole field',
+  'passo 10 cm': '10 cm steps',
+  'Trascina un elemento per spostarlo, toccalo per modificarlo. Due dita per ingrandire.': 'Drag an item to move it, tap it to edit it. Two fingers to zoom.',
+  'Tocca il disegno per aggiungere. I bersagli in alto, tu in basso. Due dita per ingrandire.': 'Tap the drawing to add. Targets at the top, you at the bottom. Two fingers to zoom.',
   "d MMMM yyyy 'alle' HH:mm": "d MMMM yyyy 'at' HH:mm",
 }
