@@ -1,2 +1,2 @@
 /** Versione dell'app (aggiornata insieme a package.json). */
-export const VERSIONE = '0.46.0'
+export const VERSIONE = '0.47.0'

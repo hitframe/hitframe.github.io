@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { Check, Mic, Play, Repeat, RotateCcw, Save, Settings2, Square, X } from 'lucide-react'
+import { Bluetooth, BluetoothOff, Check, Mic, Play, Repeat, RotateCcw, Save, Settings2, Square, X } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import ProvaForm from '../components/ProvaForm'
@@ -9,6 +9,7 @@ import { fmt2, trovaDrill, tuttiDrill } from '../allenamento/servizi'
 import { db, getImp, normalizzaProfilo, setImp } from '../db/db'
 import { OPZIONI_DEFAULT, ShotTimer, type OpzioniTimer, type Ritardo, type StatoTimer } from '../timer/motore'
 import { t as tr, SEP } from '../i18n/i18n'
+import { bluetoothDisponibile, TimerBluetooth } from '../timer/bluetooth'
 
 const ETICHETTE: Record<StatoTimer, string> = {
   pronto: tr('Pronto'),
@@ -46,6 +47,33 @@ export default function Timer() {
   const [giro, setGiro] = useState(0)
   const [conto, setConto] = useState<number | null>(null)
   const [esiti, setEsiti] = useState<{ ok: number; ko: number }>({ ok: 0, ko: 0 })
+  // shot timer Bluetooth (Special Pie): quando è collegato comanda lui, il microfono resta spento
+  const [bt, setBt] = useState<'off' | 'collegato' | 'riconnessione'>('off')
+  const btRef = useRef<TimerBluetooth | null>(null)
+  const btOn = bt !== 'off'
+  async function collegaBt() {
+    setErrore('')
+    const x = new TimerBluetooth({
+      stato: (st) => setBt(st === 'scollegato' ? 'off' : st),
+      evento: (ev) => {
+        if (ev.tipo === 'inizio') { timerRef.current?.ferma(); setColpi([]); setStato('ascolto') }
+        else if (ev.tipo === 'colpo') {
+          setStato('ascolto')
+          setColpi((c) => { const n = [...c]; n[Math.max(0, ev.numero - 1)] = ev.tempo; return n.filter((v) => v != null).sort((a, b) => a - b) })
+        } else setStato('fermo')
+      },
+    })
+    try {
+      await x.collega()
+      btRef.current = x
+      setModo('fuoco')
+      toast(tr('{nome} collegato: premi Start sul timer', { nome: x.nome }))
+    } catch (e) {
+      if ((e as Error)?.name !== 'NotFoundError') setErrore(tr('Collegamento non riuscito: accendi il timer, attiva il Bluetooth e riprova.'))
+    }
+  }
+  function scollegaBt() { btRef.current?.scollega(); btRef.current = null; setBt('off'); setStato('pronto') }
+  useEffect(() => () => btRef.current?.scollega(), [])
   const cicloRef = useRef({ inCiclo: false, attesa: 0 as number | undefined })
   useEffect(() => {
     getImp<Partial<typeof ciclo>>('timer-ciclo', {}).then((c) => setCiclo((p) => ({ ...p, ...c })))
@@ -148,6 +176,7 @@ export default function Timer() {
   }
 
   function rimuovi(i: number) {
+    if (btOn) { setColpi((c) => c.filter((_, k) => k !== i)); return }
     timerRef.current?.rimuoviColpo(i)
     setColpi([...(timerRef.current?.colpi ?? [])])
   }
@@ -161,7 +190,7 @@ export default function Timer() {
     <div className="page">
       <PageHeader
         title={tr('Timer')}
-        sub={modo === 'fuoco' ? tr('Shot timer: i colpi si rilevano dal microfono') : tr('In bianco: beep di partenza e par time')}
+        sub={btOn ? tr('Shot timer Bluetooth: tempi e split arrivano dal timer') : modo === 'fuoco' ? tr('Shot timer: i colpi si rilevano dal microfono') : tr('In bianco: beep di partenza e par time')}
         actions={<button className="btn icon" onClick={() => setImpostazioni((v) => !v)} aria-label={tr('Impostazioni timer')} aria-expanded={impostazioni}><Settings2 size={20} /></button>}
       />
 
@@ -207,7 +236,7 @@ export default function Timer() {
       <section className={`timer-display${parFlash ? ' flash' : ''}`} aria-live="polite">
         <div className="timer-stato">
           {inCiclo && conto != null ? tr('Recupero · riparte tra {conto} s', { conto }) : ETICHETTE[stato]}{modo === 'fuoco' && attivo ? tr(' · {n} colpi', { n: colpi.length }) : ''}
-          {inCiclo && <>{' '}{tr('· ripetizione {giro}', { giro })}{ciclo.giri ? ` di ${ciclo.giri}` : ''}</>}
+          {inCiclo && <>{' '}{tr('· ripetizione {giro}', { giro })}{ciclo.giri ? tr(' di {n}', { n: ciclo.giri }) : ''}</>}
         </div>
         <div className="timer-tempo">{modo === 'fuoco' ? fmt2(ultimo ?? 0) : par ? fmt2(par) : '—'}</div>
         <div className="timer-sub">
@@ -215,7 +244,7 @@ export default function Timer() {
           {modo === 'bianco' && tr('Il secondo beep è il par: lo scatto deve arrivare prima')}
         </div>
         {obiettivo && <div className="timer-sub">{tr('Obiettivo {classe}: {v3} s', { classe: profilo?.classe, v3: fmt2(obiettivo) })}</div>}
-        {modo === 'fuoco' && attivo && (
+        {modo === 'fuoco' && attivo && !btOn && (
           <div className="meter-mic" aria-hidden="true" style={{ marginTop: 12 }}>
             <span style={{ width: `${Math.min(100, livello * 100)}%` }} />
             <i style={{ left: `${opz.soglia * 100}%` }} />
@@ -230,6 +259,27 @@ export default function Timer() {
         </div>
       )}
 
+      {modo === 'fuoco' && (
+        <section className="card timer-bt">
+          {btOn ? (
+            <div className="row" style={{ justifyContent: 'space-between', flexWrap: 'nowrap', gap: 10 }}>
+              <div>
+                <div className="title"><Bluetooth size={16} color="var(--accent)" style={{ verticalAlign: -3 }} />{' '}{bt === 'riconnessione' ? tr('Riconnessione al timer…') : btRef.current?.nome}</div>
+                <div className="meta">{tr('Premi Start sul timer: colpi e split arrivano qui. Poi «Salva prova».')}</div>
+              </div>
+              <button className="btn" onClick={scollegaBt}><BluetoothOff size={16} />{' '}{tr('Scollega')}</button>
+            </div>
+          ) : bluetoothDisponibile() ? (
+            <div className="row" style={{ justifyContent: 'space-between', flexWrap: 'nowrap', gap: 10 }}>
+              <div className="meta">{tr('Hai uno shot timer Bluetooth (Special Pie M1A2+, M1A2-FW)? Collegalo: tempi esatti dal timer, non dal microfono.')}</div>
+              <button className="btn" onClick={collegaBt}><Bluetooth size={16} />{' '}{tr('Collega')}</button>
+            </div>
+          ) : (
+            <div className="meta"><Bluetooth size={14} style={{ verticalAlign: -2 }} />{' '}{tr('Shot timer Bluetooth (Special Pie): funziona con Chrome su Android, Mac o Windows. Su iPhone il Bluetooth dal browser non c’è: apri Hitframe con il browser gratuito Bluefy.')}</div>
+          )}
+        </section>
+      )}
+
       <div className="field">
         <label htmlFor="t-par">{tr('Par time (s)')}{modo === 'fuoco' ? tr(' · facoltativo') : ''}</label>
         <input id="t-par" className="input" inputMode="decimal" value={parTxt} onChange={(e) => setParTxt(e.target.value)} placeholder={modo === 'fuoco' ? tr('Nessuno') : tr('Es. 1,10')} disabled={attivo} />
@@ -238,20 +288,20 @@ export default function Timer() {
       {errore && <div role="alert" className="card" style={{ borderColor: 'var(--accent)', color: 'var(--accent-strong)', fontWeight: 600 }}>{errore}</div>}
 
       <div className="row timer-azioni">
-        {attivo || inCiclo ? (
+        {btOn ? null : attivo || inCiclo ? (
           <button className="btn primary grande" onClick={fermaTutto}><Square size={22} />{' '}{tr('Stop')}{inCiclo ? tr(' serie') : ''}</button>
         ) : (
           <button className="btn primary grande" onClick={avvia}><Play size={22} />{' '}{tr('Start')}</button>
         )}
-        {!attivo && !inCiclo && colpi.length > 0 && (
+        {(!attivo || btOn) && !inCiclo && colpi.length > 0 && (
           <button className="btn grande" onClick={() => { setColpi([]); setStato('pronto') }}><RotateCcw size={20} />{' '}{tr('Azzera')}</button>
         )}
-        {!attivo && !inCiclo && (colpi.length > 0 || (modo === 'bianco' && stato === 'fermo')) && (
+        {(!attivo || btOn) && !inCiclo && (colpi.length > 0 || (modo === 'bianco' && stato === 'fermo')) && (
           <button className="btn grande" onClick={() => setSalva(true)}><Save size={20} />{' '}{tr('Salva prova')}</button>
         )}
       </div>
 
-      <section className="card form timer-ciclo">
+      {!btOn && <section className="card form timer-ciclo">
         <label className="row" style={{ gap: 10, fontWeight: 600 }}>
           <input type="checkbox" checked={ciclo.attivo} disabled={inCiclo} onChange={(e) => salvaCiclo({ ...ciclo, attivo: e.target.checked })} />
           <Repeat size={18} />{' '}{tr('Ripeti da solo')}</label>
@@ -268,7 +318,7 @@ export default function Timer() {
             <span className="hint">{tr('Premi Start una volta: dopo ogni ripetizione conta il recupero e riparte con un nuovo beep')}{opz.ritardo === 'casuale' ? tr(' casuale') : ''}{tr('. Stop ferma la serie.')}{modo === 'bianco' ? tr(' Durante il recupero puoi segnare se eri dentro il par.') : ''}</span>
           </>
         )}
-      </section>
+      </section>}
 
       {modo === 'fuoco' && colpi.length > 0 && (
         <section className="card">
@@ -281,7 +331,7 @@ export default function Timer() {
                   <td>{i + 1}</td>
                   <td>{fmt2(c)}</td>
                   <td>{i ? fmt2(c - colpi[i - 1]) : '—'}</td>
-                  <td>{!attivo && <button className="btn icon ghost" onClick={() => rimuovi(i)} aria-label={tr('Elimina colpo {v0} (eco)', { v0: i + 1 })}><X size={16} /></button>}</td>
+                  <td>{(!attivo || btOn) && <button className="btn icon ghost" onClick={() => rimuovi(i)} aria-label={tr('Elimina colpo {v0} (eco)', { v0: i + 1 })}><X size={16} /></button>}</td>
                 </tr>
               ))}
             </tbody>

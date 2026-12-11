@@ -2848,5 +2848,13 @@ export const EN: Record<string, string> = {
   'passo 10 cm': '10 cm steps',
   'Trascina un elemento per spostarlo, toccalo per modificarlo. Due dita per ingrandire.': 'Drag an item to move it, tap it to edit it. Two fingers to zoom.',
   'Tocca il disegno per aggiungere. I bersagli in alto, tu in basso. Due dita per ingrandire.': 'Tap the drawing to add. Targets at the top, you at the bottom. Two fingers to zoom.',
+  '{nome} collegato: premi Start sul timer': '{nome} connected: press Start on the timer',
+  'Collegamento non riuscito: accendi il timer, attiva il Bluetooth e riprova.': 'Connection failed: switch on the timer, turn on Bluetooth and try again.',
+  'Shot timer Bluetooth: tempi e split arrivano dal timer': 'Bluetooth shot timer: times and splits come from the timer',
+  ' di {n}': ' of {n}',
+  'Riconnessione al timer…': 'Reconnecting to the timer…',
+  'Premi Start sul timer: colpi e split arrivano qui. Poi «Salva prova».': 'Press Start on the timer: shots and splits arrive here. Then «Save attempt».',
+  'Hai uno shot timer Bluetooth (Special Pie M1A2+, M1A2-FW)? Collegalo: tempi esatti dal timer, non dal microfono.': 'Got a Bluetooth shot timer (Special Pie M1A2+, M1A2-FW)? Connect it: exact times from the timer, not the microphone.',
+  'Shot timer Bluetooth (Special Pie): funziona con Chrome su Android, Mac o Windows. Su iPhone il Bluetooth dal browser non c’è: apri Hitframe con il browser gratuito Bluefy.': 'Bluetooth shot timer (Special Pie): works with Chrome on Android, Mac or Windows. On iPhone browsers have no Bluetooth: open Hitframe in the free Bluefy browser.',
   "d MMMM yyyy 'alle' HH:mm": "d MMMM yyyy 'at' HH:mm",
 }
