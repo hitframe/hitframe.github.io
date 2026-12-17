@@ -1,0 +1,30 @@
+{
+  "aggiornato": "2026-12-01T12:00:00.000Z",
+  "admin": ["41dd97c1ec2da2f7199529fdc27819edf587edd1188313d2b20dd45118e402e3"],
+  "spazi": [
+    {
+      "id": "vadolamola",
+      "tipo": "partner",
+      "attivo": true,
+      "posti": ["oggi", "fisico", "fine-allenamento", "risultati"],
+      "etichetta": "Partner di Hitframe",
+      "nome": "Vado La Mola Shooting Range",
+      "messaggio": "A.T.D.S. Vado La Mola · Bassiano (LT)",
+      "link": "https://www.instagram.com/vadolamolashootingrange/",
+      "logo": "annunci/vadolamola.png",
+      "sfondoLogo": "tondo"
+    },
+    {
+      "id": "revint",
+      "tipo": "pubblicita",
+      "attivo": true,
+      "posti": ["oggi"],
+      "etichetta": "Pubblicità",
+      "nome": "Revint Italia",
+      "messaggio": "@revint.italia.official",
+      "link": "https://www.instagram.com/revint.italia.official/",
+      "logo": "annunci/revint.png",
+      "sfondoLogo": "nessuno"
+    }
+  ]
+}
