@@ -1,0 +1,30 @@
+name: Pulizia release e nuova release per computer
+
+on:
+  push:
+    branches: [rilascio]
+
+permissions:
+  contents: write
+
+jobs:
+  rilascio:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Elimina tutte le release vecchie e i loro tag
+        run: |
+          for t in $(gh release list -R "$REPO" --limit 200 --json tagName -q '.[].tagName'); do
+            gh release delete "$t" -R "$REPO" --cleanup-tag -y
+          done
+          for t in $(gh api "repos/$REPO/tags?per_page=100" -q '.[].name'); do
+            gh api -X DELETE "repos/$REPO/git/refs/tags/$t" || true
+          done
+      - name: Nuova release 0.41.1 sulla versione compilata
+        run: |
+          gh release create desktop-v0.41.1 -R "$REPO" --target main \
+            --title "Hitframe 0.41.1 per computer" --notes-file body.md --latest \
+            file/Hitframe_0.41.1_universal.dmg file/Hitframe_0.41.1_x64-setup.exe file/Hitframe_universal.app.tar.gz
