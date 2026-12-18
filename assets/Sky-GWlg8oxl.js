@@ -1,3 +1,4 @@
+/*! Hitframe © 2025-2026 Giuseppe De Angelis · Tutti i diritti riservati · All rights reserved */
 import{BoxGeometry as e,Mesh as t,ShaderMaterial as n,UniformsUtils as r,Vector3 as i}from"./three.module-CeVBJVoU.js";var a=class i extends t{constructor(){let t=i.SkyShader,a=new n({name:t.name,uniforms:r.clone(t.uniforms),vertexShader:t.vertexShader,fragmentShader:t.fragmentShader,side:1,depthWrite:!1});super(new e(1,1,1),a),this.isSky=!0}};a.SkyShader={name:`SkyShader`,uniforms:{turbidity:{value:2},rayleigh:{value:1},mieCoefficient:{value:.005},mieDirectionalG:{value:.8},sunPosition:{value:new i},cloudScale:{value:2e-4},cloudSpeed:{value:2e-5},cloudCoverage:{value:.4},cloudDensity:{value:.4},cloudElevation:{value:.5},showSunDisc:{value:1},time:{value:0}},vertexShader:`
 		uniform vec3 sunPosition;
 		uniform float rayleigh;

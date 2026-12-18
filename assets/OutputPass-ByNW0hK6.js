@@ -1,3 +1,4 @@
+/*! Hitframe © 2025-2026 Giuseppe De Angelis · Tutti i diritti riservati · All rights reserved */
 import{ColorManagement as e,RawShaderMaterial as t,UniformsUtils as n}from"./three.module-CeVBJVoU.js";import{n as r,t as i}from"./Pass-CZaDkByb.js";var a={name:`OutputShader`,uniforms:{tDiffuse:{value:null},toneMappingExposure:{value:1}},vertexShader:`
 		precision highp float;
 

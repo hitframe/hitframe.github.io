@@ -1,1 +1,2 @@
+/*! Hitframe © 2025-2026 Giuseppe De Angelis · Tutti i diritti riservati · All rights reserved */
 import{invoke as e}from"./core-CwxXejkd.js";async function t(t,n){await e(`plugin:opener|open_url`,{url:t,with:n})}export{t as openUrl};

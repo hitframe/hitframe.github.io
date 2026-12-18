@@ -1,3 +1,4 @@
+/*! Hitframe © 2025-2026 Giuseppe De Angelis · Tutti i diritti riservati · All rights reserved */
 var e={name:`CopyShader`,uniforms:{tDiffuse:{value:null},opacity:{value:1}},vertexShader:`
 
 		varying vec2 vUv;
