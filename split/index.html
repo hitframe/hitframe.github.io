@@ -1831,7 +1831,10 @@ function drawOverlay(g,W,H,t,opaque){
   const u=Math.min(W,H)/1080,st=hudState(t),exp=expVal(),plan=planVal();
   const stage=($('stage').value||'').toUpperCase();
   const timer=st.el.toFixed(2),nTxt=st.done.length+(exp?'/'+exp:''),lastSplit=st.done.length?st.done[st.done.length-1].split.toFixed(2):'—';
-  const ultimo=st.done.length?st.done[st.done.length-1]:null,ricarica=!!(ultimo&&ultimo.n>1&&/ricaric|reload/i.test(ultimo.tag||'')),splitLab=ricarica?HFT('RICARICA'):'SPLIT';
+  const splitLab='SPLIT',ricarica=false;
+  // ricarica: resta visibile 2 s dopo il colpo segnato, anche se i colpi successivi arrivano subito
+  const ric=[...st.done].reverse().find(r=>r.n>1&&/ricaric|reload/i.test(r.tag||''));
+  const ricVis=ric&&t-ric.abs<=2?ric:null;
   const m=36*u,LS=g.letterSpacing!==undefined;
   const T=(str,x,y,font,color,align,ls)=>{
     g.save();g.font=font;g.textAlign=align||'left';g.textBaseline='alphabetic';if(LS)g.letterSpacing=(ls||0)+'px';g.lineJoin='round';
@@ -1843,7 +1846,8 @@ function drawOverlay(g,W,H,t,opaque){
   drawBrand(g,W,H,u,m,opaque);
   if(X.style==='dati'){
     T(timer,W-m,H-m,'italic 900 '+Math.round(96*u)+'px '+BAR,st.ended?'#E5EA1E':'#fff','right');
-    T('#'+nTxt+'   '+splitLab+' '+lastSplit,m,H-m,'700 '+Math.round(36*u)+'px '+INT,ricarica?'#E5EA1E':'#fff','left');
+    T('#'+nTxt+'   '+splitLab+' '+lastSplit,m,H-m,'700 '+Math.round(36*u)+'px '+INT,'#fff','left');
+    if(ricVis)T(HFT('RICARICA')+' '+ricVis.split.toFixed(2),m,H-m-56*u,'italic 900 '+Math.round(44*u)+'px '+BAR,'#E5EA1E','left');
     drawRisultato(g,u,m,st,T);
     return;
   }
@@ -1866,8 +1870,10 @@ function drawOverlay(g,W,H,t,opaque){
   T(HFT('COLPI'),m+28*u,by-60*u,'700 '+Math.round(16*u)+'px '+INT,'#fff','left',3*u);
   T(nTxt,m+26*u,by,'italic 800 '+Math.round(56*u)+'px '+BAR,'#fff','left');
   const fN='italic 800 '+Math.round(56*u)+'px '+BAR;g.font=fN;const sx=Math.max(m+228*u,m+26*u+g.measureText(exp?'00/'+exp:'00').width+44*u);
-  T(splitLab,sx+2*u,by-60*u,'700 '+Math.round(16*u)+'px '+INT,ricarica?'#E5EA1E':'#fff','left',3*u);
-  T(lastSplit,sx,by,fN,ricarica?'#E5EA1E':'#fff','left');
+  T(splitLab,sx+2*u,by-60*u,'700 '+Math.round(16*u)+'px '+INT,'#fff','left',3*u);
+  T(lastSplit,sx,by,fN,'#fff','left');
+  if(ricVis){T(HFT('RICARICA'),m+28*u,by-150*u,'700 '+Math.round(16*u)+'px '+INT,'#E5EA1E','left',3*u);
+    T(ricVis.split.toFixed(2)+' S',m+26*u,by-92*u,'italic 900 '+Math.round(56*u)+'px '+BAR,'#E5EA1E','left');}
   drawRisultato(g,u,m,st,T);
   T(HFT('TEMPO'),W-m-30*u,by-118*u,'700 '+Math.round(16*u)+'px '+INT,'#E5EA1E','right',3*u);
   T(timer,W-m-26*u,by+4*u,'italic 900 '+Math.round(132*u)+'px '+BAR,st.ended?'#E5EA1E':'#fff','right');
