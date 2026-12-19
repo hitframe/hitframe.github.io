@@ -1043,6 +1043,12 @@ const nodi=[];while(w.nextNode())nodi.push(w.currentNode);
 for(const n of nodi){const k=n.nodeValue.replace(/\s+/g,' ').trim();if(k&&Object.prototype.hasOwnProperty.call(EN_SPLIT,k)){const m=n.nodeValue.match(/^\s*/)[0],f=n.nodeValue.match(/\s*$/)[0];n.nodeValue=m+EN_SPLIT[k]+f}}
 for(const el of document.querySelectorAll('[aria-label],[title],[placeholder]'))for(const a of ['aria-label','title','placeholder']){const v=el.getAttribute(a);if(v&&Object.prototype.hasOwnProperty.call(EN_SPLIT,v.trim()))el.setAttribute(a,EN_SPLIT[v.trim()])}})();
 /* HF-I18N-FINE */
+// contatore anonimo di Hitframe: un "+1" la prima volta che questo dispositivo crea un video (nessun dato personale)
+function contaPrimoVideo(){try{const u=localStorage.getItem('hf-conta-url');if(!u||localStorage.getItem('hf-conta-primo_video')==='1'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname))return;
+const ua=navigator.userAgent,t=navigator.maxTouchPoints>1;let p=/iPhone|iPod/.test(ua)?'iphone':/iPad/.test(ua)||(/Macintosh/.test(ua)&&t)?'ipad':/Android/.test(ua)?'android':/Macintosh/.test(ua)?'mac':/Windows/.test(ua)?'windows':/Linux/.test(ua)?'linux':'altro';
+if('__TAURI_INTERNALS__' in window)p=/Win/.test(ua)?'desktopwin':'desktopmac';else if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)p+='-pwa';
+fetch(u+'/e',{method:'POST',keepalive:true,headers:{'Content-Type':'text/plain'},body:JSON.stringify({e:'primo_video',p,v:localStorage.getItem('hf-conta-v')||'0.0.0'})}).then(r=>{if(r.ok)localStorage.setItem('hf-conta-primo_video','1')}).catch(()=>{});}catch(_){}}
+
 window.addEventListener('error',e=>{try{const b=document.getElementById('status');if(b){b.className='banner err';b.textContent=HFT('Errore tecnico: ')+(e.message||e.error)+HFT(' (riga ')+(e.lineno||'?')+HFT('). Mandami uno screenshot di questa riga.');}}catch(_){}});
 window.addEventListener('unhandledrejection',e=>{try{const b=document.getElementById('status');if(b&&!/declined/.test(String(e.reason&&e.reason.code))){b.className='banner err';b.textContent=HFT('Errore tecnico: ')+((e.reason&&e.reason.message)||e.reason)+HFT('. Mandami uno screenshot di questa riga.');}}catch(_){}});
 (function(){
@@ -2118,7 +2124,7 @@ $('create').addEventListener('click',()=>{
   if(X.kind==='burn')job=(S.wc&&!FORCE_MR)?renderBurnWC():renderBurnMR();
   else if(X.gfx==='png')job=renderPng();
   else job=renderChroma();
-  job.then(o=>{if(o&&!X.stop){showResult(o);toast(HFT('Pronto: tocca «Salva o condividi»'));}else if(X.stop)toast('Annullato');})
+  job.then(o=>{if(o&&!X.stop){showResult(o);toast(HFT('Pronto: tocca «Salva o condividi»'));contaPrimoVideo();}else if(X.stop)toast('Annullato');})
     .catch(e=>{console.error(e);progEnd();$('result').classList.add('hide');toast(HFT('Non riuscito'));status(HFT('Creazione non riuscita: ')+(e&&e.message||e)+HFT('. Prova con 1080p e «Solo la run».'),'err');showTab('export');})
     .finally(()=>{X.busy=false;progEnd();});
 });
