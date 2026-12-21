@@ -1,0 +1,25 @@
+Copyright (c) 2025-2026 Giuseppe De Angelis. Tutti i diritti riservati. All rights reserved.
+
+Hitframe (codice sorgente, codice compilato, grafica, testi, esercizi e contenuti)
+è di proprietà esclusiva di Giuseppe De Angelis.
+
+Senza autorizzazione scritta dell'autore è vietato copiare, modificare, distribuire,
+pubblicare, concedere in licenza, decompilare o riutilizzare in tutto o in parte il
+codice e i contenuti di Hitframe, anche per creare opere derivate.
+
+L'uso dell'app tramite hitframe.github.io e le versioni per computer pubblicate
+dall'autore è consentito ai soli fini personali, alle condizioni indicate nell'app.
+
+---
+
+Hitframe (source code, compiled code, graphics, texts, drills and content) is the
+exclusive property of Giuseppe De Angelis.
+
+Without the author's written permission you may not copy, modify, distribute, publish,
+sublicense, decompile or reuse Hitframe's code or content, in whole or in part,
+including to create derivative works.
+
+Using the app through hitframe.github.io and the desktop builds published by the
+author is permitted for personal use only, under the terms shown in the app.
+
+Contatti / Contact: giuseppedeangelis.ipsc@gmail.com
