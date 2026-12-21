@@ -13,14 +13,14 @@ jobs:
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       REPO: ${{ github.repository }}
-      TAG: desktop-v0.61.0
+      TAG: desktop-v0.62.0
     steps:
       - uses: actions/checkout@v4
       - name: Pubblica la nuova versione per computer
         run: |
           gh release create "$TAG" -R "$REPO" --target main \
-            --title "Hitframe 0.61.0 per computer" --notes-file body.md --latest \
-            file/Hitframe_0.61.0_universal.dmg file/Hitframe_0.61.0_x64-setup.exe file/Hitframe_universal.app.tar.gz
+            --title "Hitframe 0.62.0 per computer" --notes-file body.md --latest \
+            file/Hitframe_0.62.0_universal.dmg file/Hitframe_0.62.0_x64-setup.exe file/Hitframe_universal.app.tar.gz
       - name: Togli le versioni precedenti
         run: |
           for t in $(gh release list -R "$REPO" --limit 100 --json tagName -q '.[].tagName'); do
